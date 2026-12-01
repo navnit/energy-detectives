@@ -68,3 +68,11 @@ test('time outside the run is clamped', () => {
   expect(run.centreAt(99)).toEqual(run.centreAt(run.duration))
   expect(run.speedAt(-5)).toBe(0)
 })
+
+test.each(START_ORDER)('%s distance travelled grows from zero to slope plus track', (s) => {
+  const run = simulateRun(s)
+  const slope = Math.hypot(KINK.x - STARTS[s].centre.x, KINK.y - STARTS[s].centre.y)
+  expect(run.distanceAt(0)).toBe(0)
+  expect(run.distanceAt(run.kinkTime)).toBeCloseTo(slope, 3)
+  expect(run.distanceAt(run.duration)).toBeCloseTo(slope + stopCentre(s).x - KINK.x, 3)
+})

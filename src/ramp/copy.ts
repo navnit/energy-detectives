@@ -169,3 +169,39 @@ export function testGuide(tested: StartId[], lastRun: StartId): string {
   const [further, nearer] = STARTS[lastRun].blocks > STARTS[other].blocks ? [lastRun, other] : [other, lastRun]
   return `Same ball, same track. ${START_LABEL[further]} rolled further than ${START_LABEL[nearer]}. Look closer to find out why.`
 }
+
+const LAB = 'The science lab. A plank leans on a stack of books to make a ramp'
+const TRACK = 'A strip of sandpaper, the rough track, leads along the bench to a flag.'
+
+function markerSentence(markers: StartId[]): string {
+  if (markers.length === 0) return ''
+  const names = markers.map((s) => START_LABEL[s]).join(' and ')
+  return markers.length === 1
+    ? ` A marker shows where the ${names} try stopped.`
+    : ` Markers show where the ${names} tries stopped.`
+}
+
+/** The scene described in words, for people who cannot see it. */
+export const SCENE_LABEL = {
+  predict(chosen: StartId | null, markers: StartId[]): string {
+    const ball = chosen ? `The ball is on ${START_LABEL[chosen]}.` : 'No start is chosen yet.'
+    return `${LAB}, with three starting spots marked High, Medium and Low. ${ball} ${TRACK}${markerSentence(markers)}`
+  },
+  rolling(start: StartId): string {
+    return `${LAB}. The ball is rolling from the ${START_LABEL[start]} start towards the flag.`
+  },
+  result(start: StartId, markers: StartId[]): string {
+    const end = reachesFlag(start) ? 'reached the flag' : 'stopped before the flag'
+    return `The ball started on ${START_LABEL[start]}, rolled down the ramp and along the rough track, and ${end}.${markerSentence(markers)}`
+  },
+}
+
+export function startLabel(start: StartId): string {
+  return `${START_LABEL[start]} start`
+}
+
+export function reachedLabel(start: StartId): string {
+  return `${START_LABEL[start]} reached the flag`
+}
+
+export const STOPPED_SHORT = ['Stopped here', 'still this far to go'] as const

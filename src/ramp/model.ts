@@ -51,6 +51,8 @@ export interface Run {
   centreAt(t: number): Point
   /** The ball's speed at time t, in units per second. */
   speedAt(t: number): number
+  /** How far the ball has rolled along its path by time t. */
+  distanceAt(t: number): number
 }
 
 export function simulateRun(start: StartId): Run {
@@ -83,6 +85,12 @@ export function simulateRun(start: StartId): Run {
       }
       const u = t - kinkTime
       return { x: KINK.x + kinkSpeed * u - 0.5 * trackDecel * u * u, y: KINK.y }
+    },
+    distanceAt(time) {
+      const t = clamp(time)
+      if (t <= kinkTime) return 0.5 * RAMP_ACCEL * t * t
+      const u = t - kinkTime
+      return slope + kinkSpeed * u - 0.5 * trackDecel * u * u
     },
     speedAt(time) {
       const t = clamp(time)

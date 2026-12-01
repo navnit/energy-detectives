@@ -227,3 +227,19 @@ test('testGuide after re-watching an earlier start compares it with the newest o
     'Same ball, same track. Medium rolled further than Low. Look closer to find out why.',
   )
 })
+
+test('cancelling a roll falls back to the last finished run', () => {
+  const s = run([
+    ...testedMedium,
+    { type: 'tryAnother' },
+    { type: 'choose', start: 'high' },
+    { type: 'release' },
+    { type: 'goStep', step: 'predict' },
+  ])
+  expect(s.lastRun).toBe('medium')
+  expect(run([{ type: 'choose', start: 'low' }, { type: 'release' }, { type: 'tryAnother' }]).lastRun).toBeNull()
+})
+
+test('saved tries make the most recent one the last run', () => {
+  expect(initialRampState({ tested: ['high', 'low'] }).lastRun).toBe('low')
+})

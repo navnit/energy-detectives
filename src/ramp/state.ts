@@ -49,13 +49,19 @@ export type RampAction =
   | { type: 'setHold'; hold: boolean }
   | { type: 'reset' }
 
+/** The run to fall back on when a roll is cancelled: the most recently tried start. */
+function lastFinished(state: RampState): StartId | null {
+  return state.running ? (state.tested.at(-1) ?? null) : state.lastRun
+}
+
 export function initialRampState(opts: { tested?: StartId[]; hold?: boolean } = {}): RampState {
+  const tested = opts.tested ? [...opts.tested] : []
   return {
     step: 'predict',
     chosen: null,
     running: false,
-    lastRun: null,
-    tested: opts.tested ? [...opts.tested] : [],
+    lastRun: tested.at(-1) ?? null,
+    tested,
     moment: 'top',
     explainPart: 'story',
     story: { top: null, end: null, checked: 'none' },
@@ -76,6 +82,7 @@ export function rampReducer(state: RampState, action: RampAction): RampState {
         ...state,
         step: action.step,
         running: false,
+        lastRun: lastFinished(state),
         message: null,
         moment: action.step === 'lens' ? 'top' : state.moment,
       }
@@ -98,7 +105,7 @@ export function rampReducer(state: RampState, action: RampAction): RampState {
       return { ...state, step: 'test', running: true }
 
     case 'tryAnother':
-      return { ...state, step: 'predict', chosen: null, running: false, message: null }
+      return { ...state, step: 'predict', chosen: null, running: false, lastRun: lastFinished(state), message: null }
 
     case 'setMoment':
       if (state.tested.length === 0 && action.moment !== 'top') return state
