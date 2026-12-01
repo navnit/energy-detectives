@@ -140,13 +140,13 @@ export function LabScene({
         </pattern>
       </defs>
 
-      {/* Wall */}
+      {/* Wall. The wall and bench run past both edges, for the wider view used in demo mode. */}
       {dimmed ? (
-        <rect x="0" y="0" width="1024" height="508" fill={url('night')} />
+        <rect x="-100" y="0" width="1224" height="508" fill={url('night')} />
       ) : (
-        <rect x="0" y="0" width="1024" height="400" fill={url('wallshade')} />
+        <rect x="-100" y="0" width="1224" height="400" fill={url('wallshade')} />
       )}
-      <rect x="0" y="0" width="1024" height="400" fill={url('wall')} />
+      <rect x="-100" y="0" width="1224" height="400" fill={url('wall')} />
 
       {/* Lamp */}
       {!dimmed && !plain && <path d="M474 94L372 400H628L526 94Z" fill={url('cone')} />}
@@ -187,8 +187,8 @@ export function LabScene({
       )}
 
       {/* Bench */}
-      <rect x="0" y="400" width="1024" height="22" fill={dimmed ? '#24385A' : '#B4C0D1'} />
-      <rect x="0" y="422" width="1024" height="86" fill={dimmed ? '#14223C' : '#93A3BA'} />
+      <rect x="-100" y="400" width="1224" height="22" fill={dimmed ? '#24385A' : '#B4C0D1'} />
+      <rect x="-100" y="422" width="1224" height="86" fill={dimmed ? '#14223C' : '#93A3BA'} />
       <rect
         x="40"
         y="438"
@@ -224,7 +224,7 @@ export function LabScene({
         strokeWidth="2"
       />
       <rect x="471" y="401" width="538" height="7" rx="2" fill={url('grit')} />
-      <path d="M0 400H470" stroke={dimmed ? '#48659A' : INK} strokeWidth={dimmed ? 2 : 2.5} />
+      <path d="M-100 400H470M1010 400H1124" stroke={dimmed ? '#48659A' : INK} strokeWidth={dimmed ? 2 : 2.5} />
 
       {/* Stack of books */}
       {BOOKS.map(([x, y, w, light, dim]) => (

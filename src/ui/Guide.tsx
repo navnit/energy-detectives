@@ -34,9 +34,9 @@ export function Guide({
     .join(' ')
   return (
     <div className={classes}>
-      <Badger label={badgerLabel} size={compact ? 72 : 104} />
+      {!large && <Badger label={badgerLabel} size={compact ? 72 : 104} />}
       <div className="guide__bubble">
-        <span className="guide__tail" aria-hidden="true" />
+        {!large && <span className="guide__tail" aria-hidden="true" />}
         <div className="guide__words" aria-live="polite">
           <p className="guide__text">{text}</p>
           {sub && <p className="guide__sub">{sub}</p>}

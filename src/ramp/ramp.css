@@ -640,3 +640,106 @@ button.tile:disabled {
 .answer:disabled:not([aria-pressed='true']) {
   opacity: 0.4;
 }
+
+/* The big question put to a class in demo mode: plain type, no bubble */
+
+.guide--large .guide__bubble {
+  background: transparent;
+  padding: 0;
+  align-items: center;
+}
+
+/* Teacher bar (demo mode) */
+
+.teacher {
+  height: 60px;
+  flex: none;
+  background: var(--ink);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 20px;
+  white-space: nowrap;
+}
+
+.teacher__title {
+  margin: 0;
+  font-size: 16px;
+  color: #c9d3de;
+}
+
+.teacher__title strong {
+  margin-right: 6px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.teacher__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.teacher__support {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+  font-size: 16px;
+  color: #c9d3de;
+}
+
+.teacher__switch {
+  display: flex;
+  border: 2px solid #8fa0b2;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.teacher__switch button {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teacher__switch button[aria-pressed='true'] {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.teacher__switch button:focus-visible {
+  outline-offset: -4px;
+  outline-color: #8fa0b2;
+}
+
+.teacher__button {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #8fa0b2;
+  background: transparent;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teacher__button--on {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--ink);
+}
