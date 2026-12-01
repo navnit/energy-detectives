@@ -1,4 +1,7 @@
 .remember/
+.superpowers/
 node_modules/
 dist/
-.superpowers/
+*.local
+*.log
+.DS_Store
