@@ -205,3 +205,34 @@ export function reachedLabel(start: StartId): string {
 }
 
 export const STOPPED_SHORT = ['Stopped here', 'still this far to go'] as const
+
+const BLOCK_WORDS = ['', 'one block', 'two blocks', 'three blocks']
+const PARTICLES =
+  'Two zoomed-in models show tiny particles: on the warm track they jiggle faster, on the cool track they still jiggle but more slowly.'
+
+/** The lens view described in words. Like the lens itself, it never names an energy form. */
+export function lensSceneLabel(moment: Moment, tested: StartId[], lastRun: StartId | null): string {
+  const lab = 'The science lab with the lights dimmed and the lens on.'
+  if (tested.length === 0 || lastRun === null) {
+    return `${lab} No start has been tested yet, so no energy is shown.`
+  }
+  const from = `from the ${START_LABEL[lastRun]} start`
+  switch (moment) {
+    case 'top': {
+      const shown = (['high', 'medium', 'low'] as StartId[])
+        .map((s) =>
+          tested.includes(s)
+            ? `The ${START_LABEL[s]} start has ${BLOCK_WORDS[STARTS[s].blocks]}.`
+            : `${START_LABEL[s]} has not been tested, so nothing is shown.`,
+        )
+        .join(' ')
+      return `${lab} Before the ball is let go, a glow around it shows stored energy. ${shown}`
+    }
+    case 'down':
+      return `${lab} The ball is rolling down the ramp ${from}. The glow of stored energy around it is smaller, and green movement streaks trail behind it.`
+    case 'track':
+      return `${lab} The ball ${from} is rolling along the rough track with green movement streaks behind it. A dashed outline at the start shows where stored energy was waiting. The track behind the ball glows red where it has warmed. ${PARTICLES}`
+    case 'stopped':
+      return `${lab} The ball ${from} has stopped on the rough track. Nothing is moving. The track it crossed glows faint red where it has warmed. ${PARTICLES}`
+  }
+}

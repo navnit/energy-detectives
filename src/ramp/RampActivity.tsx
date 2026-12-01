@@ -3,8 +3,10 @@ import { DEFAULT_SAVED, loadSaved } from '../lib/storage'
 import { Guide } from '../ui/Guide'
 import { StepPills } from '../ui/StepPills'
 import { BackIcon, LensIcon } from '../ui/icons'
-import { COPY, SCENE_LABEL, STEP_LABEL, testGuide } from './copy'
+import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel, testGuide } from './copy'
 import { LabScene } from './LabScene'
+import { LensOverlay } from './LensOverlay'
+import { LensPanel } from './LensPanel'
 import { STARTS, stopCentre } from './model'
 import { PredictPanel } from './PredictPanel'
 import './ramp.css'
@@ -25,7 +27,7 @@ function guideText(state: RampState): string {
       if (state.lastRun === null) return COPY.test.nothingYet
       return testGuide(state.tested, state.lastRun)
     case 'lens':
-      return COPY.lens.guide[state.moment]
+      return state.tested.length === 0 ? COPY.lens.nothingTested : COPY.lens.guide[state.moment]
     case 'explain':
       return state.explainPart === 'story' ? COPY.story.guide : COPY.why.guide
   }
@@ -51,7 +53,13 @@ export function RampActivity({ demo = false }: { demo?: boolean }) {
   const others = tested.filter((s) => s !== lastRun)
 
   let scene
-  if (step === 'test' && lastRun !== null) {
+  if (step === 'lens') {
+    scene = (
+      <LabScene dimmed labels={false} ariaLabel={lensSceneLabel(state.moment, tested, lastRun)}>
+        <LensOverlay moment={state.moment} tested={tested} lastRun={lastRun} />
+      </LabScene>
+    )
+  } else if (step === 'test' && lastRun !== null) {
     scene = state.running ? (
       <LabScene
         ariaLabel={SCENE_LABEL.rolling(lastRun)}
@@ -71,7 +79,7 @@ export function RampActivity({ demo = false }: { demo?: boolean }) {
   }
 
   return (
-    <div className="activity">
+    <div className={`activity${step === 'lens' ? ' activity--lens' : ''}`}>
       <header className="activity__header">
         <div className="activity__title">
           <a className="back" href="#/" aria-label={COPY.back}>
@@ -101,6 +109,7 @@ export function RampActivity({ demo = false }: { demo?: boolean }) {
         <Guide text={guideText(state)} badgerLabel={COPY.guideAlt} hearLabel={COPY.hearAgain} />
         {step === 'predict' && <PredictPanel state={state} dispatch={dispatch} />}
         {step === 'test' && <TestPanel state={state} dispatch={dispatch} />}
+        {step === 'lens' && <LensPanel state={state} dispatch={dispatch} />}
       </div>
     </div>
   )
