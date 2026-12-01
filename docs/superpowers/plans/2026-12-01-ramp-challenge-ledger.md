@@ -1,0 +1,69 @@
+# Ramp Challenge build: decisions and deferred items
+
+The record kept while building from `2026-12-01-ramp-challenge.md`. Each "Ruling" is a call made during the build, with what it costs if wrong. "minor (deferred)" lines are review findings left unfixed.
+
+- Setup: Ruling: new repo, no worktree; work on branch `ramp-challenge` cut from main@bb2dd9e (docs only) — a worktree buys nothing in an empty repo — cost if wrong: none, branch is isolated from main.
+- Setup: no single spec; plan's "Fixed content" + docs/design/ramp-ux are the authority.
+- Pre-flight: T2 model (StartId, simulateRun, stopCentre) -> T3 state/copy, T4 useRun, T5 lens: names match.
+- Pre-flight: T3 state (RampState, RampAction, Support, Saved) -> T4..T8: names match. T3 lists copy.ts with testGuide; its tests live in state.test.ts: fine.
+- Pre-flight: T4 RampActivity({demo}) -> T7 saves, T8 demo: T4 must already skip load/save when demo; T7 adds the saving. No conflict.
+- Pre-flight: T6 EnergyTile lives in src/ui though the File Structure block omits it: follow the task.
+- Task 1: Ruling: vitest globals on, typecheck is 'tsc -b' (scaffold uses project references; 'tsc --noEmit' checks nothing there), added a centring test and size/selected props on ChunkyButton — needed by the approved Predict screen — cost if wrong: none.
+- Task 1: complete (commits bb2dd9e..76ee98c, tests: npm test →    Duration  672ms (environment 70%, setup 10%, tests 9%, import 8%, transform 2%, worker 1%))
+- Task 2: Ruling: kink speed-continuity test samples ±0.0005 s, not ±0.001 s — at ±0.001 the two real accelerations alone differ by 0.63 units/s, above the test's 0.5 tolerance — cost if wrong: none, still proves continuity. Added a test that High stops touching the flag pole.
+- Task 2: complete (commits 76ee98c..8809434, tests: npm test →    Duration  661ms (environment 72%, setup 12%, tests 7%, import 6%, transform 2%, worker 1%))
+- Task 3: Ruling: new copy the plan did not fix — Test while rolling says "Watch the ball."; Test opened cold says "Choose a start in step 1, then let the ball go." — nothing-locked means Test can open with no run, and the guide needs a line — cost if wrong: two sentences to reword in src/ramp/copy.ts.
+- Task 3: Ruling: a tile is one object: placing it in the second space empties the first — otherwise Thermal could sit in both spaces — cost if wrong: one reducer branch.
+- Task 3: Ruling: Check with an empty space, and Check on part 2 with no answer, do not count as wrong checks — they are not answers — cost if wrong: status could read "Can do alone" after an incomplete Check.
+- Task 3: Ruling: opening the lens always starts at "At the top"; status stays "Not tried yet" until a run finishes even if Explain was completed cold (plan's Status rule) — cost if wrong: one line in rampStatus.
+- Task 3: complete (commits 8809434..29308d5, tests: npm test →    Duration  853ms (environment 73%, setup 18%, tests 3%, import 3%, transform 2%, worker 1%))
+- Task 4: Ruling: the sandpaper is drawn set into the bench (top at y=400), not lying on it (top at y=392) — the plan's ball rests at y=382, which would sink 8 units into a raised strip — cost if wrong: the strip looks 8 px lower than the approved Predict screen.
+- Task 4: Ruling: "Rough track" label moved from the bench front to the right of the flag; shelf hung 44 px lower; "Your tries" is an HTML list over the scene — the bench front is needed for "stopped here" markers and the tries panel covered the shelf — cost if wrong: three small differences from the approved Predict screen.
+- Task 4: Ruling: a cancelled roll falls back to the last finished run (state.lastRun), and saved tries set lastRun — otherwise "Watch again" could replay a roll that never finished — cost if wrong: none found.
+- Task 4: Ruling: visual checks use scripts/shots.mjs (playwright-core driving installed Chrome) instead of the plan's one-shot headless command — the Test screens need taps — cost if wrong: one dev dependency.
+- Task 4: Ruling: Notebook button arrives with Task 6 and the "Hear this again" button with Task 8, when they have something to do; step pills are buttons with a "done" look once a start is tested.
+- Task 4: complete (commits 29308d5..c918f6b, tests: npm test →    Duration  1.02s (environment 72%, setup 12%, tests 11%, import 3%, transform 1%, worker 1%))
+- Task 5: Ruling: "Rolling down" draws the ball at kinkTime/√2 (halfway down by distance), not the plan step's kinkTime/2 (a quarter of the way) — the Fixed content table says "Ball halfway down" and outranks the step — cost if wrong: one constant.
+- Task 5: Ruling: lens label positions are computed from the ball and start positions (stored-past label moves for Low, the label above the ball slides left near the flag) — the approved screen only drew Medium on the track — cost if wrong: layout only. Checked by eye for all three starts and all four moments.
+- Task 5: Ruling: lens guide text is 20 px (21 elsewhere) and moment buttons use 15 px labels — the Stopped line is four lines long and must fit beside four buttons — cost if wrong: none; both are within the plan's text-size floor.
+- Task 5: complete (commits c918f6b..5d5fe92, tests: npm test →    Duration  1.66s (environment 57%, tests 24%, setup 12%, import 5%, transform 1%, worker 1%))
+- Task 6: Ruling: in Explain the badger and its line sit across the top (as in the Explain wireframes), and Check turns into Next / Back to the library once the answer is right — the bottom panel is full of tiles — cost if wrong: layout only.
+- Task 6: Ruling: the small pictures are the real lab scene cropped, without shelf or lamp light, with a ring round the ball — at a third of full size the shelf was clutter and the ball was hard to find — cost if wrong: one prop.
+- Task 6: Ruling: a tile placed in a space is greyed out in the tray; Check on part 2 is disabled until an answer is chosen; the notebook is a native modal dialog that applies the stage's scale itself (a modal is drawn outside the scaled stage) — cost if wrong: the notebook could look the wrong size on a projector.
+- Task 6: complete (commits 5d5fe92..46f7544, tests: npm test →    Duration  2.54s (environment 65%, tests 21%, setup 10%, import 3%, transform 1%, worker 1%))
+- Task 7: Ruling: App holds progress in memory and passes it to RampActivity (props saved/onSave), copying to localStorage on change — with storage blocked, the library would otherwise never show progress (Review Focus 3) — cost if wrong: none; RampActivity still loads/saves by itself when used alone.
+- Task 7: Ruling: the wireframe's "Town" tab is left out (the story path is not built); "Try this next" stays on Ramp Challenge until it reads "Can do alone"; other levels show their title and "Coming soon" — cost if wrong: one header item to add back.
+- Task 7: Ruling: new adult-facing copy in the Grown-ups panel explaining Full, Reduced and the demo (src/library/copy.ts) — the plan named the settings but a teacher needs to know what they do — cost if wrong: three sentences to reword.
+- Task 7: Ruling: pop-ups share one Dialog component (src/ui/Dialog.tsx); Notebook now uses it.
+- Task 7: complete (commits 46f7544..f55b5c1, tests: npm test →    Duration  1.70s (environment 57%, tests 25%, setup 13%, import 4%, transform 2%, worker 1%))
+- Task 8: Ruling: in demo mode the lab is shown wider and shorter (viewBox -69 0 1162 508 at 448 px) instead of cropping its top 60 px as the Teacher wireframe did — cropping cut off the lens chip and particle captions — cost if wrong: the lab is 12% smaller in demo mode.
+- Task 8: Ruling: speech counts as available only when the browser reports at least one voice (re-checked on voiceschanged), and speaks in en-GB at 0.95 rate — Review Focus 5 names "no voices" — cost if wrong: on a browser that never reports voices the Hear button stays hidden.
+- Task 8: Ruling: "the teacher bar stays on one line" is checked by screenshot, not by a unit test — jsdom does not lay out CSS; the unit test checks the controls and their order instead — cost if wrong: a wrap would only be caught by eye.
+- Task 8: Ruling: the big class question drops the badger and bubble (as in the Teacher wireframe) and is spoken together with its second line; Support in demo mode starts at Full and is never saved.
+- Task 8: complete (commits f55b5c1..8ef2280, tests: npm test →    Duration  1.71s (environment 60%, tests 25%, setup 10%, import 3%, transform 1%))
+- Task 9: play-through is scripted (scripts/playthrough.mjs, 91 checks, run against the production build in installed Chrome): full activity at 1024x768; 1920x1080, 1366x650 and 820x1180 with a resize mid-roll; keyboard only; reduced motion on and off; demo mode. All pass.
+- Task 9: fixed from the play-through: teacher bar Full/Reduced buttons were 40 px tall, now 44 px.
+- Task 9: complete (commits 8ef2280..0fdc9f8, tests: npm test →    Duration  1.74s (environment 60%, tests 25%, setup 10%, import 3%, transform 1%))
+- Final review: fresh reviewer (most capable model), verdict "ready to merge with fixes", no Critical, four Important.
+- Final: fixed held Enter on Grown-ups closed the panel at once — Dialog.test "opening a dialog puts focus on its title, not on the Close button" RED→GREEN, suite 218/218
+- Final: fixed double tap pressed the control that replaced the button — Settle.test (4 tests) RED→GREEN, suite 218/218
+- Final: fixed focus dropped to body on step change and after Close — Focus.test (4 tests) + Dialog.test "Close shuts the dialog through the dialog itself" RED→GREEN, suite 218/218
+- Final: fixed notebook and pills forgot a saved completion — Focus.test "the notebook still shows what was found when the activity is opened again later" RED→GREEN, suite 218/218
+- Final: Ruling: reviewer's copy point 1 — "Stopped / nothing is moving now" changed to "the ball is not moving now" (label and scene description) — the particles beside it are jiggling, so "nothing is moving" teaches the wrong thing — cost if wrong: one label.
+- Final: Ruling: reviewer's copy point 2 — the Stopped line now ends "Some went into the sound of the ball rolling." instead of "some of it was the sound you heard" — the app plays no rolling sound — cost if wrong: a sentence; a real rolling sound would be the better fix.
+- Final: Ruling: reviewer's copy point 3 — part 2's clue and hint now tell a child who has not tested both Medium and High to test them first — the old clue led to a lens saying "test it to see" — cost if wrong: two new sentences in copy.ts.
+- Final: Ruling: reviewer's copy point 4 — cold lens line now says "Choose a start in step 1 and let the ball go. Then look closer." — "Let it go" is in step 1, not step 2.
+- Final: Ruling (declined-to-judge list): fixed Explain pictures, hold gesture for adults, status rules, no browser floor, speech blocked before a first tap, no en-GB voice, shared browser profiles, portrait phones — all stand as designed for this slice — cost if wrong: Safari older than 16.2 would draw tiles without their tint; several children on one browser share progress.
+- Final: minor (deferred): after re-running an earlier start and then cancelling a roll, the lens replays the most recently first-tried start, not the last finished one (state.ts lastFinished).
+- Final: minor (deferred): tapping the current step's pill mid-roll cancels the roll.
+- Final: minor (deferred): for Low on "Rolling down" the green streaks cover the dashed start outline.
+- Final: minor (deferred): the "Stopped" label's rounded rectangle is close to the stored-energy rectangle shape.
+- Final: minor (deferred): in demo mode scene captions render at about 14.5 px (plan floor is 16 px for reading text).
+- Final: minor (deferred): a picked tile's outline looks like the focus ring.
+- Final: minor (deferred): a repeated identical line (second "A clue") is not re-read.
+- Final: minor (deferred): no way back from Explain part 2 to part 1 in the same visit.
+- Final: minor (deferred): every animation frame re-renders the whole activity; not measured on a slow Chromebook.
+- Final: minor (deferred): test gaps — real useRun in a component test, a throwing localStorage getter, late voiceschanged at component level, lens aria-label word check.
+- Voice (user request after the plan, 2026-12-02): guide lines are recorded clips generated locally (Qwen3-TTS via mlx-audio); three voices recorded (hazel, bramble, meera), hazel in the app. 231 tests, play-through 107 checks pass.
+- Voice: Ruling: chose hazel for the app by measurement only (every word right, 2.66 words/s, pitch movement 4.5 st, steadiest pitch) — I cannot hear audio — cost if wrong: one command switches voice (node scripts/voice/use.mjs <name>).
+- Voice: Ruling: four rushed lines are spoken from added commas/pauses (voices.json said_as); the on-screen text is unchanged — cost if wrong: the pauses may sound unnatural; delete the said_as entry and re-record.
