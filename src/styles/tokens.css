@@ -152,6 +152,68 @@ a {
   white-space: nowrap;
 }
 
+/* Pop-ups. A modal dialog is drawn above the page, outside the stage, so it applies the stage's scale itself. */
+
+.dialog {
+  width: 540px;
+  max-width: 90%;
+  padding: 22px 26px 26px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  transform: scale(var(--stage-scale, 1));
+}
+
+.dialog::backdrop {
+  background: rgb(20 32 46 / 0.55);
+}
+
+.dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.dialog h3 {
+  margin: 14px 0 8px;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.dialog__section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--line);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.dialog__section p {
+  margin: 0 0 8px;
+}
+
+.dialog__note {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.support {
+  display: flex;
+  gap: 10px;
+}
+
 /* Particles always jiggle: fast when warm, slowly when cool. The glow breathes. */
 
 @keyframes jig {

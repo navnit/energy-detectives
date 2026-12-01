@@ -1,0 +1,107 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import App from './App'
+
+vi.mock('./ramp/useRun', async () => {
+  const { useEffect } = await import('react')
+  return {
+    useRun: (_start: unknown, running: boolean, onEnd: () => void) => {
+      useEffect(() => {
+        if (running) onEnd()
+      }, [running, onEnd])
+      return { centre: null, t: 0, roll: 0 }
+    },
+  }
+})
+
+beforeEach(() => {
+  window.localStorage.clear()
+  window.location.hash = ''
+})
+afterEach(() => vi.restoreAllMocks())
+
+const tap = async (name: string | RegExp) => userEvent.click(await screen.findByRole('button', { name }))
+const follow = async (name: string | RegExp) => userEvent.click(await screen.findByRole('link', { name }))
+const rampCard = () => screen.findByRole('link', { name: /Ramp Challenge/ })
+
+async function runMedium() {
+  await follow(/Ramp Challenge/)
+  await tap('Medium')
+  await tap('Let it go')
+}
+
+async function explainCleanly() {
+  await tap('4 Explain')
+  const tile = (name: RegExp) =>
+    userEvent.click(within(screen.getByRole('group', { name: 'Energy tiles' })).getByRole('button', { name }))
+  await tile(/^Gravitational/)
+  await tap(/^At the top/)
+  await tile(/^Thermal/)
+  await tap(/^Stopped at the flag/)
+  await tap('Check')
+  await tap('Next')
+  await tap('It had more stored energy at the start.')
+  await tap('Check')
+}
+
+test('the app opens on the library, and an unknown address shows it too', async () => {
+  window.location.hash = '#/nowhere'
+  render(<App />)
+  expect(await screen.findByRole('heading', { name: 'Energy Detectives' })).toBeInTheDocument()
+})
+
+test('finishing a run saves the start, and the library then shows "Practising with clues"', async () => {
+  render(<App />)
+  expect(await rampCard()).toHaveTextContent('Not tried yet')
+  await runMedium()
+  await follow('Back to the activity library')
+  expect(await rampCard()).toHaveTextContent('Practising with clues')
+  expect(JSON.parse(window.localStorage.getItem('energy-detectives')!).ramp.tested).toEqual(['medium'])
+})
+
+test('finishing Explain with no clue and no wrong Check shows "Can do alone"', async () => {
+  render(<App />)
+  await runMedium()
+  await explainCleanly()
+  await follow('Back to the library')
+  expect(await rampCard()).toHaveTextContent('Can do alone')
+})
+
+test('a wrong Check on the way leaves it at "Practising with clues"', async () => {
+  render(<App />)
+  await runMedium()
+  await tap('4 Explain')
+  await tap('Check')
+  await userEvent.click(within(screen.getByRole('group', { name: 'Energy tiles' })).getByRole('button', { name: /^Chemical/ }))
+  await tap(/^At the top/)
+  await userEvent.click(within(screen.getByRole('group', { name: 'Energy tiles' })).getByRole('button', { name: /^Thermal/ }))
+  await tap(/^Stopped at the flag/)
+  await tap('Check')
+  await tap(/^At the top/)
+  await tap(/^Stopped at the flag/)
+  await explainCleanly()
+  await follow('Back to the library')
+  expect(await rampCard()).toHaveTextContent('Practising with clues')
+})
+
+test('reopening the activity shows earlier tries in "Your tries"', async () => {
+  render(<App />)
+  await runMedium()
+  await follow('Back to the activity library')
+  await follow(/Ramp Challenge/)
+  await tap('2 Test')
+  expect(screen.getByText('Medium: stopped short')).toBeInTheDocument()
+})
+
+test('progress still shows in the library when the browser refuses to store anything', async () => {
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('blocked')
+  })
+  render(<App />)
+  await runMedium()
+  await follow('Back to the activity library')
+  expect(await rampCard()).toHaveTextContent('Practising with clues')
+})

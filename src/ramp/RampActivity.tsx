@@ -1,6 +1,6 @@
-import { useCallback, useReducer, useState } from 'react'
-import { DEFAULT_SAVED, loadSaved } from '../lib/storage'
-import type { Support } from '../lib/storage'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { DEFAULT_SAVED, loadSaved, saveSaved } from '../lib/storage'
+import type { Saved, Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Guide } from '../ui/Guide'
 import { StepPills } from '../ui/StepPills'
@@ -45,12 +45,37 @@ function doneSteps(state: RampState): Step[] {
   return done
 }
 
-export function RampActivity({ demo = false }: { demo?: boolean }) {
-  const [saved] = useState(() => (demo ? DEFAULT_SAVED : loadSaved()))
+interface RampActivityProps {
+  /** Teacher demo: starts on hold, starts empty, and saves nothing. */
+  demo?: boolean
+  /** Progress so far. Left out, it is read from the browser's storage. */
+  saved?: Saved
+  /** Called with new progress when a roll finishes or the activity is completed. */
+  onSave?: (saved: Saved) => void
+}
+
+export function RampActivity({ demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
+  const [opened] = useState(() => (demo ? DEFAULT_SAVED : (savedProp ?? loadSaved())))
   const [state, dispatch] = useReducer(rampReducer, undefined, () =>
-    initialRampState({ tested: saved.ramp.tested, hold: demo }),
+    initialRampState({ tested: opened.ramp.tested, hold: demo }),
   )
-  const [support] = useState<Support>(saved.support)
+  const [support] = useState<Support>(opened.support)
+
+  // Keep progress up to date: the starts tried so far, and whether the last
+  // completion was done with no clue and no wrong Check.
+  const latest = useRef(opened)
+  useEffect(() => {
+    if (demo) return
+    const before = latest.current
+    const ramp = {
+      tested: state.tested,
+      completed: state.completed || before.ramp.completed,
+      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before.ramp.clean,
+    }
+    if (JSON.stringify(ramp) === JSON.stringify(before.ramp)) return
+    latest.current = { ...before, ramp }
+    onSave(latest.current)
+  }, [demo, onSave, state.tested, state.completed, state.usedClue, state.wrongChecks])
   const [notebookOpen, setNotebookOpen] = useState(false)
 
   const onRunEnd = useCallback(() => dispatch({ type: 'runEnded' }), [])

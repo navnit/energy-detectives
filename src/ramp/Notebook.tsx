@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef } from 'react'
-import { ChunkyButton } from '../ui/ChunkyButton'
-import { CloseIcon } from '../ui/icons'
+import { useId } from 'react'
+import { Dialog } from '../ui/Dialog'
 import { COPY, START_LABEL, tryOutcome } from './copy'
 import { START_ORDER } from './model'
 import type { StartId } from './model'
@@ -14,26 +13,9 @@ interface NotebookProps {
 
 /** The detective notebook: what has been tried and, once explained, what was found. */
 export function Notebook({ tested, completed, onClose }: NotebookProps) {
-  const ref = useRef<HTMLDialogElement>(null)
-  const title = useId()
   const tries = useId()
-
-  useEffect(() => {
-    const dialog = ref.current
-    if (!dialog || dialog.open) return
-    // showModal traps focus and makes Escape close it. Older browsers fall back to a plain open dialog.
-    if (typeof dialog.showModal === 'function') dialog.showModal()
-    else dialog.setAttribute('open', '')
-  }, [])
-
   return (
-    <dialog ref={ref} className="notebook" aria-labelledby={title} onClose={onClose}>
-      <div className="notebook__head">
-        <h2 id={title}>{COPY.notebookDialog.title}</h2>
-        <ChunkyButton size="icon" aria-label={COPY.notebookDialog.close} onClick={onClose}>
-          <CloseIcon />
-        </ChunkyButton>
-      </div>
+    <Dialog title={COPY.notebookDialog.title} closeLabel={COPY.notebookDialog.close} onClose={onClose}>
       <h3 id={tries}>{COPY.test.tries}</h3>
       <ul aria-labelledby={tries} className="tries__list">
         {START_ORDER.map((start) => (
@@ -43,13 +25,13 @@ export function Notebook({ tested, completed, onClose }: NotebookProps) {
         ))}
       </ul>
       {completed && (
-        <div className="notebook__found">
+        <div className="dialog__section">
           <p>{COPY.notebookDialog.story}</p>
           <p>
             <strong>{COPY.notebookDialog.rule}</strong>
           </p>
         </div>
       )}
-    </dialog>
+    </Dialog>
   )
 }

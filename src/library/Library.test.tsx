@@ -1,0 +1,144 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { DEFAULT_SAVED } from '../lib/storage'
+import type { Saved } from '../lib/storage'
+import { Library } from './Library'
+
+const savedWith = (ramp: Partial<Saved['ramp']>): Saved => ({ ...DEFAULT_SAVED, ramp: { ...DEFAULT_SAVED.ramp, ...ramp } })
+
+function show(saved: Saved = DEFAULT_SAVED) {
+  const onSupportChange = vi.fn()
+  render(<Library saved={saved} onSupportChange={onSupportChange} />)
+  return onSupportChange
+}
+
+afterEach(() => vi.useRealTimers())
+
+test('the library lists eight levels and opens on Level 3', () => {
+  show()
+  expect(screen.getByRole('heading', { level: 1, name: 'Energy Detectives' })).toBeInTheDocument()
+  const levels = within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')
+  expect(levels.map((b) => b.textContent)).toEqual([
+    '1Find the Evidence',
+    '2Scan the Town',
+    '3Unlock Hidden Energy',
+    '4Follow the Energy',
+    '5Energy Shapeshifter',
+    '6Connect the Energy Chain',
+    '7The Missing Energy Mystery',
+    '8Power the Town',
+  ])
+  expect(levels[2]).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Unlock Hidden Energy' })).toBeInTheDocument()
+  expect(screen.getByText('Discover energy that is stored even when nothing is moving.')).toBeInTheDocument()
+  expect(screen.getByText('Every level is open. The numbers show a good order to try them in.')).toBeInTheDocument()
+})
+
+test('Ramp Challenge is a link to #/ramp; the other five cards say "Coming soon" and are not links', () => {
+  show()
+  const cards = within(screen.getByRole('list', { name: 'Activities' }))
+  expect(cards.getAllByRole('listitem')).toHaveLength(6)
+  const links = cards.getAllByRole('link')
+  expect(links).toHaveLength(1)
+  expect(links[0]).toHaveAttribute('href', '#/ramp')
+  expect(links[0]).toHaveTextContent('Ramp Challenge')
+  expect(links[0]).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
+  expect(cards.getAllByText('Coming soon')).toHaveLength(5)
+  for (const title of ['Elastic Launcher', 'Wind-up Toy', 'Battery and Torch', 'Fuel for the Detective', 'Waiting or Happening?']) {
+    expect(cards.getByText(title)).toBeInTheDocument()
+  }
+})
+
+test('choosing another level shows "Coming soon" and no activities', async () => {
+  show()
+  await userEvent.click(screen.getByRole('button', { name: /Energy Shapeshifter/ }))
+  expect(screen.getByRole('button', { name: /Energy Shapeshifter/ })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('heading', { name: 'Energy Shapeshifter' })).toBeInTheDocument()
+  expect(screen.getByText('Coming soon')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Ramp Challenge/ })).not.toBeInTheDocument()
+})
+
+test.each([
+  [{ tested: [] }, 'Not tried yet'],
+  [{ tested: ['low'] }, 'Practising with clues'],
+  [{ tested: ['low', 'high'], completed: true, clean: true }, 'Can do alone'],
+] as [Partial<Saved['ramp']>, string][])('progress %j reads %s', (ramp, label) => {
+  show(savedWith(ramp))
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent(label)
+})
+
+test('"Try this next" marks Ramp Challenge until it can be done alone', () => {
+  show()
+  expect(screen.getByText('Try this next')).toBeInTheDocument()
+})
+
+test('"Try this next" goes once Ramp Challenge can be done alone', () => {
+  show(savedWith({ tested: ['high'], completed: true, clean: true }))
+  expect(screen.queryByText('Try this next')).not.toBeInTheDocument()
+})
+
+const grownUps = () => screen.getByRole('button', { name: 'Grown-ups: press and hold to open teacher and support settings' })
+
+test('a short press on Grown-ups does nothing; a 1.5 s hold opens the panel', () => {
+  vi.useFakeTimers()
+  show()
+  fireEvent.pointerDown(grownUps())
+  act(() => vi.advanceTimersByTime(600))
+  fireEvent.pointerUp(grownUps())
+  act(() => vi.advanceTimersByTime(2000))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+  fireEvent.pointerDown(grownUps())
+  act(() => vi.advanceTimersByTime(1400))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  act(() => vi.advanceTimersByTime(100))
+  expect(screen.getByRole('dialog', { name: 'Grown-ups' })).toBeInTheDocument()
+})
+
+test('sliding off the button cancels the hold', () => {
+  vi.useFakeTimers()
+  show()
+  fireEvent.pointerDown(grownUps())
+  act(() => vi.advanceTimersByTime(1000))
+  fireEvent.pointerLeave(grownUps())
+  act(() => vi.advanceTimersByTime(1000))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('holding Enter for 1.5 s opens the panel too', () => {
+  vi.useFakeTimers()
+  show()
+  fireEvent.keyDown(grownUps(), { key: 'Enter' })
+  fireEvent.keyDown(grownUps(), { key: 'Enter', repeat: true })
+  act(() => vi.advanceTimersByTime(1500))
+  expect(screen.getByRole('dialog', { name: 'Grown-ups' })).toBeInTheDocument()
+})
+
+function openPanel(saved?: Saved) {
+  vi.useFakeTimers()
+  const onSupportChange = show(saved)
+  fireEvent.pointerDown(grownUps())
+  act(() => vi.advanceTimersByTime(1500))
+  return { panel: within(screen.getByRole('dialog', { name: 'Grown-ups' })), onSupportChange }
+}
+
+test('the panel shows the current support setting and reports a change', () => {
+  const { panel, onSupportChange } = openPanel()
+  expect(panel.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true')
+  expect(panel.getByRole('button', { name: 'Reduced' })).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(panel.getByRole('button', { name: 'Reduced' }))
+  expect(onSupportChange).toHaveBeenCalledWith('reduced')
+})
+
+test('the panel links to the teacher demo and can be closed', () => {
+  const { panel } = openPanel()
+  expect(panel.getByRole('link', { name: 'Start teacher demo' })).toHaveAttribute('href', '#/ramp/demo')
+  fireEvent.click(panel.getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('every control in the library has an accessible name', () => {
+  show()
+  ;[...screen.getAllByRole('button'), ...screen.getAllByRole('link')].forEach((c) => expect(c).toHaveAccessibleName())
+})

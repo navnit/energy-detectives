@@ -1,0 +1,76 @@
+import type { ReactNode } from 'react'
+import type { ActivityId } from './copy'
+
+/** A small line drawing for each activity card. Decorative: the card's title says what it is. */
+const DRAWINGS: Record<ActivityId, ReactNode> = {
+  ramp: (
+    <>
+      <path d="M40 62V18l56 44z" fill="#FFFFFF" />
+      <path d="M96 62h76" />
+      <circle cx="52" cy="16" r="8" fill="#FFFFFF" />
+      <path d="M152 62V38l16 7-16 7" />
+    </>
+  ),
+  launcher: (
+    <>
+      <path d="M24 62h152" />
+      <path d="M30 50h10l5-10 8 20 8-20 8 20 5-10h8" />
+      <rect x="96" y="36" width="42" height="18" rx="5" fill="#FFFFFF" />
+      <circle cx="106" cy="56" r="6" fill="#FFFFFF" />
+      <circle cx="128" cy="56" r="6" fill="#FFFFFF" />
+      <path d="M162 62V38l14 6-14 6" />
+    </>
+  ),
+  windup: (
+    <>
+      <path d="M30 64h140" />
+      <circle cx="92" cy="38" r="22" fill="#FFFFFF" />
+      <circle cx="85" cy="33" r="2.5" fill="currentColor" />
+      <circle cx="99" cy="33" r="2.5" fill="currentColor" />
+      <path d="M114 38h14" />
+      <circle cx="136" cy="38" r="8" fill="#FFFFFF" />
+    </>
+  ),
+  torch: (
+    <>
+      <rect x="28" y="30" width="46" height="22" rx="4" fill="#FFFFFF" />
+      <path d="M74 36h6v10h-6" />
+      <path d="M98 32h34l14-8v34l-14-8H98z" fill="#FFFFFF" />
+      <path d="M154 30l14-6M156 41h16M154 52l14 6" />
+    </>
+  ),
+  fuel: (
+    <>
+      <circle cx="76" cy="44" r="19" fill="#FFFFFF" />
+      <path d="M76 25q2-10 10-12" />
+      <path d="M112 58q30-2 36-34 6 36-36 34z" fill="#FFFFFF" />
+    </>
+  ),
+  sort: (
+    <>
+      <rect x="34" y="20" width="56" height="44" rx="8" fill="#FFFFFF" />
+      <rect x="46" y="33" width="13" height="18" rx="2" />
+      <rect x="65" y="33" width="13" height="18" rx="2" />
+      <rect x="108" y="20" width="58" height="44" rx="22" fill="#FFFFFF" />
+      <rect x="130" y="33" width="14" height="18" rx="4" />
+    </>
+  ),
+}
+
+export function ActivityPicture({ id }: { id: ActivityId }) {
+  return (
+    <svg
+      viewBox="0 0 200 80"
+      width="200"
+      height="80"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {DRAWINGS[id]}
+    </svg>
+  )
+}
