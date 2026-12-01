@@ -1,13 +1,18 @@
-import { useCallback, useReducer } from 'react'
+import { useCallback, useReducer, useState } from 'react'
 import { DEFAULT_SAVED, loadSaved } from '../lib/storage'
+import type { Support } from '../lib/storage'
+import { ChunkyButton } from '../ui/ChunkyButton'
 import { Guide } from '../ui/Guide'
 import { StepPills } from '../ui/StepPills'
-import { BackIcon, LensIcon } from '../ui/icons'
+import { BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
 import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel, testGuide } from './copy'
+import { ExplainStory } from './ExplainStory'
+import { ExplainWhy } from './ExplainWhy'
 import { LabScene } from './LabScene'
 import { LensOverlay } from './LensOverlay'
 import { LensPanel } from './LensPanel'
 import { STARTS, stopCentre } from './model'
+import { Notebook } from './Notebook'
 import { PredictPanel } from './PredictPanel'
 import './ramp.css'
 import { initialRampState, rampReducer } from './state'
@@ -41,16 +46,28 @@ function doneSteps(state: RampState): Step[] {
 }
 
 export function RampActivity({ demo = false }: { demo?: boolean }) {
-  const [state, dispatch] = useReducer(rampReducer, undefined, () => {
-    const saved = demo ? DEFAULT_SAVED : loadSaved()
-    return initialRampState({ tested: saved.ramp.tested, hold: demo })
-  })
+  const [saved] = useState(() => (demo ? DEFAULT_SAVED : loadSaved()))
+  const [state, dispatch] = useReducer(rampReducer, undefined, () =>
+    initialRampState({ tested: saved.ramp.tested, hold: demo }),
+  )
+  const [support] = useState<Support>(saved.support)
+  const [notebookOpen, setNotebookOpen] = useState(false)
 
   const onRunEnd = useCallback(() => dispatch({ type: 'runEnded' }), [])
   const frame = useRun(state.lastRun, state.running, onRunEnd)
 
   const { step, lastRun, tested } = state
   const others = tested.filter((s) => s !== lastRun)
+
+  const guide = (
+    <Guide
+      text={guideText(state)}
+      compact={step === 'explain'}
+      strong={step === 'explain' && state.message === null}
+      badgerLabel={COPY.guideAlt}
+      hearLabel={COPY.hearAgain}
+    />
+  )
 
   let scene
   if (step === 'lens') {
@@ -98,19 +115,36 @@ export function RampActivity({ demo = false }: { demo?: boolean }) {
           done={doneSteps(state)}
           onGo={(next) => dispatch({ type: 'goStep', step: next })}
         />
+        <ChunkyButton className="notebook-button" onClick={() => setNotebookOpen(true)}>
+          <NotebookIcon />
+          {COPY.notebook}
+        </ChunkyButton>
       </header>
 
-      <div className="activity__scene">
-        {scene}
-        {step === 'test' && <TriesPanel tested={tested} />}
-      </div>
+      {step === 'explain' ? (
+        state.explainPart === 'story' ? (
+          <ExplainStory state={state} dispatch={dispatch} support={support} guide={guide} />
+        ) : (
+          <ExplainWhy state={state} dispatch={dispatch} support={support} guide={guide} />
+        )
+      ) : (
+        <>
+          <div className="activity__scene">
+            {scene}
+            {step === 'test' && <TriesPanel tested={tested} />}
+          </div>
+          <div className="activity__bottom">
+            {guide}
+            {step === 'predict' && <PredictPanel state={state} dispatch={dispatch} />}
+            {step === 'test' && <TestPanel state={state} dispatch={dispatch} />}
+            {step === 'lens' && <LensPanel state={state} dispatch={dispatch} />}
+          </div>
+        </>
+      )}
 
-      <div className="activity__bottom">
-        <Guide text={guideText(state)} badgerLabel={COPY.guideAlt} hearLabel={COPY.hearAgain} />
-        {step === 'predict' && <PredictPanel state={state} dispatch={dispatch} />}
-        {step === 'test' && <TestPanel state={state} dispatch={dispatch} />}
-        {step === 'lens' && <LensPanel state={state} dispatch={dispatch} />}
-      </div>
+      {notebookOpen && (
+        <Notebook tested={tested} completed={state.completed} onClose={() => setNotebookOpen(false)} />
+      )}
     </div>
   )
 }

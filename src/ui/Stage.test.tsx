@@ -46,3 +46,9 @@ test('Stage stays centred in a wide window', () => {
   expect(parseFloat(stage.style.left)).toBeCloseTo((1920 - 1024 * scale) / 2)
   expect(parseFloat(stage.style.top)).toBeCloseTo(0)
 })
+
+test('Stage shares its scale so pop-ups drawn above it can match', () => {
+  setWindow(512, 384)
+  render(<Stage>hello</Stage>)
+  expect(screen.getByTestId('stage').style.getPropertyValue('--stage-scale')).toBe('0.5')
+})

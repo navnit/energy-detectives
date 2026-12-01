@@ -8,6 +8,10 @@ interface GuideProps {
   sub?: string
   /** Big text for reading from the back of a classroom. */
   large?: boolean
+  /** Sits across the top of the screen with a smaller badger, as in Explain. */
+  compact?: boolean
+  /** Set the line in the title face: for the question itself, not for feedback. */
+  strong?: boolean
   badgerLabel: string
   hearLabel: string
   /** Reads the line aloud. Leave out when there is no voice to read with. */
@@ -15,10 +19,22 @@ interface GuideProps {
 }
 
 /** The badger and what it says. New lines are announced to screen readers. */
-export function Guide({ text, sub, large = false, badgerLabel, hearLabel, onHear }: GuideProps) {
+export function Guide({
+  text,
+  sub,
+  large = false,
+  compact = false,
+  strong = false,
+  badgerLabel,
+  hearLabel,
+  onHear,
+}: GuideProps) {
+  const classes = ['guide', large && 'guide--large', compact && 'guide--compact', strong && 'guide--strong']
+    .filter(Boolean)
+    .join(' ')
   return (
-    <div className={`guide${large ? ' guide--large' : ''}`}>
-      <Badger label={badgerLabel} />
+    <div className={classes}>
+      <Badger label={badgerLabel} size={compact ? 72 : 104} />
       <div className="guide__bubble">
         <span className="guide__tail" aria-hidden="true" />
         <div className="guide__words" aria-live="polite">

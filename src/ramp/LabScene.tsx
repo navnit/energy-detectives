@@ -75,6 +75,8 @@ interface LabSceneProps {
   markers?: StartId[]
   /** Show the "Rough track" and "Flag" labels. */
   labels?: boolean
+  /** A small picture: leave out the shelf and the lamp light, and ring the ball so it can be found. */
+  plain?: boolean
   viewBox?: string
   width?: number
   height?: number
@@ -90,6 +92,7 @@ export function LabScene({
   ball = null,
   markers = [],
   labels = true,
+  plain = false,
   viewBox = '0 0 1024 508',
   width = 1024,
   height = 508,
@@ -146,7 +149,7 @@ export function LabScene({
       <rect x="0" y="0" width="1024" height="400" fill={url('wall')} />
 
       {/* Lamp */}
-      {!dimmed && <path d="M474 94L372 400H628L526 94Z" fill={url('cone')} />}
+      {!dimmed && !plain && <path d="M474 94L372 400H628L526 94Z" fill={url('cone')} />}
       <path d="M500 0V58" stroke={dimmed ? '#2B4066' : INK} strokeWidth="2.5" />
       <path
         d="M470 94L484 58H516L530 94Z"
@@ -166,7 +169,7 @@ export function LabScene({
       />
 
       {/* Shelf of lab equipment: only with the lights on. It hangs low enough to leave room for "Your tries". */}
-      {!dimmed && (
+      {!dimmed && !plain && (
         <g transform="translate(0 44)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round">
           <rect x="610" y="170" width="350" height="12" rx="3" fill="#8C9BB3" />
           <path d="M640 182v16M930 182v16" fill="none" />
@@ -355,6 +358,9 @@ export function LabScene({
         })}
       {spots && chosen && !ball && <Ball centre={STARTS[chosen].centre} />}
 
+      {ball && plain && (
+        <circle cx={ball.centre.x} cy={ball.centre.y} r="33" fill="#FFFFFF" fillOpacity="0.7" stroke={INK} strokeWidth="5" />
+      )}
       {ball && <Ball {...ball} dimmed={ball.dimmed ?? dimmed} />}
 
       {children}

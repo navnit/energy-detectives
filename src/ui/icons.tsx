@@ -61,3 +61,22 @@ export const LockIcon = ({ size = 19 }: { size?: number }) => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 )
+
+export const BulbIcon = () => (
+  <svg {...base} width="20" height="20" strokeWidth="2.2">
+    <path d="M9 18h6M10 21h4" />
+    <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+  </svg>
+)
+
+export const ArrowIcon = () => (
+  <svg {...base} width="34" height="34" strokeWidth="2.6">
+    <path d="M4 12h15M13 6l6 6-6 6" />
+  </svg>
+)
+
+export const CloseIcon = () => (
+  <svg {...base} width="22" height="22" strokeWidth="2.8">
+    <path d="M6 6l12 12M18 6L6 18" />
+  </svg>
+)

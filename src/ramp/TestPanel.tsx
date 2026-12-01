@@ -29,8 +29,11 @@ export function TriesPanel({ tested }: { tested: StartId[] }) {
   )
 }
 
-/** Drawn over the lab during and after a roll: where the ball started and how it ended. */
-export function TestOverlay({ start, ended }: { start: StartId; ended: boolean }) {
+/**
+ * Drawn over the lab during and after a roll: where the ball started and how it ended.
+ * `bare` leaves out the words, for the small pictures in Explain.
+ */
+export function TestOverlay({ start, ended, bare = false }: { start: StartId; ended: boolean; bare?: boolean }) {
   const from = STARTS[start].centre
   const stop = stopCentre(start)
   const reached = reachesFlag(start)
@@ -39,9 +42,11 @@ export function TestOverlay({ start, ended }: { start: StartId; ended: boolean }
   return (
     <g>
       <circle cx={from.x} cy={from.y} r="20" fill="none" stroke={MUTED} strokeWidth="2.5" strokeDasharray="5 6" />
-      <text x={from.x + 34} y={from.y - 10} fontSize="18" fill={MUTED}>
-        {startLabel(start)}
-      </text>
+      {!bare && (
+        <text x={from.x + 34} y={from.y - 10} fontSize="18" fill={MUTED}>
+          {startLabel(start)}
+        </text>
+      )}
       {ended && (
         <>
           <path
@@ -53,7 +58,7 @@ export function TestOverlay({ start, ended }: { start: StartId; ended: boolean }
             strokeLinejoin="round"
             strokeDasharray="1 11"
           />
-          {reached ? (
+          {bare ? null : reached ? (
             <text x={stop.x - 8} y="336" fontSize="21" fontWeight="700" fill={INK} textAnchor="end">
               {reachedLabel(start)}
             </text>

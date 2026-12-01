@@ -100,6 +100,11 @@ export const COPY = {
   story: {
     guide: "Tell the ball's energy story. Fill the two empty spaces.",
     panels: { top: 'At the top', down: 'Rolling down', end: 'Stopped at the flag' },
+    pictures: {
+      top: 'The ball waiting at the top of the ramp',
+      down: 'The ball rolling down the ramp',
+      end: 'The ball stopped on the rough track at the flag',
+    },
     emptyTop: 'Tap a tile, then tap here',
     emptyEnd: 'More than one tile fits here',
     tilesLabel: 'Energy tiles',
@@ -117,6 +122,10 @@ export const COPY = {
     guide: 'Why did the ball from High roll further?',
     medium: ['Medium start', 'stopped short'],
     high: ['High start', 'reached the flag'],
+    pictures: {
+      medium: 'The ball from the Medium start stopped before the flag',
+      high: 'The ball from the High start reached the flag',
+    },
     hintBefore: 'Not sure? Tap',
     hintAfter: 'to see the lens again.',
     answersLabel: 'Choose an answer',

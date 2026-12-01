@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 export const STAGE_W = 1024
 export const STAGE_H = 768
@@ -31,7 +31,15 @@ export function Stage({ children }: { children: ReactNode }) {
       <div
         className="stage"
         data-testid="stage"
-        style={{ left: `${left}px`, top: `${top}px`, transform: `scale(${scale})` }}
+        style={
+          {
+            left: `${left}px`,
+            top: `${top}px`,
+            transform: `scale(${scale})`,
+            // Dialogs open above the page, outside this transform, and scale themselves with this.
+            '--stage-scale': String(scale),
+          } as CSSProperties
+        }
       >
         {children}
       </div>
