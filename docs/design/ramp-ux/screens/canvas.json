@@ -1,0 +1,132 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-01T14:50:00Z"
+  },
+  "title": "Energy Detectives Ramp Challenge screens",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 768,
+      "title": "1 Activity library",
+      "is_interactive": true
+    },
+    "Predict.dc.html": {
+      "x": 1104,
+      "y": 0,
+      "w": 1024,
+      "h": 768,
+      "title": "2 Predict",
+      "is_interactive": true
+    },
+    "Watch.dc.html": {
+      "x": 2208,
+      "y": 0,
+      "w": 1024,
+      "h": 768,
+      "title": "3 Test: first try",
+      "is_interactive": true
+    },
+    "Watch2.dc.html": {
+      "x": 0,
+      "y": 888,
+      "w": 1024,
+      "h": 768,
+      "title": "4 Test again: two starts to compare",
+      "is_interactive": true
+    },
+    "Lens.dc.html": {
+      "x": 1104,
+      "y": 888,
+      "w": 1024,
+      "h": 768,
+      "title": "5 Lens: at the top",
+      "is_interactive": true
+    },
+    "LensTrack.dc.html": {
+      "x": 2208,
+      "y": 888,
+      "w": 1024,
+      "h": 768,
+      "title": "6 Lens: on the rough track",
+      "is_interactive": true
+    },
+    "Explain.dc.html": {
+      "x": 0,
+      "y": 1776,
+      "w": 1024,
+      "h": 768,
+      "title": "7 Explain: name the energy",
+      "is_interactive": true
+    },
+    "Explain2.dc.html": {
+      "x": 1104,
+      "y": 1776,
+      "w": 1024,
+      "h": 768,
+      "title": "8 Explain: say why",
+      "is_interactive": true
+    },
+    "Teacher.dc.html": {
+      "x": 2208,
+      "y": 1776,
+      "w": 1024,
+      "h": 768,
+      "title": "9 Teacher demo mode",
+      "is_interactive": true
+    },
+    "PredictFinal.dc.html": {
+      "x": 0,
+      "y": 3000,
+      "w": 1024,
+      "h": 768,
+      "title": "Finished look: Predict, lights on",
+      "is_interactive": true
+    },
+    "LensTrackFinal.dc.html": {
+      "x": 1104,
+      "y": 3000,
+      "w": 1024,
+      "h": 768,
+      "title": "Finished look: lens on, lights dimmed",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Predict.dc.html",
+    "Watch.dc.html",
+    "Watch2.dc.html",
+    "Lens.dc.html",
+    "LensTrack.dc.html",
+    "Explain.dc.html",
+    "Explain2.dc.html",
+    "Teacher.dc.html",
+    "PredictFinal.dc.html",
+    "LensTrackFinal.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Ramp Challenge: one activity, start to finish",
+      "kind": "title1",
+      "maxW": 3232
+    },
+    "t2": {
+      "x": 0,
+      "y": 2700,
+      "text": "Finished look: the same lab with the lens off and on",
+      "kind": "title1",
+      "maxW": 3232
+    }
+  },
+  "designSystems": []
+}

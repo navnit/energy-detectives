@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Activity library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap">
+<style>
+body{margin:0}
+a{color:#17212B;text-decoration:none}a:hover{color:#17212B}
+</style>
+</helmet>
+<div style="width: 1024px; height: 768px; box-sizing: border-box; background: #EEF2F5; color: #17212B; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div style="height: 64px; flex: none; box-sizing: border-box; background: #FFFFFF; border-bottom: 2px solid #D5DCE4; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 22px">
+      <span style="font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 23px; font-weight: 700; white-space: nowrap">Energy Detectives</span>
+      <div style="display: flex; gap: 6px">
+        <button type="button" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid transparent; background: transparent; color: #566473; font-family: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Town</button>
+        <button type="button" aria-current="page" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 2px solid #17212B; background: #FFFFFF; color: #17212B; font-family: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer">Activity library</button>
+      </div>
+    </div>
+    <a href="Teacher.dc.html" aria-label="Grown-ups: press and hold to open teacher and support settings" style="height: 48px; box-sizing: border-box; padding: 0 14px; border: 2px solid #C6CFD9; border-radius: 12px; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; color: #566473"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="#566473" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><b style="color: #17212B">Grown-ups</b> · press and hold</span></a>
+  </div>
+
+  <div style="flex: 1; min-height: 0; display: flex; gap: 24px; padding: 20px">
+    <nav aria-label="Levels" style="width: 262px; flex: none; display: flex; flex-direction: column; gap: 8px">
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">1</span><span>Find the Evidence</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">2</span><span>Scan the Town</span></button>
+      <button type="button" aria-current="true" style="min-height: 52px; border-radius: 12px; border: 2px solid #17212B; background: #17212B; color: #FFFFFF; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; font-weight: 700; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: #FFFFFF; color: #17212B; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">3</span><span>Unlock Hidden Energy</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">4</span><span>Follow the Energy</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">5</span><span>Energy Shapeshifter</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">6</span><span>Connect the Energy Chain</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">7</span><span>The Missing Energy Mystery</span></button>
+      <button type="button" style="min-height: 52px; border-radius: 12px; border: 2px solid #D5DCE4; background: #FFFFFF; color: #17212B; display: flex; align-items: center; gap: 10px; padding: 6px 12px; font-family: inherit; font-size: 16px; text-align: left; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid #17212B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">8</span><span>Power the Town</span></button>
+      <p style="margin: 8px 4px 0; font-size: 16px; line-height: 1.35; color: #566473">Every level is open. The numbers show a good order to try them in.</p>
+    </nav>
+
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #566473">Level 3 · Science laboratory</span>
+        <h1 style="margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 31px; line-height: 1.1; font-weight: 700">Unlock Hidden Energy</h1>
+        <p style="margin: 0; font-size: 17px; color: #566473">Discover energy that is stored even when nothing is moving.</p>
+      </div>
+      <div id="activities" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+        <a href="Predict.dc.html" style="display: flex; flex-direction: column; background: #FFFFFF; border: 3px solid #17212B; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 70V18l70 52z" fill="#FFFFFF"/><path d="M90 70h74"/><circle cx="31" cy="18" r="7" fill="#17212B"/><path d="M150 70V48l14 6-14 6"/></svg>
+            <span style="position: absolute; left: 10px; top: 10px; background: #17212B; color: #FFFFFF; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px">Try this next</span>
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Ramp Challenge</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Pick where the ball starts. Will it reach the flag?</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#17212B" stroke-width="2"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#17212B"/></svg>Practising with clues</span>
+          </div>
+        </a>
+        <a href="#activities" style="display: flex; flex-direction: column; background: #FFFFFF; border: 2px solid #D5DCE4; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 70h152"/><path d="M18 54h8l5-10 8 20 8-20 8 20 5-10h8"/><rect x="84" y="42" width="40" height="16" rx="4" fill="#FFFFFF"/><circle cx="94" cy="63" r="5" fill="#FFFFFF"/><circle cx="114" cy="63" r="5" fill="#FFFFFF"/><path d="M152 70V48l12 6-12 6"/></svg>
+            
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Elastic Launcher</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Squash a spring to launch a toy car.</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#17212B" stroke-width="2"/></svg>Not tried yet</span>
+          </div>
+        </a>
+        <a href="#activities" style="display: flex; flex-direction: column; background: #FFFFFF; border: 2px solid #D5DCE4; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 70h152"/><circle cx="82" cy="44" r="20" fill="#FFFFFF"/><circle cx="75" cy="40" r="2.5" fill="#17212B"/><circle cx="89" cy="40" r="2.5" fill="#17212B"/><path d="M72 64v6M92 64v6"/><path d="M102 44h16"/><circle cx="126" cy="44" r="8"/></svg>
+            
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Wind-up Toy</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Wind it, guess, then let it go.</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#17212B" stroke-width="2"/></svg>Not tried yet</span>
+          </div>
+        </a>
+        <a href="#activities" style="display: flex; flex-direction: column; background: #FFFFFF; border: 2px solid #D5DCE4; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="31" width="44" height="22" rx="3" fill="#FFFFFF"/><path d="M66 37h5v10h-5"/><path d="M92 32h36l12-7v34l-12-7H92z" fill="#FFFFFF"/><path d="M148 42h14M147 30l12-6M147 54l12 6"/></svg>
+            
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Battery and Torch</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Put the battery in and switch on.</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="7.5" fill="#17212B"/><path d="M4.5 8.3l2.4 2.4 4.6-5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Can do alone</span>
+          </div>
+        </a>
+        <a href="#activities" style="display: flex; flex-direction: column; background: #FFFFFF; border: 2px solid #D5DCE4; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="72" cy="48" r="20" fill="#FFFFFF"/><path d="M72 28c0-6 3-10 8-12"/><path d="M104 62c18 4 34-8 40-30"/><path d="M104 62c12-2 26-12 40-30"/></svg>
+            
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Fuel for the Detective</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Choose food for a detective's run.</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#17212B" stroke-width="2"/></svg>Not tried yet</span>
+          </div>
+        </a>
+        <a href="#activities" style="display: flex; flex-direction: column; background: #FFFFFF; border: 2px solid #D5DCE4; border-radius: 16px; overflow: hidden">
+          <div style="height: 92px; flex: none; background: #F5F7F9; display: flex; align-items: center; justify-content: center; position: relative">
+            <svg viewBox="0 0 180 84" width="170" height="80" aria-hidden="true" fill="none" stroke="#17212B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="20" width="60" height="46" rx="6" fill="#FFFFFF"/><rect x="98" y="20" width="60" height="46" rx="23" fill="#FFFFFF"/><rect x="36" y="34" width="14" height="18" rx="2"/><rect x="56" y="34" width="14" height="18" rx="2"/><rect x="121" y="34" width="14" height="18" rx="2"/></svg>
+            
+          </div>
+          <div style="flex: 1; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 18.5px; font-weight: 700">Waiting or Happening?</span>
+            <span style="flex: 1; font-size: 16px; line-height: 1.3; color: #566473">Sort cards: stored or in action.</span>
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true" style="flex: none"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#17212B" stroke-width="2"/></svg>Not tried yet</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
