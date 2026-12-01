@@ -250,3 +250,39 @@ export function lensSceneLabel(moment: Moment, tested: StartId[], lastRun: Start
       return `${lab} The ball ${from} has stopped on the rough track. The ball is not moving. The track it crossed glows faint red where it has warmed. ${PARTICLES}`
   }
 }
+
+/**
+ * Every line the guide can say, exactly as it is spoken. The recorded voice clips are
+ * made from this list, so a line added to the activity must be added here too.
+ */
+export function allSpokenLines(): string[] {
+  const starts: StartId[] = ['low', 'medium', 'high']
+  const comparisons = starts.flatMap((a) => starts.filter((b) => b !== a).map((b) => testGuide([a, b], b)))
+  const lines = [
+    COPY.predict.guide,
+    `${COPY.predict.demoQuestion} ${COPY.predict.demoTalk}`,
+    COPY.test.rolling,
+    COPY.test.nothingYet,
+    COPY.test.oneShort,
+    COPY.test.oneReached,
+    ...comparisons,
+    COPY.lens.nothingTested,
+    ...Object.values(COPY.lens.guide),
+    COPY.story.guide,
+    COPY.story.fillBoth,
+    COPY.story.topStoredWrong,
+    COPY.story.topInAction,
+    COPY.story.endStored,
+    COPY.story.endLight,
+    COPY.story.clueTop,
+    COPY.story.clueEnd,
+    COPY.story.right,
+    COPY.why.guide,
+    COPY.why.heavier,
+    COPY.why.smoother,
+    COPY.why.clue,
+    COPY.why.clueUntested,
+    COPY.why.right,
+  ]
+  return [...new Set(lines)]
+}

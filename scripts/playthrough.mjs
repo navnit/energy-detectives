@@ -1,7 +1,7 @@
 // Plays the whole app in the installed Chrome and checks what a person would see.
 // Usage: node scripts/playthrough.mjs [base-url] [screenshot-dir]
 import { chromium } from 'playwright-core'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 
 const base = process.argv[2] ?? 'http://localhost:4173/'
 const out = process.argv[3]
@@ -365,6 +365,73 @@ for (const reduce of [false, true]) {
   await page.reload()
   check(await h.sees('Practising with clues'), "the child's own progress is untouched by the demo")
   check(h.problems.length === 0, `demo run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 6. The recorded voice ---------------------------------------------------------------------------
+{
+  const voice = JSON.parse(readFileSync('src/voice/manifest.json', 'utf8'))
+  const h = await open()
+  const { page } = h
+  // Every clip must be something this browser can actually decode and play.
+  const decoded = await page.evaluate(async (files) => {
+    const ctx = new AudioContext()
+    const out = []
+    for (const file of files) {
+      try {
+        const res = await fetch(`./voice/${file}`)
+        const audio = await ctx.decodeAudioData(await res.arrayBuffer())
+        out.push({ file, ok: res.ok && audio.duration > 0.8, seconds: audio.duration })
+      } catch (e) {
+        out.push({ file, ok: false, error: String(e) })
+      }
+    }
+    return out
+  }, Object.values(voice.clips))
+  const bad = decoded.filter((d) => !d.ok)
+  check(bad.length === 0, `all ${decoded.length} voice clips (${voice.voice}) load and decode${bad.length ? ' — failed: ' + bad.map((b) => b.file).join(', ') : ''}`)
+  const total = decoded.reduce((a, d) => a + (d.seconds ?? 0), 0)
+  check(total > 60, `the clips hold ${Math.round(total)} seconds of speech`)
+
+  // In the activity, each new line fetches its own clip and the browser voice stays silent.
+  await page.addInitScript(() => {
+    // Note every clip the page starts playing, and whether the browser let it play.
+    window.__played = []
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      const entry = { file: this.src.split('/').pop(), started: false }
+      window.__played.push(entry)
+      const result = play.call(this)
+      result.then(() => (entry.started = true), () => {})
+      return result
+    }
+    window.__browserVoiceLines = []
+    const speak = window.speechSynthesis.speak.bind(window.speechSynthesis)
+    window.speechSynthesis.speak = (u) => {
+      window.__browserVoiceLines.push(u.text)
+      speak(u)
+    }
+  })
+  await page.reload()
+  const asked = []
+  page.on('response', (r) => r.url().includes('/voice/') && asked.push(`${r.status()} ${r.url().split('/').pop()}`))
+  await h.link(/Ramp Challenge/).click()
+  await page.waitForTimeout(600)
+  const question = voice.clips['Where should the ball start so it rolls all the way to the flag?']
+  const played = (file) => page.evaluate((f) => window.__played.filter((p) => p.file === f && p.started).length, file)
+  check((await played(question)) === 1, 'opening Predict plays the recorded question')
+  await h.tap('Hear this again')
+  await page.waitForTimeout(400)
+  check((await played(question)) === 2, '"Hear this again" plays the clip again')
+  await h.tap('Medium')
+  await h.tap('Let it go')
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  await page.waitForTimeout(400)
+  const short = voice.clips['The ball stopped before the flag. Try another start and see what changes.']
+  check((await played(short)) === 1, 'the result line plays its recorded clip')
+  check((await page.evaluate(() => window.__browserVoiceLines.length)) === 0, 'the browser voice is never used when clips exist')
+  check(asked.every((a) => /^20[06]/.test(a)), `every clip request succeeded${asked.some((a) => !/^20[06]/.test(a)) ? ' — ' + asked.join(', ') : ''}`)
+  check(h.problems.length === 0, `voice run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
 
