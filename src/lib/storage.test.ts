@@ -1,0 +1,76 @@
+import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved } from './storage'
+import type { Saved } from './storage'
+
+const holding = (value: string | null) => ({ getItem: () => value })
+
+test('returns defaults when nothing is stored', () => {
+  expect(loadSaved(holding(null))).toEqual(DEFAULT_SAVED)
+})
+
+test('returns defaults when getItem throws', () => {
+  const broken = {
+    getItem: () => {
+      throw new Error('blocked')
+    },
+  }
+  expect(loadSaved(broken)).toEqual(DEFAULT_SAVED)
+})
+
+test('returns defaults when the value is not JSON', () => {
+  expect(loadSaved(holding('not json{'))).toEqual(DEFAULT_SAVED)
+})
+
+test('returns defaults when the version is not 1', () => {
+  expect(loadSaved(holding('{"v":0}'))).toEqual(DEFAULT_SAVED)
+})
+
+test.each(['null', '42', '"text"', '[]'])('returns defaults when the value is %s', (junk) => {
+  expect(loadSaved(holding(junk))).toEqual(DEFAULT_SAVED)
+})
+
+test('fills in missing parts from the defaults', () => {
+  expect(loadSaved(holding('{"v":1,"support":"reduced"}'))).toEqual({ ...DEFAULT_SAVED, support: 'reduced' })
+})
+
+test('ignores a support value it does not know', () => {
+  expect(loadSaved(holding('{"v":1,"support":"lots"}')).support).toBe('full')
+})
+
+test('drops unknown and repeated start names from tested', () => {
+  const stored = JSON.stringify({ v: 1, support: 'full', ramp: { tested: ['medium', 'sideways', 'medium', 7], completed: false, clean: false } })
+  expect(loadSaved(holding(stored)).ramp.tested).toEqual(['medium'])
+})
+
+test('saveSaved swallows a throwing setItem', () => {
+  const full = {
+    setItem: () => {
+      throw new Error('quota')
+    },
+  }
+  expect(() => saveSaved(DEFAULT_SAVED, full)).not.toThrow()
+})
+
+test('round trip', () => {
+  const box = new Map<string, string>()
+  const storage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) }
+  const saved: Saved = { v: 1, support: 'reduced', ramp: { tested: ['low', 'high'], completed: true, clean: true } }
+  saveSaved(saved, storage)
+  expect([...box.keys()]).toEqual(['energy-detectives'])
+  expect(loadSaved(storage)).toEqual(saved)
+})
+
+test('loading never hands back the shared default object', () => {
+  const a = loadSaved(holding(null))
+  a.ramp.tested.push('low')
+  expect(loadSaved(holding(null)).ramp.tested).toEqual([])
+})
+
+test.each([
+  [{ tested: [], completed: false, clean: false }, 'not-tried'],
+  [{ tested: ['low'], completed: false, clean: false }, 'practising'],
+  [{ tested: ['low'], completed: true, clean: false }, 'practising'],
+  [{ tested: ['low', 'high'], completed: true, clean: true }, 'alone'],
+  [{ tested: [], completed: true, clean: true }, 'not-tried'],
+] as const)('status %o is %s', (ramp, status) => {
+  expect(rampStatus({ v: 1, support: 'full', ramp: { ...ramp, tested: [...ramp.tested] } })).toBe(status)
+})

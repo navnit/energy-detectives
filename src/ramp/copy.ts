@@ -1,0 +1,171 @@
+import { STARTS, reachesFlag } from './model'
+import type { StartId } from './model'
+import type { Moment, Step, TileId, WhyId } from './state'
+
+/** Every piece of text in the Ramp Challenge. Components never hold their own wording. */
+
+export const START_LABEL: Record<StartId, string> = { low: 'Low', medium: 'Medium', high: 'High' }
+
+export const STEP_LABEL: Record<Step, string> = {
+  predict: '1 Predict',
+  test: '2 Test',
+  lens: '3 Look closer',
+  explain: '4 Explain',
+}
+
+export const MOMENT_LABEL: Record<Moment, string> = {
+  top: 'At the top',
+  down: 'Rolling down',
+  track: 'On the rough track',
+  stopped: 'Stopped',
+}
+
+export const TILE: Record<TileId | 'kinetic', { name: string; caption: string; kind: 'stored' | 'action' }> = {
+  gravitational: { name: 'Gravitational potential', caption: 'stored because of height', kind: 'stored' },
+  chemical: { name: 'Chemical', caption: 'stored in food and fuel', kind: 'stored' },
+  elastic: { name: 'Elastic potential', caption: 'stored in a stretch', kind: 'stored' },
+  kinetic: { name: 'Kinetic', caption: 'movement energy', kind: 'action' },
+  thermal: { name: 'Thermal', caption: 'warming', kind: 'action' },
+  sound: { name: 'Sound', caption: 'what you hear', kind: 'action' },
+  light: { name: 'Light', caption: 'what you see', kind: 'action' },
+}
+
+export const TILE_ORDER: TileId[] = ['gravitational', 'chemical', 'elastic', 'thermal', 'sound', 'light']
+
+export const WHY_LABEL: Record<WhyId, string> = {
+  'more-stored': 'It had more stored energy at the start.',
+  heavier: 'The ball was heavier.',
+  smoother: 'The track was smoother.',
+}
+
+export const WHY_ORDER: WhyId[] = ['more-stored', 'heavier', 'smoother']
+
+export const COPY = {
+  title: 'Ramp Challenge',
+  back: 'Back to the activity library',
+  stepsLabel: 'Steps',
+  notebook: 'Notebook',
+  hearAgain: 'Hear this again',
+  guideAlt: 'The guide, a badger detective holding a magnifying glass',
+  scene: { roughTrack: 'Rough track', flag: 'Flag' },
+  predict: {
+    guide: 'Where should the ball start so it rolls all the way to the flag?',
+    chooseStart: 'Choose a start',
+    letItGo: 'Let it go',
+    onHold: 'on hold',
+    demoQuestion: 'Which start will get the ball to the flag?',
+    demoTalk: 'Talk to your partner, then hands up.',
+  },
+  test: {
+    rolling: 'Watch the ball.',
+    nothingYet: 'Choose a start in step 1, then let the ball go.',
+    chooseAStart: 'Choose a start',
+    tries: 'Your tries',
+    notTried: 'not tried',
+    short: 'stopped short',
+    reached: 'reached the flag',
+    oneShort: 'The ball stopped before the flag. Try another start and see what changes.',
+    oneReached: 'The ball reached the flag. Try another start and see what changes.',
+    tryAnother: 'Try another start',
+    watchAgain: 'Watch again',
+    lookCloser: 'Look closer',
+  },
+  lens: {
+    chip: 'Lens on: this view is a model',
+    momentsLabel: 'Moments in the roll',
+    tellStory: 'Tell the energy story',
+    nothingTested: 'Let the ball go in step 2, then look closer.',
+    storedTile: 'Stored energy, waiting',
+    storedTileSub: 'More blocks mean more is waiting.',
+    zoom: 'Zoomed in: a model of the tiny particles',
+    warmTrack: ['Warm track', 'jiggling faster'],
+    coolTrack: ['Cool track', 'still jiggling, more slowly'],
+    guide: {
+      top: 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.',
+      down: 'As the ball rolls down, the waiting energy turns into moving.',
+      track: 'The ball is moving and the track is warming. Both are energy in action.',
+      stopped:
+        'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little, and some of it was the sound you heard.',
+    } satisfies Record<Moment, string>,
+    labels: {
+      storedLess: ['Stored energy', 'less is waiting now'],
+      storedWas: ['Stored energy', 'was waiting here at the start'],
+      movingFaster: ['Moving', 'faster and faster'],
+      movingAlong: ['Moving', 'the ball rolls along'],
+      warming: ['Warming', 'track and ball, just a little'],
+      stopped: ['Stopped', 'nothing is moving now'],
+      warmer: ['Warmer', 'track, ball and air, just a little'],
+    },
+  },
+  story: {
+    guide: "Tell the ball's energy story. Fill the two empty spaces.",
+    panels: { top: 'At the top', down: 'Rolling down', end: 'Stopped at the flag' },
+    emptyTop: 'Tap a tile, then tap here',
+    emptyEnd: 'More than one tile fits here',
+    tilesLabel: 'Energy tiles',
+    fillBoth: 'Fill both empty spaces first.',
+    topStoredWrong: 'That energy is stored, but not because of height. What made energy wait in the ball at the top?',
+    topInAction: 'At the top the ball is not moving yet. Look for a stored energy.',
+    endStored: 'Stored energy is waiting. At the end something was happening. What was it?',
+    endLight: 'Nothing lit up. Think about what the lens showed on the rough track.',
+    clueTop: 'The ball was high up on the ramp.',
+    clueEnd: 'Remember the jiggling particles on the track.',
+    right: 'That is the story: stored energy at the top, movement on the way down, then warming and a little sound.',
+    next: 'Next',
+  },
+  why: {
+    guide: 'Why did the ball from High roll further?',
+    medium: ['Medium start', 'stopped short'],
+    high: ['High start', 'reached the flag'],
+    hintBefore: 'Not sure? Tap',
+    hintAfter: 'to see the lens again.',
+    answersLabel: 'Choose an answer',
+    heavier: 'It was the same ball both times. What was different about the start?',
+    smoother: 'It was the same track both times. What was different about the start?',
+    clue: 'Count the blocks at the top for High and for Medium.',
+    right: 'Yes. A higher start means more stored energy, so the ball can roll further.',
+    backToLibrary: 'Back to the library',
+  },
+  clue: 'A clue',
+  check: 'Check',
+  notebookDialog: {
+    title: 'Detective notebook',
+    close: 'Close',
+    story: 'At the top: gravitational potential, stored. Rolling down: kinetic, in action. At the end: thermal and sound, in action.',
+    rule: 'A higher start means more stored energy.',
+  },
+  teacher: {
+    demo: 'Demo mode',
+    nothingSaved: 'nothing is saved',
+    support: 'Support',
+    full: 'Full',
+    reduced: 'Reduced',
+    releaseHold: 'Release hold',
+    holdAtPredict: 'Hold at Predict',
+    reset: 'Reset',
+    skipTalking: 'Skip talking',
+    exit: 'Exit',
+  },
+} as const
+
+/** "stopped short", "reached the flag" or "not tried" for the tries list. */
+export function tryOutcome(start: StartId, tested: StartId[]): string {
+  if (!tested.includes(start)) return COPY.test.notTried
+  return reachesFlag(start) ? COPY.test.reached : COPY.test.short
+}
+
+export function stoppedHere(start: StartId): string {
+  return `${START_LABEL[start]} stopped here`
+}
+
+export function testItToSee(start: StartId): string {
+  return `${START_LABEL[start]}: test it to see`
+}
+
+/** What the guide says once the ball has stopped. */
+export function testGuide(tested: StartId[], lastRun: StartId): string {
+  const other = [...tested].reverse().find((s) => s !== lastRun)
+  if (!other) return reachesFlag(lastRun) ? COPY.test.oneReached : COPY.test.oneShort
+  const [further, nearer] = STARTS[lastRun].blocks > STARTS[other].blocks ? [lastRun, other] : [other, lastRun]
+  return `Same ball, same track. ${START_LABEL[further]} rolled further than ${START_LABEL[nearer]}. Look closer to find out why.`
+}
