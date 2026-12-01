@@ -26,10 +26,16 @@ async function open(options = {}) {
     page,
     problems,
     button: (name) => page.getByRole('button', { name, exact: typeof name === 'string' }),
-    link: (name) => page.getByRole('link', { name, exact: typeof name === 'string' }),
-    tap: (name) => h.button(name).click(),
+    /** A link, with a click that waits out the app's 400 ms pause after a screen change. */
+    link: (name) => {
+      const found = page.getByRole('link', { name, exact: typeof name === 'string' })
+      return { click: () => h.settle().then(() => found.click()) }
+    },
+    settle: () => page.waitForTimeout(430),
+    tap: (name) => h.settle().then(() => h.button(name).click()),
     shot: (name) => (out ? page.screenshot({ path: `${out}/${name}.png` }) : null),
-    tile: (name) => page.getByRole('group', { name: 'Energy tiles' }).getByRole('button', { name }).click(),
+    tile: (name) =>
+      h.settle().then(() => page.getByRole('group', { name: 'Energy tiles' }).getByRole('button', { name }).click()),
     /** True if the text is on screen, allowing a moment for the screen to change. */
     sees: (text) =>
       page
@@ -46,9 +52,7 @@ async function open(options = {}) {
           .map((el) => ({ el, r: el.getBoundingClientRect() }))
           .filter(({ r }) => r.width > 0 && r.height > 0)
           .filter(({ el, r }) => {
-            const inDialog = el.closest('dialog')
-            const s = inDialog ? scale : scale
-            return r.width / s < 43.5 || r.height / s < 43.5
+            return r.width / scale < 43.5 || r.height / scale < 43.5
           })
           .map(({ el, r }) => `${el.textContent.trim() || el.getAttribute('aria-label')} ${Math.round(r.width)}x${Math.round(r.height)}`)
       })
@@ -89,7 +93,9 @@ const story = async (h) => {
   await h.tap(/^At the top/)
   await h.tile(/^Thermal/)
   await h.tap(/^Stopped at the flag/)
-  await h.tap('Check')
+  await h.settle()
+  await h.button('Check').dblclick()
+  check(await h.sees('That is the story: stored energy at the top, movement on the way down, then warming and a little sound.'), 'a double tap on Check stays on the story line')
 }
 
 // 1. The whole activity at 1024×768 ---------------------------------------------------------
@@ -107,8 +113,10 @@ const story = async (h) => {
   await h.textSizes('predict')
   await h.tap('Medium')
   await h.tap('Let it go')
+  check(await page.evaluate(() => document.activeElement !== document.body), 'focus is not lost when "Let it go" disappears')
   await h.button('Try another start').waitFor({ timeout: 6000 })
   check(await h.sees('Medium: stopped short'), 'Medium stops short')
+  check(await page.evaluate(() => document.activeElement !== document.body), 'focus is not lost when the roll ends')
   await h.targets('test')
   await h.fits('test')
   await h.tap('Try another start')
@@ -118,14 +126,20 @@ const story = async (h) => {
   check(await h.sees('High: reached the flag'), 'High reaches the flag')
   check(await h.sees('Same ball, same track. High rolled further than Medium. Look closer to find out why.'), 'guide compares the two tries')
   await h.shot('p1-test')
-  await h.tap('Look closer')
+  await h.settle()
+  await h.button('Look closer').dblclick()
+  check(
+    (await h.button('At the top').getAttribute('aria-pressed')) === 'true' &&
+      (await h.button('3 Look closer').getAttribute('aria-current')) === 'step',
+    'a double tap on "Look closer" opens the lens at the top and goes no further',
+  )
   await h.targets('lens')
   await h.textSizes('lens')
   for (const [moment, line] of [
     ['At the top', 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.'],
     ['Rolling down', 'As the ball rolls down, the waiting energy turns into moving.'],
     ['On the rough track', 'The ball is moving and the track is warming. Both are energy in action.'],
-    ['Stopped', 'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little, and some of it was the sound you heard.'],
+    ['Stopped', 'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.'],
   ]) {
     await h.tap(moment)
     check(await h.sees(line), `lens "${moment}" shows its line`)
@@ -139,7 +153,9 @@ const story = async (h) => {
   await h.tap('Next')
   await h.targets('explain why')
   await h.tap('It had more stored energy at the start.')
-  await h.tap('Check')
+  await h.settle()
+  await h.button('Check').dblclick()
+  check(await h.sees('Yes. A higher start means more stored energy, so the ball can roll further.'), 'a double tap on the right answer stays on the praise')
   await h.fits('explain why')
   await h.shot('p1-why')
   await h.tap('Notebook')
@@ -147,11 +163,20 @@ const story = async (h) => {
   await h.targets('notebook')
   await page.keyboard.press('Escape')
   check((await page.getByRole('dialog').count()) === 0, 'Escape closes the notebook')
+  await h.tap('Notebook')
+  await h.tap('Close')
+  check(
+    await page.evaluate(() => document.activeElement?.textContent?.trim() === 'Notebook'),
+    'closing the notebook hands focus back to the Notebook button',
+  )
   await h.link('Back to the library').click()
   check(await h.sees('Can do alone'), 'library shows "Can do alone" after a clean run')
   await page.reload()
   check(await h.sees('Can do alone'), 'status is remembered after a reload')
   await h.link(/Ramp Challenge/).click()
+  await h.tap('Notebook')
+  check(await h.sees('A higher start means more stored energy.'), 'the notebook still holds the finding after a reload')
+  await page.keyboard.press('Escape')
   await h.tap('2 Test')
   check((await h.sees('Medium: stopped short')) && (await h.sees('High: reached the flag')), 'tries are remembered after a reload')
   check(h.problems.length === 0, `no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
@@ -215,7 +240,10 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
     check(false, `keyboard can reach ${pattern}`)
     return false
   }
-  const press = async (pattern, key = 'Enter') => (await focusTo(pattern)) && page.keyboard.press(key)
+  const press = async (pattern, key = 'Enter') => {
+    await h.settle()
+    return (await focusTo(pattern)) && page.keyboard.press(key)
+  }
 
   await press(/^Try this next/)
   await press(/^Medium$/, 'Space')
@@ -243,10 +271,13 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
   await press(/^Back to the library$/)
   check(await h.sees('Can do alone'), 'keyboard returns to the library')
   await focusTo(/^Grown-ups/)
+  // A held key repeats. The repeats that arrive after the panel opens must not close it.
   await page.keyboard.down('Enter')
   await page.waitForTimeout(1700)
+  await page.keyboard.down('Enter')
+  await page.keyboard.down('Enter')
   await page.keyboard.up('Enter')
-  check((await page.getByRole('dialog', { name: 'Grown-ups' }).count()) === 1, 'holding Enter opens the grown-ups panel')
+  check((await page.getByRole('dialog', { name: 'Grown-ups' }).count()) === 1, 'holding Enter opens the grown-ups panel and it stays open')
   await h.shot('p3-keyboard-grownups')
   check(h.problems.length === 0, `keyboard run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()

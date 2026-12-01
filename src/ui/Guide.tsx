@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { Badger } from './Badger'
 import { ChunkyButton } from './ChunkyButton'
 import { SpeakerIcon } from './icons'
@@ -16,6 +17,8 @@ interface GuideProps {
   hearLabel: string
   /** Reads the line aloud. Leave out when there is no voice to read with. */
   onHear?: () => void
+  /** The line itself, so that focus can be moved to it when the screen changes. */
+  wordsRef?: Ref<HTMLDivElement>
 }
 
 /** The badger and what it says. New lines are announced to screen readers. */
@@ -28,6 +31,7 @@ export function Guide({
   badgerLabel,
   hearLabel,
   onHear,
+  wordsRef,
 }: GuideProps) {
   const classes = ['guide', large && 'guide--large', compact && 'guide--compact', strong && 'guide--strong']
     .filter(Boolean)
@@ -37,7 +41,7 @@ export function Guide({
       {!large && <Badger label={badgerLabel} size={compact ? 72 : 104} />}
       <div className="guide__bubble">
         {!large && <span className="guide__tail" aria-hidden="true" />}
-        <div className="guide__words" aria-live="polite">
+        <div className="guide__words" aria-live="polite" tabIndex={-1} ref={wordsRef}>
           <p className="guide__text">{text}</p>
           {sub && <p className="guide__sub">{sub}</p>}
         </div>

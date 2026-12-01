@@ -146,7 +146,9 @@ test('Next shows "Why did the ball from High roll further?" with three answers a
   ])
   expect(screen.getByRole('img', { name: 'The ball from the Medium start stopped before the flag' })).toBeInTheDocument()
   expect(screen.getByRole('img', { name: 'The ball from the High start reached the flag' })).toBeInTheDocument()
-  expect(screen.getByText(/Not sure\? Tap/)).toHaveTextContent('Not sure? Tap 3 Look closer to see the lens again.')
+  expect(screen.getByText(/^Not sure\?/)).toHaveTextContent(
+    'Not sure? Test Medium and High first, then tap 3 Look closer to see them in the lens.',
+  )
   expect(button('Check')).toBeDisabled()
 })
 
@@ -214,4 +216,17 @@ test('the Notebook lists tries, and shows the story only once the activity is co
 test('every control in Explain has an accessible name', async () => {
   await openExplain()
   ;[...screen.getAllByRole('button'), ...screen.getAllByRole('link')].forEach((c) => expect(c).toHaveAccessibleName())
+})
+
+test('once Medium and High are both tested, the part 2 hint points back at the lens', async () => {
+  render(<RampActivity />)
+  for (const start of ['Medium', 'High']) {
+    await tap('1 Predict')
+    await tap(start)
+    await tap('Let it go')
+  }
+  await tap('4 Explain')
+  await tellStory(/^Gravitational/, /^Thermal/)
+  await tap('Next')
+  expect(screen.getByText(/^Not sure\?/)).toHaveTextContent('Not sure? Tap 3 Look closer to see the lens again.')
 })

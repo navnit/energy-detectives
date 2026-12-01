@@ -13,7 +13,11 @@ page.on('console', (m) => m.type() === 'error' && console.log('console error:', 
 page.on('pageerror', (e) => console.log('page error:', e.message))
 
 const shot = (name) => page.screenshot({ path: `${out}/${name}.png` })
-const tap = (name) => page.getByRole('button', { name, exact: true }).click()
+// The app ignores taps for 400 ms after the screen changes, so wait a little before each one.
+const tap = async (name) => {
+  await page.waitForTimeout(430)
+  await page.getByRole('button', { name, exact: true }).click()
+}
 const settle = (ms = 300) => page.waitForTimeout(ms)
 
 const steps = (await import(new URL(process.argv[4] ?? './shots-steps.mjs', import.meta.url))).default

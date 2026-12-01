@@ -74,7 +74,7 @@ export const COPY = {
     chip: 'Lens on: this view is a model',
     momentsLabel: 'Moments in the roll',
     tellStory: 'Tell the energy story',
-    nothingTested: 'Let the ball go in step 2, then look closer.',
+    nothingTested: 'Choose a start in step 1 and let the ball go. Then look closer.',
     storedTile: 'Stored energy, waiting',
     storedTileSub: 'More blocks mean more is waiting.',
     zoom: 'Zoomed in: a model of the tiny particles',
@@ -85,7 +85,7 @@ export const COPY = {
       down: 'As the ball rolls down, the waiting energy turns into moving.',
       track: 'The ball is moving and the track is warming. Both are energy in action.',
       stopped:
-        'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little, and some of it was the sound you heard.',
+        'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.',
     } satisfies Record<Moment, string>,
     labels: {
       storedLess: ['Stored energy', 'less is waiting now'],
@@ -93,7 +93,8 @@ export const COPY = {
       movingFaster: ['Moving', 'faster and faster'],
       movingAlong: ['Moving', 'the ball rolls along'],
       warming: ['Warming', 'track and ball, just a little'],
-      stopped: ['Stopped', 'nothing is moving now'],
+      // Only the ball: the particles beside this label are still jiggling.
+      stopped: ['Stopped', 'the ball is not moving now'],
       warmer: ['Warmer', 'track, ball and air, just a little'],
     },
   },
@@ -128,6 +129,10 @@ export const COPY = {
     },
     hintBefore: 'Not sure? Tap',
     hintAfter: 'to see the lens again.',
+    // For a child who has not tested both starts: the lens would only say "test it to see".
+    hintUntestedBefore: 'Not sure? Test Medium and High first, then tap',
+    hintUntestedAfter: 'to see them in the lens.',
+    clueUntested: 'Test the Medium start and the High start first. Then look closer and count their blocks.',
     answersLabel: 'Choose an answer',
     heavier: 'It was the same ball both times. What was different about the start?',
     smoother: 'It was the same track both times. What was different about the start?',
@@ -242,6 +247,6 @@ export function lensSceneLabel(moment: Moment, tested: StartId[], lastRun: Start
     case 'track':
       return `${lab} The ball ${from} is rolling along the rough track with green movement streaks behind it. A dashed outline at the start shows where stored energy was waiting. The track behind the ball glows red where it has warmed. ${PARTICLES}`
     case 'stopped':
-      return `${lab} The ball ${from} has stopped on the rough track. Nothing is moving. The track it crossed glows faint red where it has warmed. ${PARTICLES}`
+      return `${lab} The ball ${from} has stopped on the rough track. The ball is not moving. The track it crossed glows faint red where it has warmed. ${PARTICLES}`
   }
 }

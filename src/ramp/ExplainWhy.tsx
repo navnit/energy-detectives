@@ -3,6 +3,7 @@ import type { Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, TickIcon } from '../ui/icons'
 import { COPY, STEP_LABEL, WHY_LABEL, WHY_ORDER } from './copy'
+import { testedBothCompared } from './explain'
 import { PICTURE_VIEW } from './ExplainStory'
 import { LabScene } from './LabScene'
 import { stopCentre } from './model'
@@ -38,11 +39,14 @@ interface ExplainProps {
   dispatch: Dispatch<RampAction>
   support: Support
   guide: ReactNode
+  /** True for a moment after the screen changes, when a stray second tap should do nothing. */
+  isSettling: () => boolean
 }
 
 /** Explain, part 2: say why the higher start rolled further. */
-export function ExplainWhy({ state, dispatch, support, guide }: ExplainProps) {
+export function ExplainWhy({ state, dispatch, support, guide, isSettling }: ExplainProps) {
   const { why } = state
+  const both = testedBothCompared(state.tested)
   const done = why.checked === 'right'
   const showClue = !done && (support === 'full' || state.wrongChecks > 0)
   return (
@@ -54,7 +58,8 @@ export function ExplainWhy({ state, dispatch, support, guide }: ExplainProps) {
           <RunPicture start="high" label={COPY.why.pictures.high} caption={COPY.why.high} />
         </div>
         <p className="explain__hint">
-          {COPY.why.hintBefore} <strong>{STEP_LABEL.lens}</strong> {COPY.why.hintAfter}
+          {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
+          {both ? COPY.why.hintAfter : COPY.why.hintUntestedAfter}
         </p>
       </div>
 
@@ -82,7 +87,7 @@ export function ExplainWhy({ state, dispatch, support, guide }: ExplainProps) {
             </ChunkyButton>
           )}
           {done ? (
-            <ChunkyButton size="big" variant="primary" href="#/">
+            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.why.backToLibrary}
             </ChunkyButton>
           ) : (

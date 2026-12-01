@@ -44,7 +44,7 @@ test('with nothing tested, all three starts read "test it to see" and no blocks 
 
 test('with nothing tested, the other three moments are disabled and the guide says what to do', async () => {
   await lensAfter()
-  expect(screen.getByText('Let the ball go in step 2, then look closer.')).toBeInTheDocument()
+  expect(screen.getByText('Choose a start in step 1 and let the ball go. Then look closer.')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'At the top' })).toBeEnabled()
   for (const moment of MOMENTS.slice(1)) {
     expect(screen.getByRole('button', { name: moment })).toBeDisabled()
@@ -107,8 +107,8 @@ test.each([
   ],
   [
     'Stopped',
-    ['Stopped', 'nothing is moving now', 'Warmer', 'track, ball and air, just a little', 'Cool track', 'still jiggling, more slowly'],
-    'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little, and some of it was the sound you heard.',
+    ['Stopped', 'the ball is not moving now', 'Warmer', 'track, ball and air, just a little', 'Cool track', 'still jiggling, more slowly'],
+    'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.',
   ],
 ])('the %s moment shows its labels and guide line', async (moment, labels, guide) => {
   const { container } = await lensAfter('Medium')
@@ -139,6 +139,14 @@ test('the chip "Lens on: this view is a model" is shown on every moment', async 
     await tap(moment)
     expect(screen.getByText('Lens on: this view is a model')).toBeInTheDocument()
   }
+})
+
+test('the stopped scene is described without saying that nothing is moving', async () => {
+  // The particles in the picture are still jiggling, so only the ball has stopped.
+  await lensAfter('Medium')
+  await tap('Stopped')
+  const scene = screen.getByRole('img', { name: /has stopped on the rough track/ })
+  expect(scene.getAttribute('aria-label')).not.toMatch(/nothing is moving/i)
 })
 
 test('the lens replays the most recent try', async () => {

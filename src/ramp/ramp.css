@@ -744,3 +744,10 @@ button.tile:disabled {
   background: #ffffff;
   color: var(--ink);
 }
+
+/* The guide's line takes focus when the screen changes, so it needs room for its focus ring. */
+
+.guide__words:focus-visible {
+  outline-offset: 5px;
+  border-radius: 6px;
+}

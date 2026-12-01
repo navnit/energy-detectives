@@ -4,6 +4,7 @@ import { speak, stopSpeaking, useSpeechAvailable } from '../lib/speech'
 import type { Saved, Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Guide } from '../ui/Guide'
+import { useSettling } from '../ui/settle'
 import { StepPills } from '../ui/StepPills'
 import { BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
 import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel, testGuide } from './copy'
@@ -17,7 +18,7 @@ import { Notebook } from './Notebook'
 import { PredictPanel } from './PredictPanel'
 import './ramp.css'
 import { initialRampState, rampReducer } from './state'
-import type { RampState, Step } from './state'
+import type { RampAction, RampState, Step } from './state'
 import { TeacherBar } from './TeacherBar'
 import { TestOverlay, TestPanel, TriesPanel } from './TestPanel'
 import { useRun } from './useRun'
@@ -40,10 +41,10 @@ function guideText(state: RampState): string {
   }
 }
 
-function doneSteps(state: RampState): Step[] {
+function doneSteps(tested: boolean, completed: boolean): Step[] {
   const done: Step[] = []
-  if (state.tested.length > 0) done.push('predict', 'test')
-  if (state.completed) done.push('lens', 'explain')
+  if (tested) done.push('predict', 'test')
+  if (completed) done.push('lens', 'explain')
   return done
 }
 
@@ -58,8 +59,27 @@ interface RampActivityProps {
 
 export function RampActivity({ demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
   const [opened] = useState(() => (demo ? DEFAULT_SAVED : (savedProp ?? loadSaved())))
-  const [state, dispatch] = useReducer(rampReducer, undefined, () =>
+  const [state, rawDispatch] = useReducer(rampReducer, undefined, () =>
     initialRampState({ tested: opened.ramp.tested, hold: demo }),
+  )
+  // Completed now, or on an earlier visit: the notebook and the step pills remember both.
+  const completed = state.completed || opened.ramp.completed
+
+  // What is on screen. When it changes, the controls change with it, so taps are
+  // ignored for a moment: a double tap must not press the button that just appeared.
+  const screenKey = [
+    state.step,
+    state.explainPart,
+    state.running,
+    state.story.checked === 'right',
+    state.why.checked === 'right',
+  ].join('|')
+  const isSettling = useSettling(screenKey)
+  const dispatch = useCallback(
+    (action: RampAction) => {
+      if (!isSettling()) rawDispatch(action)
+    },
+    [isSettling],
   )
   const [support, setSupport] = useState<Support>(opened.support)
 
@@ -80,7 +100,8 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   }, [demo, onSave, state.tested, state.completed, state.usedClue, state.wrongChecks])
   const [notebookOpen, setNotebookOpen] = useState(false)
 
-  const onRunEnd = useCallback(() => dispatch({ type: 'runEnded' }), [])
+  // The end of a roll is not a tap, so it is never held back.
+  const onRunEnd = useCallback(() => rawDispatch({ type: 'runEnded' }), [])
   const frame = useRun(state.lastRun, state.running, onRunEnd)
 
   const { step, lastRun, tested } = state
@@ -99,8 +120,21 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   }, [canSpeak, support, spoken])
   useEffect(() => stopSpeaking, [])
 
+  // Keep keyboard and screen-reader users in place. Opening another step moves focus to the
+  // guide's line; so does a change that removed the button that was pressed.
+  const guideWords = useRef<HTMLDivElement>(null)
+  const place = `${state.step}|${state.explainPart}`
+  const lastPlace = useRef(place)
+  useEffect(() => {
+    const moved = lastPlace.current !== place
+    lastPlace.current = place
+    const lost = document.activeElement === null || document.activeElement === document.body
+    if (moved || lost) guideWords.current?.focus({ preventScroll: true })
+  }, [place, screenKey])
+
   const guide = (
     <Guide
+      wordsRef={guideWords}
       text={line}
       sub={subLine}
       large={askingClass}
@@ -156,8 +190,8 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
           support={support}
           hold={state.hold}
           onSupport={setSupport}
-          onHold={(hold) => dispatch({ type: 'setHold', hold })}
-          onReset={() => dispatch({ type: 'reset' })}
+          onHold={(hold) => rawDispatch({ type: 'setHold', hold })}
+          onReset={() => rawDispatch({ type: 'reset' })}
           onSkip={canSpeak ? stopSpeaking : undefined}
         />
       )}
@@ -176,7 +210,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
             icon: id === 'lens' ? <LensIcon /> : undefined,
           }))}
           current={step}
-          done={doneSteps(state)}
+          done={doneSteps(tested.length > 0, completed)}
           onGo={(next) => dispatch({ type: 'goStep', step: next })}
         />
         <ChunkyButton className="notebook-button" onClick={() => setNotebookOpen(true)}>
@@ -189,7 +223,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
         state.explainPart === 'story' ? (
           <ExplainStory state={state} dispatch={dispatch} support={support} guide={guide} />
         ) : (
-          <ExplainWhy state={state} dispatch={dispatch} support={support} guide={guide} />
+          <ExplainWhy state={state} dispatch={dispatch} support={support} guide={guide} isSettling={isSettling} />
         )
       ) : (
         <>
@@ -207,7 +241,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
       )}
 
       {notebookOpen && (
-        <Notebook tested={tested} completed={state.completed} onClose={() => setNotebookOpen(false)} />
+        <Notebook tested={tested} completed={completed} onClose={() => setNotebookOpen(false)} />
       )}
     </div>
   )

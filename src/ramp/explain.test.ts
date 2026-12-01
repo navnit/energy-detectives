@@ -53,5 +53,13 @@ test('clue points at height until the top is right, then at the particles, then 
   s = rampReducer(s, { type: 'placeTile', slot: 'end', tile: 'sound' })
   s = rampReducer(s, { type: 'checkStory' })
   s = rampReducer(s, { type: 'nextPart' })
-  expect(clueFor(s)).toBe('Count the blocks at the top for High and for Medium.')
+  expect(clueFor({ ...s, tested: ['medium', 'high'] })).toBe('Count the blocks at the top for High and for Medium.')
+})
+
+test('the part 2 clue sends a child who has not tested both starts to test them first', () => {
+  // Otherwise the clue leads to a lens that says "test it to see".
+  const cold = { ...initialRampState(), explainPart: 'why' as const }
+  const text = 'Test the Medium start and the High start first. Then look closer and count their blocks.'
+  expect(clueFor(cold)).toBe(text)
+  expect(clueFor({ ...cold, tested: ['low', 'high'] })).toBe(text)
 })

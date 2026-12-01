@@ -24,8 +24,15 @@ export function whyFeedback(answer: WhyId | null): Feedback {
   return { right: false, text: '' }
 }
 
+/** Part 2 compares Medium with High, so its lens clue only helps once both have been tested. */
+export function testedBothCompared(tested: RampState['tested']): boolean {
+  return tested.includes('medium') && tested.includes('high')
+}
+
 /** The clue that fits where the child is in Explain. */
 export function clueFor(state: RampState): string {
-  if (state.explainPart === 'why') return COPY.why.clue
+  if (state.explainPart === 'why') {
+    return testedBothCompared(state.tested) ? COPY.why.clue : COPY.why.clueUntested
+  }
   return state.story.top === 'gravitational' ? COPY.story.clueEnd : COPY.story.clueTop
 }

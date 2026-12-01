@@ -17,20 +17,35 @@ interface DialogProps {
  */
 export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current
-    if (!dialog || dialog.open) return
-    if (typeof dialog.showModal === 'function') dialog.showModal()
-    else dialog.setAttribute('open', '')
+    if (!dialog) return
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
+    // Start on the title, not on Close: a key still held down from opening the
+    // dialog (the grown-ups hold) would otherwise press Close and shut it again.
+    titleRef.current?.focus()
   }, [])
+
+  // Closing through the dialog itself lets the browser hand focus back to the button that opened it.
+  const close = () => {
+    const dialog = ref.current
+    if (dialog?.open && typeof dialog.close === 'function') dialog.close()
+    onClose()
+  }
 
   return (
     <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
       <div className="dialog__head">
-        <h2 id={titleId}>{title}</h2>
-        <ChunkyButton size="icon" aria-label={closeLabel} onClick={onClose}>
+        <h2 id={titleId} ref={titleRef} tabIndex={-1}>
+          {title}
+        </h2>
+        <ChunkyButton size="icon" aria-label={closeLabel} onClick={close}>
           <CloseIcon />
         </ChunkyButton>
       </div>
