@@ -1,0 +1,342 @@
+// Plays the whole app in the installed Chrome and checks what a person would see.
+// Usage: node scripts/playthrough.mjs [base-url] [screenshot-dir]
+import { chromium } from 'playwright-core'
+import { mkdirSync } from 'node:fs'
+
+const base = process.argv[2] ?? 'http://localhost:4173/'
+const out = process.argv[3]
+if (out) mkdirSync(out, { recursive: true })
+
+let failures = 0
+const check = (ok, what) => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`)
+  if (!ok) failures++
+}
+
+const browser = await chromium.launch({ channel: 'chrome' })
+
+async function open(options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, ...options })
+  const page = await context.newPage()
+  const problems = []
+  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()))
+  page.on('pageerror', (e) => problems.push(e.message))
+  await page.goto(base)
+  const h = {
+    page,
+    problems,
+    button: (name) => page.getByRole('button', { name, exact: typeof name === 'string' }),
+    link: (name) => page.getByRole('link', { name, exact: typeof name === 'string' }),
+    tap: (name) => h.button(name).click(),
+    shot: (name) => (out ? page.screenshot({ path: `${out}/${name}.png` }) : null),
+    tile: (name) => page.getByRole('group', { name: 'Energy tiles' }).getByRole('button', { name }).click(),
+    /** True if the text is on screen, allowing a moment for the screen to change. */
+    sees: (text) =>
+      page
+        .getByText(text, { exact: true })
+        .first()
+        .waitFor({ timeout: 1500 })
+        .then(() => true, () => false),
+    close: () => context.close(),
+    /** Every button and link on screen is at least 44 px each way, measured on the unscaled stage. */
+    async targets(where) {
+      const small = await page.evaluate(() => {
+        const scale = Number(document.querySelector('[data-testid=stage]').style.getPropertyValue('--stage-scale'))
+        return [...document.querySelectorAll('button, a')]
+          .map((el) => ({ el, r: el.getBoundingClientRect() }))
+          .filter(({ r }) => r.width > 0 && r.height > 0)
+          .filter(({ el, r }) => {
+            const inDialog = el.closest('dialog')
+            const s = inDialog ? scale : scale
+            return r.width / s < 43.5 || r.height / s < 43.5
+          })
+          .map(({ el, r }) => `${el.textContent.trim() || el.getAttribute('aria-label')} ${Math.round(r.width)}x${Math.round(r.height)}`)
+      })
+      check(small.length === 0, `${where}: every target is at least 44 px${small.length ? ' — too small: ' + small.join('; ') : ''}`)
+    },
+    /** No HTML text on screen is smaller than 14 px. */
+    async textSizes(where) {
+      const small = await page.evaluate(() =>
+        [...document.querySelectorAll('.stage *')]
+          .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+          .filter((el) => !(el instanceof SVGElement))
+          .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 14)
+          .map((el) => `${el.textContent.trim().slice(0, 30)} (${getComputedStyle(el).fontSize})`),
+      )
+      check(small.length === 0, `${where}: no text under 14 px${small.length ? ' — ' + small.join('; ') : ''}`)
+    },
+    /** Nothing spills outside the stage, and the stage sits inside the window. */
+    async fits(where) {
+      const r = await page.evaluate(() => {
+        const s = document.querySelector('[data-testid=stage]').getBoundingClientRect()
+        const spill = [...document.querySelectorAll('.stage button, .stage a, .stage p, .stage h1, .stage h2')]
+          .map((el) => ({ el, b: el.getBoundingClientRect() }))
+          .filter(({ b }) => b.width > 0 && (b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1))
+          .map(({ el }) => el.textContent.trim().slice(0, 30))
+        return { left: s.left, top: s.top, right: s.right, bottom: s.bottom, w: innerWidth, h: innerHeight, spill }
+      })
+      const inside = r.left >= -0.5 && r.top >= -0.5 && r.right <= r.w + 0.5 && r.bottom <= r.h + 0.5
+      const centred = Math.abs(r.left - (r.w - r.right)) < 1 && Math.abs(r.top - (r.h - r.bottom)) < 1
+      check(inside && centred, `${where}: stage fits the window and is centred`)
+      check(r.spill.length === 0, `${where}: nothing spills out of the stage${r.spill.length ? ' — ' + r.spill.join('; ') : ''}`)
+    },
+  }
+  return h
+}
+
+const story = async (h) => {
+  await h.tile(/^Gravitational/)
+  await h.tap(/^At the top/)
+  await h.tile(/^Thermal/)
+  await h.tap(/^Stopped at the flag/)
+  await h.tap('Check')
+}
+
+// 1. The whole activity at 1024×768 ---------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  check(await h.sees('Not tried yet'), 'library opens with Ramp Challenge not tried')
+  await h.targets('library')
+  await h.textSizes('library')
+  await h.fits('library')
+  await h.link(/Ramp Challenge/).click()
+  await h.targets('predict')
+  await h.textSizes('predict')
+  await h.tap('Medium')
+  await h.tap('Let it go')
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  check(await h.sees('Medium: stopped short'), 'Medium stops short')
+  await h.targets('test')
+  await h.fits('test')
+  await h.tap('Try another start')
+  await h.tap('High')
+  await h.tap('Let it go')
+  await h.button('Look closer').waitFor({ timeout: 6000 })
+  check(await h.sees('High: reached the flag'), 'High reaches the flag')
+  check(await h.sees('Same ball, same track. High rolled further than Medium. Look closer to find out why.'), 'guide compares the two tries')
+  await h.shot('p1-test')
+  await h.tap('Look closer')
+  await h.targets('lens')
+  await h.textSizes('lens')
+  for (const [moment, line] of [
+    ['At the top', 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.'],
+    ['Rolling down', 'As the ball rolls down, the waiting energy turns into moving.'],
+    ['On the rough track', 'The ball is moving and the track is warming. Both are energy in action.'],
+    ['Stopped', 'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little, and some of it was the sound you heard.'],
+  ]) {
+    await h.tap(moment)
+    check(await h.sees(line), `lens "${moment}" shows its line`)
+    await h.fits(`lens ${moment}`)
+  }
+  await h.shot('p1-lens')
+  await h.tap('Tell the energy story')
+  await h.targets('explain story')
+  await h.textSizes('explain story')
+  await story(h)
+  await h.tap('Next')
+  await h.targets('explain why')
+  await h.tap('It had more stored energy at the start.')
+  await h.tap('Check')
+  await h.fits('explain why')
+  await h.shot('p1-why')
+  await h.tap('Notebook')
+  check(await h.sees('A higher start means more stored energy.'), 'notebook holds the finding')
+  await h.targets('notebook')
+  await page.keyboard.press('Escape')
+  check((await page.getByRole('dialog').count()) === 0, 'Escape closes the notebook')
+  await h.link('Back to the library').click()
+  check(await h.sees('Can do alone'), 'library shows "Can do alone" after a clean run')
+  await page.reload()
+  check(await h.sees('Can do alone'), 'status is remembered after a reload')
+  await h.link(/Ramp Challenge/).click()
+  await h.tap('2 Test')
+  check((await h.sees('Medium: stopped short')) && (await h.sees('High: reached the flag')), 'tries are remembered after a reload')
+  check(h.problems.length === 0, `no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 2. Other window sizes, and resizing mid-roll ------------------------------------------------
+for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
+  const h = await open({ viewport: { width: w, height: hgt } })
+  const { page } = h
+  await h.fits(`${w}x${hgt} library`)
+  await h.link(/Ramp Challenge/).click()
+  await h.tap('High')
+  await h.tap('Let it go')
+  await page.waitForTimeout(900)
+  await page.setViewportSize({ width: Math.round(w * 0.8), height: Math.round(hgt * 0.9) })
+  await page.waitForTimeout(150)
+  await h.fits(`${w}x${hgt} resized mid-roll`)
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  check(await h.sees('High: reached the flag'), `${w}x${hgt}: the roll finishes after a resize`)
+  await page.setViewportSize({ width: w, height: hgt })
+  await h.tap('Look closer')
+  await h.tap('On the rough track')
+  await h.fits(`${w}x${hgt} lens`)
+  await h.shot(`p2-${w}x${hgt}`)
+  await h.tap('Notebook')
+  const ratio = await page.evaluate(() => {
+    const d = document.querySelector('dialog').getBoundingClientRect()
+    const s = document.querySelector('[data-testid=stage]').getBoundingClientRect()
+    return d.width / s.width
+  })
+  check(Math.abs(ratio - 540 / 1024) < 0.02, `${w}x${hgt}: the notebook scales with the stage`)
+  await h.close()
+}
+
+// 3. Keyboard only ----------------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  /** Tabs until the focused control's name matches, then checks that a focus ring is drawn. */
+  const focusTo = async (pattern) => {
+    for (let i = 0; i < 80; i++) {
+      await page.keyboard.press('Tab')
+      const f = await page.evaluate(() => {
+        const el = document.activeElement
+        if (el === document.body) return { name: '', ring: false }
+        const cs = getComputedStyle(el)
+        const labelled = (el.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
+        return {
+          name: (el.getAttribute('aria-label') ?? (labelled.trim() || el.textContent)).trim(),
+          ring: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 3,
+        }
+      })
+      if (pattern.test(f.name)) {
+        if (!f.ring) check(false, `focus ring on "${f.name}"`)
+        return true
+      }
+    }
+    check(false, `keyboard can reach ${pattern}`)
+    return false
+  }
+  const press = async (pattern, key = 'Enter') => (await focusTo(pattern)) && page.keyboard.press(key)
+
+  await press(/^Try this next/)
+  await press(/^Medium$/, 'Space')
+  await press(/^Let it go$/)
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  await press(/^Try another start$/)
+  await press(/^High$/)
+  await press(/^Let it go$/)
+  await h.button('Look closer').waitFor({ timeout: 6000 })
+  await press(/^Look closer$/)
+  await press(/^Stopped$/)
+  await press(/^Tell the energy story$/)
+  await press(/^Gravitational potential/)
+  await press(/^At the top/)
+  await press(/^Sound/)
+  await press(/^Stopped at the flag/)
+  await press(/^Check$/)
+  await press(/^Next$/)
+  await press(/^It had more stored energy/)
+  await press(/^Check$/)
+  check(await h.sees('Yes. A higher start means more stored energy, so the ball can roll further.'), 'the whole activity can be done from the keyboard')
+  await press(/^Notebook$/)
+  check((await page.getByRole('dialog').count()) === 1, 'keyboard opens the notebook')
+  await page.keyboard.press('Escape')
+  await press(/^Back to the library$/)
+  check(await h.sees('Can do alone'), 'keyboard returns to the library')
+  await focusTo(/^Grown-ups/)
+  await page.keyboard.down('Enter')
+  await page.waitForTimeout(1700)
+  await page.keyboard.up('Enter')
+  check((await page.getByRole('dialog', { name: 'Grown-ups' }).count()) === 1, 'holding Enter opens the grown-ups panel')
+  await h.shot('p3-keyboard-grownups')
+  check(h.problems.length === 0, `keyboard run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 4. Reduced motion -----------------------------------------------------------------------------
+for (const reduce of [false, true]) {
+  const h = await open({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
+  const { page } = h
+  await h.link(/Ramp Challenge/).click()
+  await h.tap('Medium')
+  await h.tap('Let it go')
+  const ballX = () => page.locator('[data-testid=ball] circle').first().getAttribute('cx')
+  await page.waitForTimeout(500)
+  const a = await ballX()
+  await page.waitForTimeout(700)
+  const b = await ballX()
+  check(Number(b) > Number(a) + 20, `${reduce ? 'reduced motion' : 'normal motion'}: the ball rolls`)
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  await h.tap('Look closer')
+  await h.tap('On the rough track')
+  const anim = await page.evaluate(() => ({
+    fast: getComputedStyle(document.querySelector('.jig-fast')).animationName,
+    slow: getComputedStyle(document.querySelector('.jig-slow')).animationName,
+    glow: getComputedStyle(document.querySelector('.warm-pulse')).animationName,
+  }))
+  if (reduce) check(anim.fast === 'none' && anim.slow === 'none' && anim.glow === 'none', 'reduced motion: particles and glow are still')
+  else check(anim.fast === 'jig' && anim.slow === 'jig-small' && anim.glow === 'warm', 'normal motion: warm particles jiggle fast, cool ones slowly, and the glow breathes')
+  await h.close()
+}
+
+// 5. Demo mode ------------------------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await h.link(/Ramp Challenge/).click()
+  await h.tap('Low')
+  await h.tap('Let it go')
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  await h.link('Back to the activity library').click()
+  const before = await page.evaluate(() => localStorage.getItem('energy-detectives'))
+
+  const grown = h.button(/Grown-ups/)
+  const box = await grown.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(500)
+  await page.mouse.up()
+  await page.waitForTimeout(300)
+  check((await page.getByRole('dialog').count()) === 0, 'a short press on Grown-ups opens nothing')
+  await page.mouse.down()
+  await page.waitForTimeout(1700)
+  await page.mouse.up()
+  check((await page.getByRole('dialog', { name: 'Grown-ups' }).count()) === 1, 'a 1.5 s hold opens the grown-ups panel')
+  await h.targets('grown-ups panel')
+  await h.link('Start teacher demo').click()
+  check(await h.sees('nothing is saved'), 'demo mode opens')
+  await h.targets('demo')
+  await h.textSizes('demo')
+  await h.fits('demo')
+  const barHeight = await page.evaluate(() => document.querySelector('.teacher').getBoundingClientRect().height)
+  check(Math.abs(barHeight - 60) < 1, 'the teacher bar stays on one line')
+  await h.tap('2 Test')
+  check(await h.sees('Low: not tried'), 'demo mode starts with no tries')
+  await h.tap('1 Predict')
+  await h.tap('Medium')
+  check(await h.button(/Let it go/).isDisabled(), 'demo mode starts on hold')
+  await h.shot('p5-demo-held')
+  await h.tap('Release hold')
+  await h.tap('Let it go')
+  await h.button('Try another start').waitFor({ timeout: 6000 })
+  await h.tap('3 Look closer')
+  await h.fits('demo lens')
+  await h.tap('4 Explain')
+  await story(h)
+  await h.fits('demo explain')
+  await h.tap('Reset')
+  await h.tap('2 Test')
+  check(await h.sees('Medium: not tried'), 'Reset clears the demo tries')
+  await h.link('Exit').click()
+  const after = await page.evaluate(() => localStorage.getItem('energy-detectives'))
+  check(before === after, 'the demo saved nothing')
+  await page.reload()
+  check(await h.sees('Practising with clues'), "the child's own progress is untouched by the demo")
+  check(h.problems.length === 0, `demo run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+await browser.close()
+console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
+process.exit(failures === 0 ? 0 : 1)
