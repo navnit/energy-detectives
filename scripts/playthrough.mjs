@@ -373,7 +373,8 @@ for (const reduce of [false, true]) {
   const voice = JSON.parse(readFileSync('src/voice/manifest.json', 'utf8'))
   const h = await open()
   const { page } = h
-  // Every clip must be something this browser can actually decode and play.
+  // Every clip, in every voice, must be something this browser can actually decode and play.
+  const everyClip = Object.keys(voice.voices).flatMap((v) => Object.values(voice.clips).map((f) => `${v}/${f}`))
   const decoded = await page.evaluate(async (files) => {
     const ctx = new AudioContext()
     const out = []
@@ -387,11 +388,12 @@ for (const reduce of [false, true]) {
       }
     }
     return out
-  }, Object.values(voice.clips))
+  }, everyClip)
   const bad = decoded.filter((d) => !d.ok)
-  check(bad.length === 0, `all ${decoded.length} voice clips (${voice.voice}) load and decode${bad.length ? ' — failed: ' + bad.map((b) => b.file).join(', ') : ''}`)
+  const names = Object.keys(voice.voices).join(', ')
+  check(bad.length === 0, `all ${decoded.length} voice clips (${names}) load and decode${bad.length ? ' — failed: ' + bad.map((b) => b.file).join(', ') : ''}`)
   const total = decoded.reduce((a, d) => a + (d.seconds ?? 0), 0)
-  check(total > 60, `the clips hold ${Math.round(total)} seconds of speech`)
+  check(total > 60 * Object.keys(voice.voices).length, `the clips hold ${Math.round(total)} seconds of speech`)
 
   // In the activity, each new line fetches its own clip and the browser voice stays silent.
   await page.addInitScript(() => {
@@ -399,7 +401,7 @@ for (const reduce of [false, true]) {
     window.__played = []
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
-      const entry = { file: this.src.split('/').pop(), started: false }
+      const entry = { file: this.src.split('/').slice(-2).join('/'), started: false }
       window.__played.push(entry)
       const result = play.call(this)
       result.then(() => (entry.started = true), () => {})
@@ -412,12 +414,13 @@ for (const reduce of [false, true]) {
       speak(u)
     }
   })
+  await page.evaluate(() => localStorage.clear())
   await page.reload()
   const asked = []
   page.on('response', (r) => r.url().includes('/voice/') && asked.push(`${r.status()} ${r.url().split('/').pop()}`))
   await h.link(/Ramp Challenge/).click()
   await page.waitForTimeout(600)
-  const question = voice.clips['Where should the ball start so it rolls all the way to the flag?']
+  const question = `${voice.default}/${voice.clips['Where should the ball start so it rolls all the way to the flag?']}`
   const played = (file) => page.evaluate((f) => window.__played.filter((p) => p.file === f && p.started).length, file)
   check((await played(question)) === 1, 'opening Predict plays the recorded question')
   await h.tap('Hear this again')
@@ -427,9 +430,38 @@ for (const reduce of [false, true]) {
   await h.tap('Let it go')
   await h.button('Try another start').waitFor({ timeout: 6000 })
   await page.waitForTimeout(400)
-  const short = voice.clips['The ball stopped before the flag. Try another start and see what changes.']
+  const short = `${voice.default}/${voice.clips['The ball stopped before the flag. Try another start and see what changes.']}`
   check((await played(short)) === 1, 'the result line plays its recorded clip')
   check((await page.evaluate(() => window.__browserVoiceLines.length)) === 0, 'the browser voice is never used when clips exist')
+  // Choosing another voice says hello in it, and the guide then keeps that voice, even after a reload.
+  const other = Object.keys(voice.voices).find((v) => v !== voice.default)
+  if (other) {
+    const label = voice.voices[other].label
+    await h.link('Back to the activity library').click()
+    await page.waitForTimeout(300)
+    const grown = h.button(/Grown-ups/)
+    const box = await grown.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(1700)
+    await page.mouse.up()
+    await h.targets('grown-ups panel with voices')
+    await h.shot('p6-voice-panel')
+    await page.getByRole('group', { name: 'Voice' }).getByRole('button', { name: label }).click()
+    await page.waitForTimeout(500)
+    const hello = `${other}/${voice.clips['Hello, detective. I am your guide.']}`
+    check((await played(hello)) === 1, `choosing ${label} plays a hello in that voice`)
+    check(
+      (await page.getByRole('group', { name: 'Voice' }).getByRole('button', { name: label }).getAttribute('aria-pressed')) === 'true',
+      `${label} is shown as the voice in use`,
+    )
+    await page.reload()
+    await h.link(/Ramp Challenge/).click()
+    await page.waitForTimeout(600)
+    const theirs = `${other}/${voice.clips['Where should the ball start so it rolls all the way to the flag?']}`
+    check((await played(theirs)) === 1, `after a reload the guide still speaks as ${label}`)
+  }
+  check((await page.evaluate(() => window.__browserVoiceLines.length)) === 0, 'the browser voice is still never used')
   check(asked.every((a) => /^20[06]/.test(a)), `every clip request succeeded${asked.some((a) => !/^20[06]/.test(a)) ? ' — ' + asked.join(', ') : ''}`)
   check(h.problems.length === 0, `voice run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()

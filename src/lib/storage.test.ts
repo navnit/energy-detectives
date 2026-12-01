@@ -53,7 +53,12 @@ test('saveSaved swallows a throwing setItem', () => {
 test('round trip', () => {
   const box = new Map<string, string>()
   const storage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) }
-  const saved: Saved = { v: 1, support: 'reduced', ramp: { tested: ['low', 'high'], completed: true, clean: true } }
+  const saved: Saved = {
+    v: 1,
+    support: 'reduced',
+    voice: 'bramble',
+    ramp: { tested: ['low', 'high'], completed: true, clean: true },
+  }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
   expect(loadSaved(storage)).toEqual(saved)
@@ -72,5 +77,18 @@ test.each([
   [{ tested: ['low', 'high'], completed: true, clean: true }, 'alone'],
   [{ tested: [], completed: true, clean: true }, 'not-tried'],
 ] as const)('status %o is %s', (ramp, status) => {
-  expect(rampStatus({ v: 1, support: 'full', ramp: { ...ramp, tested: [...ramp.tested] } })).toBe(status)
+  expect(rampStatus({ ...DEFAULT_SAVED, ramp: { ...ramp, tested: [...ramp.tested] } })).toBe(status)
+})
+
+test('no voice is chosen until someone picks one', () => {
+  expect(loadSaved(holding(null)).voice).toBeNull()
+  expect(loadSaved(holding('{"v":1,"support":"full"}')).voice).toBeNull()
+})
+
+test('a chosen voice is kept', () => {
+  expect(loadSaved(holding('{"v":1,"voice":"meera"}')).voice).toBe('meera')
+})
+
+test.each(['42', 'null', '["hazel"]', '""'])('a voice stored as %s is ignored', (junk) => {
+  expect(loadSaved(holding(`{"v":1,"voice":${junk}}`)).voice).toBeNull()
 })

@@ -1,6 +1,21 @@
 {
-  "voice": "hazel",
+  "default": "hazel",
+  "voices": {
+    "hazel": {
+      "label": "Hazel",
+      "about": "A warm British woman, like a favourite primary school teacher."
+    },
+    "bramble": {
+      "label": "Bramble",
+      "about": "A deep-voiced, kindly British storyteller."
+    },
+    "meera": {
+      "label": "Meera",
+      "about": "A warm woman with a gentle Indian English accent."
+    }
+  },
   "clips": {
+    "Hello, detective. I am your guide.": "a5a401bd71eb.m4a",
     "Where should the ball start so it rolls all the way to the flag?": "1c70e9bbb9a2.m4a",
     "Which start will get the ball to the flag? Talk to your partner, then hands up.": "c0548da58ab9.m4a",
     "Watch the ball.": "9b5de588fe77.m4a",

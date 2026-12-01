@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
 
@@ -18,7 +18,20 @@ beforeEach(() => {
   window.localStorage.clear()
   window.location.hash = ''
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+/** Notes the address of every clip the app plays. */
+function listenForClips() {
+  const played: string[] = []
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+    played.push(this.src)
+    return Promise.resolve()
+  })
+  return played
+}
 
 const tap = async (name: string | RegExp) => userEvent.click(await screen.findByRole('button', { name }))
 const follow = async (name: string | RegExp) => userEvent.click(await screen.findByRole('link', { name }))
@@ -104,4 +117,39 @@ test('progress still shows in the library when the browser refuses to store anyt
   await runMedium()
   await follow('Back to the activity library')
   expect(await rampCard()).toHaveTextContent('Practising with clues')
+})
+
+test('choosing a voice in the grown-ups panel plays a sample in that voice and remembers it', () => {
+  vi.useFakeTimers()
+  const played = listenForClips()
+  render(<App />)
+  fireEvent.pointerDown(screen.getByRole('button', { name: /^Grown-ups/ }))
+  act(() => vi.advanceTimersByTime(1500))
+  const voices = within(screen.getByRole('group', { name: 'Voice' }))
+  expect(voices.getAllByRole('button').map((b) => b.textContent)).toEqual(['Hazel', 'Bramble', 'Meera'])
+  expect(voices.getByRole('button', { name: 'Hazel' })).toHaveAttribute('aria-pressed', 'true')
+
+  fireEvent.click(voices.getByRole('button', { name: 'Bramble' }))
+  expect(voices.getByRole('button', { name: 'Bramble' })).toHaveAttribute('aria-pressed', 'true')
+  expect(played).toHaveLength(1)
+  expect(played[0]).toMatch(/\/voice\/bramble\/[0-9a-f]+\.m4a$/)
+  expect(JSON.parse(window.localStorage.getItem('energy-detectives')!).voice).toBe('bramble')
+})
+
+test('the guide speaks in the chosen voice', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support: 'full', voice: 'meera' }))
+  window.location.hash = '#/ramp'
+  const played = listenForClips()
+  render(<App />)
+  await screen.findByRole('button', { name: 'Hear this again' })
+  expect(played[0]).toMatch(/\/voice\/meera\//)
+})
+
+test('with no voice chosen, or one that no longer exists, the guide uses the usual voice', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support: 'full', voice: 'ghost' }))
+  window.location.hash = '#/ramp'
+  const played = listenForClips()
+  render(<App />)
+  await screen.findByRole('button', { name: 'Hear this again' })
+  expect(played[0]).toMatch(/\/voice\/hazel\//)
 })

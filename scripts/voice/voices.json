@@ -1,4 +1,5 @@
 {
+  "default": "hazel",
   "reference_text": "Hello, detective! I'm so glad you're here. Today we are going to roll a ball down a ramp, and find out where its energy goes. Are you ready? Let's look closer!",
   "design_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-bf16",
   "speech_model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-bf16",
@@ -11,16 +12,19 @@
   },
   "voices": {
     "hazel": {
+      "label": "Hazel",
       "about": "A warm British woman, like a favourite primary school teacher.",
       "seed": 23,
       "description": "A warm, friendly British woman in her late thirties with a clear, medium-pitched voice and a Southern English accent, like a favourite primary school teacher reading a story to her class. Kind, curious and gently playful. She speaks very slowly and gently, at a relaxed storytelling pace, leaving a clear pause after every phrase, so that a young child can follow each word. Natural and expressive, never flat."
     },
     "bramble": {
+      "label": "Bramble",
       "about": "A deep-voiced, kindly British storyteller.",
       "seed": 42,
       "description": "A kindly British man in his forties with a clear, deep, warm voice, like a friendly storyteller on children's radio. Gentle, curious and encouraging, with a smile in his voice. He speaks very slowly and gently, at a relaxed storytelling pace, leaving a clear pause after every phrase, so that a young child can follow each word. Natural and expressive, never flat."
     },
     "meera": {
+      "label": "Meera",
       "about": "A warm woman with a gentle Indian English accent.",
       "seed": 3,
       "description": "A warm, friendly Indian woman in her thirties with a clear, medium-pitched voice and a gentle Indian English accent, like a favourite primary school teacher reading a story to her class. Kind, curious and gently playful. She speaks very slowly and gently, at a relaxed storytelling pace, leaving a clear pause after every phrase, so that a young child can follow each word. Natural and expressive, never flat."

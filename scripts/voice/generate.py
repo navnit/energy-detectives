@@ -7,12 +7,13 @@
 For each line it records a few takes, writes down what a speech recogniser hears
 in each, and keeps the take that has every word right at the calmest pace.
 
-Usage: uv run scripts/voice/generate.py <voice> [--out DIR] [--takes N]
+Usage: uv run scripts/voice/generate.py <voice> [--only-missing] [--takes N]
 Needs an Apple Silicon Mac, Node (to read the lines from the app) and macOS's
 afconvert. The two models (about 5 GB) are downloaded on first use.
 
-Without --out, the clips replace the app's voice: public/voice/ and
-src/voice/manifest.json. With --out, they go to that folder for listening only.
+The clips go to public/voice/<voice>/. The list of voices and lines the app can
+play is rewritten in src/voice/manifest.json, and what was measured for each
+clip is kept in scripts/voice/reports/<voice>.json.
 """
 import argparse
 import hashlib
@@ -41,9 +42,8 @@ PAUSE_BETWEEN_SENTENCES = 0.38
 
 parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 parser.add_argument("voice")
-parser.add_argument("--out", type=Path, help="write clips here instead of into the app")
 parser.add_argument("--takes", type=int, default=2, help="takes to record for every line")
-parser.add_argument("--only-said-as", action="store_true", help="record again only the lines listed under said_as in voices.json")
+parser.add_argument("--only-missing", action="store_true", help="record only the lines this voice has no clip for yet")
 parser.add_argument("--max-takes", type=int, default=7, help="keep trying up to this many when a line comes out wrong, rushed or off-pitch")
 args = parser.parse_args()
 
@@ -131,24 +131,35 @@ def wrong_words(heard: str, text: str) -> int:
     return row[-1]
 
 
-speaker = load_model(config["speech_model"])
-listener = load_listener("mlx-community/whisper-large-v3-turbo-asr-fp16")
-
 usual_pitch = float(np.median(pitch_track(librosa.load(reference, sr=SR)[0])))
 
-out_dir = args.out or ROOT / "public" / "voice"
+def clip_name(text: str) -> str:
+    """A clip is named after its line, so every voice uses the same file name for the same line."""
+    return hashlib.sha1(text.encode()).hexdigest()[:12] + ".m4a"
+
+
+voice_root = ROOT / "public" / "voice"
+out_dir = voice_root / args.voice
 out_dir.mkdir(parents=True, exist_ok=True)
-manifest_path = out_dir / "manifest.json" if args.out else ROOT / "src" / "voice" / "manifest.json"
-clips, report = {}, []
-if args.only_said_as:
-    # Keep everything already recorded and replace only the lines that have new punctuation.
-    clips = json.loads(manifest_path.read_text())["clips"]
-    todo = [t for t in lines if t in config.get("said_as", {})]
-    report = [r for r in json.loads((out_dir / "report.json").read_text()) if r["text"] not in todo]
-    lines = todo
-else:
-    for old in out_dir.glob("*.m4a"):
+manifest_path = ROOT / "src" / "voice" / "manifest.json"
+report_path = HERE / "reports" / f"{args.voice}.json"
+report_path.parent.mkdir(exist_ok=True)
+
+all_lines = lines
+wanted = {clip_name(t) for t in all_lines}
+for old in out_dir.glob("*.m4a"):
+    # Clips for lines that no longer exist go; with --only-missing the rest are kept.
+    if old.name not in wanted or not args.only_missing:
         old.unlink()
+report = []
+if args.only_missing:
+    lines = [t for t in all_lines if not (out_dir / clip_name(t)).exists()]
+    if report_path.exists():
+        report = [r for r in json.loads(report_path.read_text()) if r["text"] in all_lines and r["text"] not in lines]
+
+# The models are only loaded when there is something to record.
+speaker = load_model(config["speech_model"]) if lines else None
+listener = load_listener("mlx-community/whisper-large-v3-turbo-asr-fp16") if lines else None
 
 with tempfile.TemporaryDirectory() as tmp:
     for n, text in enumerate(lines, 1):
@@ -174,24 +185,31 @@ with tempfile.TemporaryDirectory() as tmp:
             )
             if best is None or m["score"] < best["score"]:
                 best = {**m, "audio": audio}
-        name = hashlib.sha1(text.encode()).hexdigest()[:12] + ".m4a"
+        name = clip_name(text)
         wav = Path(tmp) / "best.wav"
         wavfile.write(wav, SR, (best.pop("audio") * 32767).astype(np.int16))
         subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "56000", str(wav), str(out_dir / name)], check=True)
-        clips[text] = name
         report.append({"text": text, "file": name, **best})
         flag = "" if best["wrong"] == 0 else f"  <-- {best['wrong']} word(s) differ: {best['heard']}"
         if best["wrong"] == 0 and not best["good"]:
             flag = "  <-- best of several takes, still a little fast or off-pitch"
         print(f"{n:2d}/{len(lines)} take {best['take']} {best['seconds']:5.1f}s {best['words_per_second']:.1f} w/s pitch {best['pitch_hz']}Hz movement {best['pitch_movement']:.1f}  {text[:48]}{flag}", flush=True)
 
-manifest = {"voice": args.voice, "clips": clips}
+report.sort(key=lambda r: all_lines.index(r["text"]))
+report_path.write_text(json.dumps(report, indent=2) + "\n")
+
+# The app offers every voice that has a clip for every line.
+complete = {
+    name: {"label": v["label"], "about": v["about"]}
+    for name, v in config["voices"].items()
+    if all((voice_root / name / clip_name(t)).exists() for t in all_lines)
+}
+manifest = {"default": config["default"], "voices": complete, "clips": {t: clip_name(t) for t in all_lines}}
 manifest_path.parent.mkdir(exist_ok=True)
 manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
-(out_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n")
 
 wrong = [r for r in report if r["wrong"]]
 rate = np.mean([r["words_per_second"] for r in report])
 move = np.mean([r["pitch_movement"] for r in report])
-print(f"\n{len(report)} clips in {out_dir}. Average pace {rate:.2f} words a second, pitch movement {move:.1f} semitones.")
+print(f"\n{len(lines)} recorded, {len(report)} clips in {out_dir}. The app offers: {', '.join(complete) or 'no voice yet'}. Average pace {rate:.2f} words a second, pitch movement {move:.1f} semitones.")
 print("Every word was heard correctly." if not wrong else f"{len(wrong)} clip(s) need a listen: " + "; ".join(r["text"][:40] for r in wrong))

@@ -7,6 +7,8 @@ export type RampStatus = 'not-tried' | 'practising' | 'alone'
 export interface Saved {
   v: 1
   support: Support
+  /** The guide's voice, by name. Null until someone picks one, which means the usual voice. */
+  voice: string | null
   ramp: {
     /** Starts whose roll has finished. */
     tested: StartId[]
@@ -21,6 +23,7 @@ const KEY = 'energy-detectives'
 export const DEFAULT_SAVED: Saved = {
   v: 1,
   support: 'full',
+  voice: null,
   ramp: { tested: [], completed: false, clean: false },
 }
 
@@ -53,6 +56,7 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
   if (!isRecord(parsed) || parsed.v !== 1) return fresh
 
   if (parsed.support === 'full' || parsed.support === 'reduced') fresh.support = parsed.support
+  if (typeof parsed.voice === 'string' && parsed.voice !== '') fresh.voice = parsed.voice
   if (isRecord(parsed.ramp)) {
     const { tested, completed, clean } = parsed.ramp
     if (Array.isArray(tested)) {

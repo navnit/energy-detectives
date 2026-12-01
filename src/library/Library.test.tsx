@@ -6,9 +6,18 @@ import { Library } from './Library'
 
 const savedWith = (ramp: Partial<Saved['ramp']>): Saved => ({ ...DEFAULT_SAVED, ramp: { ...DEFAULT_SAVED.ramp, ...ramp } })
 
-function show(saved: Saved = DEFAULT_SAVED) {
+const VOICES = [
+  { id: 'hazel', label: 'Hazel', about: 'A warm British woman.' },
+  { id: 'bramble', label: 'Bramble', about: 'A kindly storyteller.' },
+]
+const onVoiceChange = vi.fn()
+
+function show(saved: Saved = DEFAULT_SAVED, voices = VOICES) {
   const onSupportChange = vi.fn()
-  render(<Library saved={saved} onSupportChange={onSupportChange} />)
+  onVoiceChange.mockClear()
+  render(
+    <Library saved={saved} onSupportChange={onSupportChange} voices={voices} voice="hazel" onVoiceChange={onVoiceChange} />,
+  )
   return onSupportChange
 }
 
@@ -115,9 +124,9 @@ test('holding Enter for 1.5 s opens the panel too', () => {
   expect(screen.getByRole('dialog', { name: 'Grown-ups' })).toBeInTheDocument()
 })
 
-function openPanel(saved?: Saved) {
+function openPanel(saved?: Saved, voices = VOICES) {
   vi.useFakeTimers()
-  const onSupportChange = show(saved)
+  const onSupportChange = show(saved, voices)
   fireEvent.pointerDown(grownUps())
   act(() => vi.advanceTimersByTime(1500))
   return { panel: within(screen.getByRole('dialog', { name: 'Grown-ups' })), onSupportChange }
@@ -141,4 +150,24 @@ test('the panel links to the teacher demo and can be closed', () => {
 test('every control in the library has an accessible name', () => {
   show()
   ;[...screen.getAllByRole('button'), ...screen.getAllByRole('link')].forEach((c) => expect(c).toHaveAccessibleName())
+})
+
+test('the panel offers each voice, marks the one in use and says what it is like', () => {
+  const { panel } = openPanel()
+  const voices = within(panel.getByRole('group', { name: 'Voice' }))
+  expect(voices.getAllByRole('button').map((b) => b.textContent)).toEqual(['Hazel', 'Bramble'])
+  expect(voices.getByRole('button', { name: 'Hazel' })).toHaveAttribute('aria-pressed', 'true')
+  expect(voices.getByRole('button', { name: 'Bramble' })).toHaveAttribute('aria-pressed', 'false')
+  expect(panel.getByText('A warm British woman.')).toBeInTheDocument()
+})
+
+test('choosing a voice reports it', () => {
+  const { panel } = openPanel()
+  fireEvent.click(panel.getByRole('button', { name: 'Bramble' }))
+  expect(onVoiceChange).toHaveBeenCalledWith('bramble')
+})
+
+test('with only one voice there is nothing to choose', () => {
+  const { panel } = openPanel(undefined, VOICES.slice(0, 1))
+  expect(panel.queryByRole('group', { name: 'Voice' })).not.toBeInTheDocument()
 })

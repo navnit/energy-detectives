@@ -61,6 +61,9 @@ export const LIBRARY = {
     reduced: 'Reduced',
     fullAbout: 'Lines are read aloud, tiles show a short explanation, and a clue is always there.',
     reducedAbout: 'Nothing is read aloud unless asked, tiles show names only, and a clue appears after a wrong answer.',
+    voice: 'Voice',
+    // Spoken, never shown: what a voice says when it is picked, so it can be heard before choosing.
+    voiceSample: 'Hello, detective. I am your guide.',
     demo: 'Start teacher demo',
     demoAbout: 'For showing the Ramp Challenge to a class. It starts on hold and saves nothing.',
   },

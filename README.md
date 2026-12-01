@@ -9,11 +9,13 @@ A science game about energy for primary school children. This first slice is one
 
 ## The guide's voice
 
-The guide's lines are recorded clips in `public/voice/`, one per line, listed in `src/voice/manifest.json`. They are made on an Apple Silicon Mac with an open speech model (Qwen3-TTS, run locally with mlx-audio; nothing is sent to a service).
+The guide's lines are recorded clips, one per line per voice, in `public/voice/<voice>/`. `src/voice/manifest.json` lists the voices and lines. The voice is chosen in the app's Grown-ups panel (press and hold "Grown-ups" in the library), which plays a hello in the voice you pick and remembers it on that device.
 
-- **Voices** are described in words in `scripts/voice/voices.json`. `uv run scripts/voice/design.py <name>` turns a description into a short reference recording in `scripts/voice/refs/`.
-- **Record the app's voice:** `uv run scripts/voice/generate.py <name>`. It records each line a few times, checks every take by transcribing it back, and keeps the one with every word right at the calmest pace.
-- **Compare voices:** `sh scripts/voice/record-all.sh <name>` records every voice into `voice-candidates/` and builds `voice-candidates/index.html` to listen to them side by side. `node scripts/voice/use.mjs <name>` then puts any recorded voice in the app at once.
-- **After changing any wording**, record again. `npm test` fails until every line has a clip; in the app, a line without a clip is read by the browser's own voice.
+The clips are made on an Apple Silicon Mac with an open speech model (Qwen3-TTS, run locally with mlx-audio; nothing is sent to a service).
+
+- **Voices** are described in words in `scripts/voice/voices.json`, which also names the usual voice (`default`). To add one, add its description there and run `uv run scripts/voice/design.py <name>`, which turns the description into a short reference recording in `scripts/voice/refs/`.
+- **Record a voice:** `uv run scripts/voice/generate.py <name>`. It records each line a few times, checks every take by transcribing it back, and keeps the one with every word right at the calmest pace. What it measured is kept in `scripts/voice/reports/`.
+- **After changing any wording:** `sh scripts/voice/record-all.sh --only-missing` records the new lines in every voice. `npm test` fails until every voice has every line; in the app, a line without a clip is read by the browser's own voice.
+- A voice appears in the app's picker once it has a clip for every line.
 
 The agreed screens are in `docs/design/ramp-ux/` and the build plan is in `docs/superpowers/plans/`.

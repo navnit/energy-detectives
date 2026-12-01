@@ -3,6 +3,7 @@ import type { Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Dialog } from '../ui/Dialog'
 import { LockIcon } from '../ui/icons'
+import type { VoiceInfo } from '../voice/voices'
 import { LIBRARY } from './copy'
 
 /** How long the button must be held, so a child's stray tap does not open the settings. */
@@ -11,10 +12,14 @@ export const HOLD_MS = 1500
 interface GrownUpsProps {
   support: Support
   onSupportChange: (support: Support) => void
+  voices: VoiceInfo[]
+  /** The voice in use. */
+  voice: string
+  onVoiceChange: (voice: string) => void
 }
 
 /** The press-and-hold button for adults, and the settings it opens. */
-export function GrownUps({ support, onSupportChange }: GrownUpsProps) {
+export function GrownUps({ support, onSupportChange, voices, voice, onVoiceChange }: GrownUpsProps) {
   const [open, setOpen] = useState(false)
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -74,6 +79,24 @@ export function GrownUps({ support, onSupportChange }: GrownUpsProps) {
             ))}
           </div>
           <p className="dialog__note">{support === 'full' ? copy.fullAbout : copy.reducedAbout}</p>
+          {voices.length > 1 && (
+            <>
+              <h3>{copy.voice}</h3>
+              <div role="group" aria-label={copy.voice} className="support">
+                {voices.map((option) => (
+                  <ChunkyButton
+                    key={option.id}
+                    selected={voice === option.id}
+                    aria-pressed={voice === option.id}
+                    onClick={() => onVoiceChange(option.id)}
+                  >
+                    {option.label}
+                  </ChunkyButton>
+                ))}
+              </div>
+              <p className="dialog__note">{voices.find((v) => v.id === voice)?.about}</p>
+            </>
+          )}
           <div className="dialog__section">
             <ChunkyButton variant="primary" href="#/ramp/demo">
               {copy.demo}
