@@ -16,6 +16,7 @@ test.each([
   ['#/launcher', { screen: 'launcher' }],
   ['#/windup', { screen: 'windup' }],
   ['#/torch', { screen: 'torch' }],
+  ['#/fuel', { screen: 'fuel' }],
   ['#/scan/demo', { screen: 'library' }],
   ['#/nonsense', { screen: 'library' }],
   ['#/ramp/other', { screen: 'library' }],

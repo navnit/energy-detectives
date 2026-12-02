@@ -6,8 +6,9 @@ import { allSortLines } from '../sort/copy'
 import { allLauncherLines } from '../launcher/copy'
 import { allWindupLines } from '../windup/copy'
 import { allTorchLines } from '../torch/copy'
+import { allFuelLines } from '../fuel/copy'
 
 /** Every line that is spoken anywhere in the app. Each voice has one recorded clip per line. */
 export function allVoiceLines(): string[] {
-  return [LIBRARY.grownUps.voiceSample, ...allEvidenceLines(), ...allScanLines(), ...allSortLines(), ...allSpokenLines(), ...allLauncherLines(), ...allWindupLines(), ...allTorchLines()]
+  return [LIBRARY.grownUps.voiceSample, ...allEvidenceLines(), ...allScanLines(), ...allSortLines(), ...allSpokenLines(), ...allLauncherLines(), ...allWindupLines(), ...allTorchLines(), ...allFuelLines()]
 }

@@ -76,12 +76,10 @@ test('choosing Level 3 shows its activity and what is still to come there', asyn
   expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
   const open = within(screen.getByRole('list', { name: 'Activities' })).getAllByRole('link')
   // Sorting waiting from happening comes first: the Ramp's lens uses those words.
-  expect(open.map((a) => a.getAttribute('href'))).toEqual(['#/sort', '#/ramp', '#/launcher', '#/windup', '#/torch'])
+  expect(open.map((a) => a.getAttribute('href'))).toEqual(['#/sort', '#/ramp', '#/launcher', '#/windup', '#/torch', '#/fuel'])
   expect(open[1]).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
-  const soon = within(screen.getByRole('list', { name: 'Coming soon' })).getAllByRole('listitem')
-  expect(soon.map((li) => li.textContent)).toEqual([
-    'Fuel for the Detective',
-  ])
+  // Every Level 3 activity is built, so nothing is listed as coming soon.
+  expect(screen.queryByRole('list', { name: 'Coming soon' })).not.toBeInTheDocument()
 })
 
 test('nothing in the library looks tappable unless it opens something', () => {

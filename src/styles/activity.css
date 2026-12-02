@@ -1078,3 +1078,27 @@ button.tile:disabled {
   gap: 10px;
 }
 
+
+/* A chain of energy spaces joined by arrows, in Explain (Battery and Torch, Fuel for the Detective). */
+.chain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr) 38px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: start;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.chain__col {
+  grid-row: 1;
+}
+
+.chain__arrow {
+  grid-row: 1;
+  margin-top: 62px;
+}
+
+.chain .end-space {
+  gap: 12px;
+}
+

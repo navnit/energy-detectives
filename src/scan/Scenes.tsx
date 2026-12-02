@@ -172,7 +172,7 @@ function Charger({ found }: { found: boolean }) {
   )
 }
 
-function Apple({ found }: { found: boolean }) {
+export function Apple({ found }: { found: boolean }) {
   return (
     <g data-thing="apple" data-found={found}>
       <path
@@ -341,7 +341,7 @@ const ROUND_DRAWING: Record<RoundId, (found: boolean) => ReactNode> = {
  * A sandwich half lying on a plate, seen from the front and a little above: the triangle of
  * bread on top, and along the front the cut, showing bread, lettuce, ham and bread in layers.
  */
-function Sandwich({ found }: { found: boolean }) {
+export function Sandwich({ found }: { found: boolean }) {
   const crust = tint('chemical', found)
   const bread = wash('chemical', found)
   const top = 'M150 140L410 140L330 66Z'

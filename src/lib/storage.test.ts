@@ -75,6 +75,7 @@ test('round trip', () => {
     launcher: { tried: ['lot'], completed: false, clean: false },
     windup: { tried: [2], completed: false, clean: false },
     torch: { tried: ['big', 'medium'], completed: false, clean: false },
+    fuel: { tried: ['apple'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -137,6 +138,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     launcher: { tried: ['more'], completed: true, clean: false },
     windup: { tried: [1, 3], completed: false, clean: false },
     torch: { tried: ['tiny'], completed: false, clean: false },
+    fuel: { tried: ['banana'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -149,6 +151,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     launcher: { tried: [], completed: false, clean: false },
     windup: { tried: [], completed: false, clean: false },
     torch: { tried: [], completed: false, clean: false },
+    fuel: { tried: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -289,4 +292,10 @@ test('Battery and Torch progress keeps only the three batteries', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, torch: { tried: ['huge', 'medium', 'medium'], completed: true, clean: false } })))
   expect(loaded.torch).toEqual({ tried: ['medium'], completed: true, clean: false })
   expect(activityStatus(loaded, 'torch')).toBe('practising')
+})
+
+test('Fuel for the Detective progress keeps only the three snacks', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, fuel: { tried: ['cake', 'apple'], completed: true, clean: true } })))
+  expect(loaded.fuel).toEqual({ tried: ['apple'], completed: true, clean: true })
+  expect(activityStatus(loaded, 'fuel')).toBe('alone')
 })

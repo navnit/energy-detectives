@@ -1,0 +1,68 @@
+/* Fuel for the Detective: the run button, the detective's bob, and Explain. */
+
+.fuel-run {
+  min-width: 150px;
+  justify-content: center;
+}
+
+/* The detective bobs as it runs; the run lasts a little over two seconds. */
+@keyframes dash-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.dash-bob {
+  animation: dash-bob 0.28s ease-in-out 8;
+}
+
+/* Legs step in turn while it runs. */
+@keyframes dash-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.dash-step {
+  animation: dash-step 0.28s ease-in-out 8;
+}
+
+.dash-step--late {
+  animation-delay: 0.14s;
+}
+
+.activity--calm .dash-bob,
+.activity--calm .dash-step {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-bob,
+  .dash-step {
+    animation: none;
+  }
+}
+
+.explain--fuel {
+  align-items: center;
+}
+
+.chain--two {
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  max-width: 720px;
+}
+
+.fuel-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 940px;
+  margin-top: 18px;
+}
+
+.fuel-answers .answer {
+  flex: 1;
+}
+
+.activity--fuel .controls--end {
+  margin-left: auto;
+}
