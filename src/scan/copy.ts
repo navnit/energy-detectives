@@ -129,12 +129,12 @@ const OUT_WRONG: Record<ApplianceId, Partial<Record<Form, string>>> = {
   fan: {
     light: 'The fan does not light up. Look at what it does.',
     electrical: 'Electrical energy goes in along the wire. What comes out?',
-    chemical: 'Nothing is stored in the fan like energy in food. What does it do when it is on?',
+    chemical: 'There is no food or fuel in a fan. What does it do when it is on?',
   },
   tv: {
     kinetic: 'The TV does not move. What does it do when it is on?',
     electrical: 'Electrical energy goes in along the wire. What comes out?',
-    chemical: 'Nothing is stored in the TV like energy in food. What does it do when it is on?',
+    chemical: 'There is no food or fuel in a TV. What does it do when it is on?',
   },
 }
 
