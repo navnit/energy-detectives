@@ -40,6 +40,11 @@ export type LauncherAction =
   | { type: 'nextQuestion' }
   | { type: 'reset' }
 
+/** The launch the lens shows: the last one on this visit, else the last one saved. */
+export function lensSquash(state: LauncherState): Squash | null {
+  return state.lastRun ?? state.tried[state.tried.length - 1] ?? null
+}
+
 export function initialLauncherState(saved: { tried?: Squash[] } = {}): LauncherState {
   const tried = SQUASH_ORDER.filter((s) => saved.tried?.includes(s))
   return {

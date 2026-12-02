@@ -110,7 +110,8 @@ export function Library({
           <h2>{level.title}</h2>
           {level.about && <p className="library__about">{level.about}</p>}
 
-          <div className="library__activities">
+          {/* Three or more open activities do not fit side by side: smaller cards in rows of three, with what is still to come below. */}
+          <div className={`library__activities${open.length > 2 ? ' library__activities--many' : ''}`}>
             <ul className="cards" aria-label={LIBRARY.activitiesLabel}>
               {open.map((activity) => {
                 const status = activityStatus(saved, activity.saved!)

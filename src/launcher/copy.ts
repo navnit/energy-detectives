@@ -1,5 +1,6 @@
 import { QUESTION_ORDER, SQUASH_ORDER } from './model'
 import type { AnswerId, QuestionId, Result, Squash } from './model'
+import { lensSquash } from './state'
 import type { LauncherState, Moment, Step } from './state'
 
 /** Every piece of text in the Elastic Launcher. Components never hold their own wording. */
@@ -128,7 +129,7 @@ export function launcherLine(state: LauncherState): string {
       if (state.tried.length === SQUASH_ORDER.length) return COPY.launch.allTried
       return state.memory.returning ? COPY.launch.welcomeBack : COPY.launch.intro
     case 'lens':
-      return state.lastRun === null ? COPY.lens.noLaunch : COPY.lens.line(state.moment)
+      return lensSquash(state) === null ? COPY.lens.noLaunch : COPY.lens.line(state.moment)
     case 'explain':
       if (state.answered.length === QUESTION_ORDER.length) return state.memory.returning ? COPY.explain.welcomeBackDone : COPY.explain.doneLine
       return COPY.explain.question(QUESTION_ORDER[state.question])

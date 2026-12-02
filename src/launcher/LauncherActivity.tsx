@@ -12,7 +12,7 @@ import './launcher.css'
 import { QUESTION_ORDER, RIGHT_ANSWER, SQUASH_ORDER, SPRING_LENGTH, SPRING_REST, WALL_X, resultOf, stopX } from './model'
 import type { AnswerId } from './model'
 import { LauncherScene, LensBlocks, lensPose } from './Scene'
-import { MOMENT_ORDER, initialLauncherState, launcherReducer } from './state'
+import { MOMENT_ORDER, initialLauncherState, launcherReducer, lensSquash } from './state'
 import type { LauncherAction, LauncherState, Step } from './state'
 import { useLaunch } from './useLaunch'
 
@@ -182,7 +182,7 @@ function Launch({ state, dispatch, frame }: StepProps & { frame: ReturnType<type
 }
 
 function Lens({ state, dispatch }: StepProps) {
-  const squash = state.lastRun
+  const squash = lensSquash(state)
   const pose = squash ? lensPose(squash, state.moment) : { spring: SPRING_REST, carX: WALL_X + SPRING_REST }
   return (
     <>

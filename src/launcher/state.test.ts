@@ -1,5 +1,5 @@
 import { COPY, launcherLine } from './copy'
-import { initialLauncherState, launcherReducer } from './state'
+import { initialLauncherState, launcherReducer, lensSquash } from './state'
 import type { LauncherAction, LauncherState } from './state'
 
 const run = (actions: LauncherAction[], from: LauncherState = initialLauncherState()) => actions.reduce(launcherReducer, from)
@@ -98,4 +98,10 @@ test('saved tries are kept, and a returning child is welcomed back', () => {
 
 test('reset clears everything', () => {
   expect(run([{ type: 'reset' }], launched('lot'))).toEqual(initialLauncherState())
+})
+
+test('a returning child who launched before sees that launch in the lens', () => {
+  const s = run([{ type: 'goStep', step: 'lens' }], initialLauncherState({ tried: ['little', 'lot'] }))
+  expect(lensSquash(s)).toBe('lot')
+  expect(launcherLine(s)).toBe(COPY.lens.line('squashed'))
 })

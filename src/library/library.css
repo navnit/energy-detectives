@@ -354,3 +354,48 @@
 .status--soon {
   font-weight: 400;
 }
+
+/* A level with three or more open activities: rows of three smaller cards, "coming soon" below them. */
+.library__activities--many {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.library__activities--many .cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.library__activities--many .cards > li {
+  width: auto;
+}
+
+.library__activities--many .card {
+  height: 276px;
+}
+
+.library__activities--many .card__picture {
+  height: 88px;
+}
+
+.library__activities--many .card__title {
+  margin-top: 10px;
+  font-size: 21px;
+}
+
+.library__activities--many .card__about {
+  font-size: 16px;
+}
+
+.library__activities--many .soon {
+  padding-top: 0;
+}
+
+.library__activities--many .soon ul {
+  flex-direction: row;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
