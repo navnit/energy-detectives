@@ -167,11 +167,11 @@ function Launch({ state, dispatch, frame }: StepProps & { frame: ReturnType<type
           </div>
           {/* Both stay in place; only which one is highlighted changes. */}
           <div className="controls">
-            <ChunkyButton size="big" variant={allTried ? 'secondary' : 'primary'} disabled={state.chosen === null || state.running} onClick={() => dispatch({ type: 'launch' })}>
+            <ChunkyButton size="big" className="let-go" variant={allTried ? 'secondary' : 'primary'} disabled={state.chosen === null || state.running} onClick={() => dispatch({ type: 'launch' })}>
               <PlayIcon />
               {COPY.launch.letGo}
             </ChunkyButton>
-            <ChunkyButton size="big" variant={allTried ? 'primary' : 'secondary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
+            <ChunkyButton size="big" className="look-closer" variant={allTried ? 'primary' : 'secondary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
               <LensIcon />
               {COPY.launch.lookCloser}
             </ChunkyButton>

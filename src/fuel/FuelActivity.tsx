@@ -157,7 +157,7 @@ function Fuel({ state, dispatch, dashX }: StepProps & { dashX: number | null }) 
               <PlayIcon />
               {COPY.fuel.run}
             </ChunkyButton>
-            <ChunkyButton size="big" variant={canRun || state.tried.length === 0 ? 'secondary' : 'primary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
+            <ChunkyButton size="big" className="look-closer" variant={canRun || state.tried.length === 0 ? 'secondary' : 'primary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
               <LensIcon />
               {COPY.fuel.lookCloser}
             </ChunkyButton>

@@ -1151,6 +1151,30 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
+{
+  const h = await open()
+  const { page } = h
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)).join(' '))
+  for (const [hash, saved] of [
+    ['#/launcher', { launcher: { tried: ['little', 'more', 'lot'], completed: false, clean: false } }],
+    ['#/windup', { windup: { tried: [1, 2, 3], completed: false, clean: false } }],
+    ['#/torch', { torch: { tried: ['medium'], completed: false, clean: false } }],
+    ['#/fuel', { fuel: { tried: ['banana'], completed: false, clean: false } }],
+  ]) {
+    await page.goto(base + hash)
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await page.waitForTimeout(500)
+    const fresh = await places()
+    await page.evaluate((s) => localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ...s })), saved)
+    await page.reload()
+    await page.waitForTimeout(500)
+    check(fresh === (await places()), `${hash.slice(2)}: no button moves once Look closer is highlighted`)
+  }
+  await h.close()
+}
+
 await browser.close()
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
 process.exit(failures === 0 ? 0 : 1)

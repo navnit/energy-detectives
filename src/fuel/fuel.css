@@ -5,6 +5,7 @@
   justify-content: center;
 }
 
+
 /* The detective bobs as it runs; the run lasts a little over two seconds. */
 @keyframes dash-bob {
   0%, 100% { transform: translateY(0); }

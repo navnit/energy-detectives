@@ -168,7 +168,7 @@ function Shine({ state, dispatch }: StepProps) {
               {COPY.shine.takeOut}
             </ChunkyButton>
           </div>
-          <ChunkyButton size="big" variant={state.lit ? 'primary' : 'secondary'} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
+          <ChunkyButton size="big" className="look-closer" variant={state.lit ? 'primary' : 'secondary'} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
             <LensIcon />
             {COPY.shine.lookCloser}
           </ChunkyButton>

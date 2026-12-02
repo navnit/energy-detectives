@@ -172,6 +172,7 @@ function Wind({ state, dispatch, robotX }: StepProps & { robotX: number | null }
           <div className="controls">
             <ChunkyButton
               size="big"
+              className="let-go"
               variant={allTried ? 'secondary' : 'primary'}
               disabled={state.running || state.turns === 0 || (state.tried.length === 0 && state.guess === null)}
               onClick={() => dispatch({ type: 'letGo' })}
@@ -179,7 +180,7 @@ function Wind({ state, dispatch, robotX }: StepProps & { robotX: number | null }
               <PlayIcon />
               {COPY.wind.letGo}
             </ChunkyButton>
-            <ChunkyButton size="big" variant={allTried ? 'primary' : 'secondary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
+            <ChunkyButton size="big" className="look-closer" variant={allTried ? 'primary' : 'secondary'} disabled={state.running} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
               <LensIcon />
               {COPY.wind.lookCloser}
             </ChunkyButton>

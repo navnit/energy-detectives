@@ -1102,3 +1102,15 @@ button.tile:disabled {
   gap: 12px;
 }
 
+
+/* A highlighted big button is a little wider than a plain one. Buttons whose highlight moves
+   between them get a fixed width, so the one beside them never shifts. */
+.look-closer {
+  min-width: 204px;
+  justify-content: center;
+}
+
+.let-go {
+  min-width: 172px;
+  justify-content: center;
+}
