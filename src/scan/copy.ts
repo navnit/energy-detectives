@@ -1,5 +1,6 @@
 import { APPLIANCE_ORDER, FORM_ORDER, ROUND_ORDER, THING_ORDER } from './model'
 import type { ApplianceId, Form, RoundId, ThingId } from './model'
+import { caseClosed } from './state'
 import type { ScanState, Step } from './state'
 
 /** Every piece of text in Scan the Town. Components never hold their own wording. */
@@ -174,7 +175,10 @@ export const COPY = {
     inChemical: 'Nothing inside it stores energy like food or a battery. Follow the wire to the plug. What comes in along it?',
     inWrong: 'That is not what comes in. Follow the wire to the plug. What comes in along it?',
     nextThing: 'Tap Next to look at the TV.',
-    welcomeBackDone: 'Welcome back, detective. You closed this case before. Look again at the fan and the TV.',
+    welcomeBackDone: 'Welcome back, detective. You closed this case before. Here is the TV again.',
+    // Both things are right, but some pictures in Name it are still to do.
+    nameFirst: 'Both are right. Now name the six pictures to close the case.',
+    goName: 'Name it',
     goesIn: 'Goes in',
     comesOut: 'Comes out',
     emptyIn: 'Tap a tile to put it here',
@@ -211,6 +215,7 @@ export function scanLine(state: ScanState): string {
     }
     case 'all':
       if (state.solved.length === APPLIANCE_ORDER.length) {
+        if (!caseClosed(state.named, state.solved)) return COPY.all.nameFirst
         return state.memory.returning ? COPY.all.welcomeBackDone : COPY.all.doneFound
       }
       if (state.solved.includes(state.appliance)) return COPY.all.nextThing
@@ -235,6 +240,7 @@ export function allScanLines(): string[] {
     COPY.all.inWrong,
     COPY.all.nextThing,
     COPY.all.welcomeBackDone,
+    COPY.all.nameFirst,
     COPY.all.doneFound,
   ])
   return [...lines]

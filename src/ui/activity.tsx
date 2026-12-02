@@ -55,6 +55,26 @@ export function useFocusOnGuide(place: string, screenKey: string, bump = 0): Ref
   return words
 }
 
+/**
+ * Tapping a tile can disable the very button that had focus (a tile once placed), and the
+ * browser then drops focus to the page. Whenever `key` changes and focus was dropped, it moves
+ * to the first button that can still be pressed in `area`, so a keyboard user stays in place.
+ */
+export function useFocusStaysIn(area: RefObject<HTMLElement | null>, key: string): void {
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    // Chrome can still report the disabled button as focused at this point, and drop it later.
+    const now = document.activeElement
+    const dropped = now === null || now === document.body || (now instanceof HTMLButtonElement && now.disabled)
+    if (!dropped) return
+    area.current?.querySelector<HTMLElement>('button:not(:disabled), a[href]')?.focus()
+  }, [area, key])
+}
+
 interface ActivityHeaderProps<S extends string> {
   title: string
   steps: { id: S; label: string; icon?: ReactNode }[]

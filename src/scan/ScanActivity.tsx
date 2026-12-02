@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'rea
 import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, ArrowIcon, BulbIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -15,7 +15,7 @@ import type { Form, ThingId } from './model'
 import './scan.css'
 import { AppliancePicture, RoomScene, RoundPicture, THING_ACROSS, THING_BOX, WaterZoom } from './Scenes'
 import type { Box } from './Scenes'
-import { initialScanState, scanReducer } from './state'
+import { caseClosed, initialScanState, scanReducer } from './state'
 import type { ScanAction, Step } from './state'
 
 const STEPS: Step[] = ['scan', 'name', 'all']
@@ -233,6 +233,8 @@ function NameIt({ state, dispatch, caption }: StepProps) {
   const round = ROUND_ORDER[state.round]
   const named = state.named.includes(round)
   const last = state.round === ROUND_ORDER.length - 1
+  const bottom = useRef<HTMLDivElement>(null)
+  useFocusStaysIn(bottom, `${state.round}|${named}`)
   return (
     <>
       <div className="explain explain--name">
@@ -248,7 +250,7 @@ function NameIt({ state, dispatch, caption }: StepProps) {
           )}
         </div>
       </div>
-      <div className="activity__bottom activity__bottom--tray">
+      <div ref={bottom} className="activity__bottom activity__bottom--tray">
         <div role="group" aria-label={COPY.name.tilesLabel} className="tray">
           {FORM_ORDER.map((form) => (
             <div key={form} className="tray__slot">
@@ -290,6 +292,7 @@ function FindAll({
   const { appliance, placed, marked } = state
   const solvedHere = state.solved.includes(appliance)
   const allSolved = state.solved.length === APPLIANCE_ORDER.length
+  const closed = caseClosed(state.named, state.solved)
   const showClue = !solvedHere && (support === 'full' || state.wrongChecks > 0)
   const inLabel = useId()
   const outLabel = useId()
@@ -308,6 +311,8 @@ function FindAll({
   // Where a tapped tile goes, as the reducer decides it; tiles with nowhere to go are not offered.
   const target = state.armed ?? marked?.slot ?? (placed.in === null ? 'in' : 'out')
   const nowhere = target === 'out' && full && wrongOut === null
+  const bottom = useRef<HTMLDivElement>(null)
+  useFocusStaysIn(bottom, `${appliance}|${placed.in}|${placed.out.join()}|${state.checked}`)
 
   return (
     <>
@@ -387,7 +392,7 @@ function FindAll({
               </div>
             </div>
           </div>
-          {allSolved && (
+          {closed && (
             <div className="done find-all__done" data-testid="done">
               <span className="done__stamp" aria-hidden="true">
                 <TickIcon />
@@ -400,7 +405,7 @@ function FindAll({
           )}
         </div>
       </div>
-      <div className="activity__bottom activity__bottom--tray">
+      <div ref={bottom} className="activity__bottom activity__bottom--tray">
         <div role="group" aria-label={COPY.all.tilesLabel} className="tray">
           {FORM_ORDER.map((form) => (
             <EnergyTile
@@ -419,9 +424,14 @@ function FindAll({
               {SHARED.clue}
             </ChunkyButton>
           )}
-          {allSolved ? (
+          {closed ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.all.backToLibrary}
+            </ChunkyButton>
+          ) : allSolved ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'name' })}>
+              {COPY.all.goName}
+              <NextIcon />
             </ChunkyButton>
           ) : solvedHere ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'nextThing' })}>

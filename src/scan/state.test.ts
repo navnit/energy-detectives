@@ -125,10 +125,10 @@ describe('step 3, find them all', () => {
     expect(scanLine(s)).toBe(COPY.all.ask('tv'))
   })
 
-  test('both right completes the activity', () => {
+  test('both right, with every picture named, completes the activity', () => {
     const s = run(
       [...fill('electrical', ['kinetic', 'sound', 'thermal']), { type: 'check' }, { type: 'nextThing' }, ...fill('electrical', ['light', 'sound', 'thermal']), { type: 'check' }],
-      atFan(),
+      run([{ type: 'goStep', step: 'all' }], initialScanState({ named: ['football', 'torch', 'bell', 'soup', 'circuit', 'sandwich'] })),
     )
     expect(s.solved).toEqual(['fan', 'tv'])
     expect(s.completed).toBe(true)
@@ -189,4 +189,49 @@ test('saved progress fills in where the child had got to', () => {
   const s = initialScanState({ scanned: ['lamp'], named: ['football', 'torch'], solved: [] })
   expect(s.round).toBe(2)
   expect(s.memory.returning).toBe(true)
+})
+
+describe('coming back, and closing the case', () => {
+  const allNamed = ['football', 'torch', 'bell', 'soup', 'circuit', 'sandwich'] as const
+
+  test('a solved thing shows its answer in the spaces, not empty spaces', () => {
+    // A tick on an empty space would make no sense to a child who comes back.
+    const s = initialScanState({ solved: ['fan', 'tv'], named: [...allNamed] })
+    expect(s.appliance).toBe('tv')
+    expect(s.placed).toEqual({ in: 'electrical', out: ['light', 'sound', 'thermal'] })
+    expect(s.checked).toBe('right')
+  })
+
+  test('the welcome back after a closed case promises only what is on screen', () => {
+    const s = run([{ type: 'goStep', step: 'all' }], initialScanState({ solved: ['fan', 'tv'], named: [...allNamed] }))
+    expect(scanLine(s)).toBe(COPY.all.welcomeBackDone)
+    expect(COPY.all.welcomeBackDone).not.toMatch(/fan/)
+  })
+
+  test('the case closes only when all six pictures are named as well as both things solved', () => {
+    // The level asks for every form from several examples; chemical never comes out of the fan or TV.
+    const both = initialScanState({ solved: ['fan'] })
+    let s = run(
+      [{ type: 'goStep', step: 'all' }, { type: 'place', form: 'electrical' }, ...(['light', 'sound', 'thermal'] as const).map((form) => ({ type: 'place', form }) as const), { type: 'check' }],
+      both,
+    )
+    expect(s.solved).toEqual(['fan', 'tv'])
+    expect(s.completed).toBe(false)
+    s = run([{ type: 'nextThing' }], { ...s, message: null })
+    expect(scanLine({ ...s, message: null })).toBe(COPY.all.nameFirst)
+    s = run(
+      [{ type: 'goStep', step: 'name' }],
+      { ...s, named: ['football', 'torch', 'bell', 'soup', 'circuit'], round: 5 },
+    )
+    s = run([{ type: 'pick', form: 'chemical' }], s)
+    expect(s.completed).toBe(true)
+  })
+
+  test('naming the last picture first, then solving both things, closes the case too', () => {
+    const s = run(
+      [{ type: 'goStep', step: 'all' }, { type: 'place', form: 'electrical' }, ...(['light', 'sound', 'thermal'] as const).map((form) => ({ type: 'place', form }) as const), { type: 'check' }],
+      initialScanState({ solved: ['fan'], named: [...allNamed] }),
+    )
+    expect(s.completed).toBe(true)
+  })
 })

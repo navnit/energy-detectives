@@ -1442,18 +1442,32 @@
     "score": 0.896
   },
   {
-    "text": "Welcome back, detective. You closed this case before. Look again at the fan and the TV.",
-    "file": "0257c2e90f85.m4a",
-    "seconds": 5.97,
-    "words_per_second": 2.79,
-    "pitch_hz": 93,
-    "pitch_movement": 5.34,
+    "text": "Welcome back, detective. You closed this case before. Here is the TV again.",
+    "file": "f64f1127deed.m4a",
+    "seconds": 5.11,
+    "words_per_second": 2.67,
+    "pitch_hz": 113,
+    "pitch_movement": 5.93,
     "wrong": 0,
-    "heard": "Welcome back, detective. You closed this case before. Look again at the fan and the TV.",
+    "heard": "Welcome back, detective. You closed this case before. Here is the TV again.",
     "take": 0,
-    "off_pitch": 2.9,
+    "off_pitch": 0.5,
     "good": true,
-    "score": 0.99
+    "score": 0.16999999999999993
+  },
+  {
+    "text": "Both are right. Now name the six pictures to close the case.",
+    "file": "0630aee16603.m4a",
+    "seconds": 4.67,
+    "words_per_second": 2.71,
+    "pitch_hz": 101,
+    "pitch_movement": 4.55,
+    "wrong": 0,
+    "heard": "Both are right. Now name the six pictures to close the case.",
+    "take": 0,
+    "off_pitch": 1.5,
+    "good": true,
+    "score": 0.20999999999999996
   },
   {
     "text": "Energy has different forms, and one thing can involve several.",

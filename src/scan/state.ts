@@ -59,11 +59,24 @@ export interface ScanSaved {
 
 const EMPTY = { in: null, out: [] }
 
+/** A solved thing keeps its answer in its spaces, so a returning child sees what was right. */
+const answer = (appliance: ApplianceId) => ({ in: APPLIANCE[appliance].in, out: [...APPLIANCE[appliance].out] })
+
+/**
+ * The case is closed when every picture is named and both working things are solved: every
+ * form from several examples, and several forms in two familiar things.
+ */
+export function caseClosed(named: readonly RoundId[], solved: readonly ApplianceId[]): boolean {
+  return named.length === ROUND_ORDER.length && solved.length === APPLIANCE_ORDER.length
+}
+
 export function initialScanState(saved: ScanSaved = {}): ScanState {
   const scanned = [...(saved.scanned ?? [])]
   const named = [...(saved.named ?? [])]
   const solved = [...(saved.solved ?? [])]
   const firstUnnamed = ROUND_ORDER.findIndex((r) => !named.includes(r))
+  const appliance = APPLIANCE_ORDER.find((a) => !solved.includes(a)) ?? APPLIANCE_ORDER[APPLIANCE_ORDER.length - 1]
+  const solvedHere = solved.includes(appliance)
   return {
     step: 'scan',
     active: null,
@@ -71,11 +84,11 @@ export function initialScanState(saved: ScanSaved = {}): ScanState {
     round: firstUnnamed === -1 ? ROUND_ORDER.length - 1 : firstUnnamed,
     named,
     wrongPick: null,
-    appliance: APPLIANCE_ORDER.find((a) => !solved.includes(a)) ?? APPLIANCE_ORDER[APPLIANCE_ORDER.length - 1],
+    appliance,
     solved,
-    placed: EMPTY,
+    placed: solvedHere ? answer(appliance) : EMPTY,
     armed: null,
-    checked: 'none',
+    checked: solvedHere ? 'right' : 'none',
     marked: null,
     message: null,
     usedClue: false,
@@ -145,7 +158,15 @@ export function scanReducer(state: ScanState, action: ScanAction): ScanState {
       const round = ROUND_ORDER[state.round]
       if (state.named.includes(round)) return state
       if (action.form === ROUND_FORM[round]) {
-        return { ...state, named: [...state.named, round], wrongPick: null, message: COPY.name.right(round), memory: acted }
+        const named = [...state.named, round]
+        return {
+          ...state,
+          named,
+          wrongPick: null,
+          completed: state.completed || caseClosed(named, state.solved),
+          message: COPY.name.right(round),
+          memory: acted,
+        }
       }
       // A second wrong tile on the same picture gets a fuller hint.
       const times = state.memory.wrongOnRound + 1
@@ -188,7 +209,7 @@ export function scanReducer(state: ScanState, action: ScanAction): ScanState {
           solved,
           checked: 'right',
           marked: null,
-          completed: solved.length === APPLIANCE_ORDER.length,
+          completed: state.completed || caseClosed(state.named, solved),
           message: result.text,
           memory: acted,
         }

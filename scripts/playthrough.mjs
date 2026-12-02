@@ -122,13 +122,15 @@ const story = async (h, where = 'explain story') => {
   await h.fits('library')
   await h.level3()
   await h.link(/Ramp Challenge/).click()
+  // Wait for Predict itself, so what follows measures it and not the library it replaced.
+  await h.button('Let it go').waitFor()
   await h.targets('predict')
   await h.textSizes('predict')
   // Choosing a start adds a tick to its button; no button may move because of it.
   const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)))
   const before = await places()
   await h.tap('Medium')
-  check(JSON.stringify(await places()) === JSON.stringify(before), 'choosing a start moves no button on Predict')
+  check(before.length === 4 && JSON.stringify(await places()) === JSON.stringify(before), 'choosing a start moves no button on Predict')
   await h.tap('Let it go')
   check(await page.evaluate(() => document.activeElement !== document.body), 'focus is not lost when "Let it go" disappears')
   await h.button('Try another start').waitFor({ timeout: 6000 })
@@ -306,6 +308,11 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
     'from the keyboard, the guide line takes focus with a ring',
   )
   await press(/^Gravitational potential/)
+  await h.settle()
+  check(
+    await page.evaluate(() => document.activeElement !== document.body && !!document.activeElement?.closest('.activity__bottom')),
+    'placing a tile from the keyboard keeps focus in the tray, not on the page',
+  )
   await press(/^Sound/)
   await press(/^Thermal/)
   // A tile in the last space is taken out with Enter, and focus stays in that space.
@@ -781,7 +788,16 @@ for (const reduce of [false, true]) {
   await h.textSizes('scan: find them all')
   await page.waitForTimeout(5200)
   check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'the fan stops turning within five seconds')
-  for (const tile of [/^Electrical/, /^Kinetic/, /^Light/]) await h.tile(tile)
+  // Keyboard: a placed tile's button is disabled, and focus must not fall to the page.
+  await page.getByRole('group', { name: 'Energy tiles' }).getByRole('button', { name: /^Electrical/ }).focus()
+  await h.settle()
+  await page.keyboard.press('Enter')
+  await h.settle()
+  check(
+    await page.evaluate(() => document.activeElement !== document.body && !!document.activeElement?.closest('.activity__bottom')),
+    'scan: placing a tile from the keyboard keeps focus in the tray',
+  )
+  for (const tile of [/^Kinetic/, /^Light/]) await h.tile(tile)
   await h.fits('scan: three tiles placed')
   await h.tap('Check')
   check(await h.sees('The fan does not light up. Look at what it does.'), 'a wrong tile coming out of the fan gets a hint')

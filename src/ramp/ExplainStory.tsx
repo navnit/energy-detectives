@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { Dispatch, RefObject } from 'react'
 import type { Support } from '../lib/storage'
+import { useFocusStaysIn } from '../ui/activity'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import type { TileInfo } from '../ui/EnergyTile'
@@ -198,6 +199,10 @@ export function ExplainStory({ state, dispatch, support }: ExplainProps) {
   // marked, else the first space while it is empty, else the last.
   const target: Slot = armed ?? marked?.slot ?? (story.top === null ? 'top' : 'end')
   const nowhere = target === 'end' && story.end.length >= END_MAX && marked?.slot !== 'end'
+  // A placed tile's button is disabled; keep a keyboard user in the tray rather than on the page.
+  const bottom = useRef<HTMLDivElement>(null)
+  useFocusStaysIn(bottom, `${story.top}|${story.end.join()}|${story.checked}`)
+
   const tapTile = (tile: TileId) => {
     dispatch({ type: 'placeTile', slot: target, tile })
     setArmed(null)
@@ -258,7 +263,7 @@ export function ExplainStory({ state, dispatch, support }: ExplainProps) {
         </div>
       </div>
 
-      <div className="activity__bottom activity__bottom--tray">
+      <div ref={bottom} className="activity__bottom activity__bottom--tray">
         <div role="group" aria-label={COPY.story.tilesLabel} className="tray">
           {TILE_ORDER.map((id) => (
             <EnergyTile

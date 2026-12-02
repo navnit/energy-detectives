@@ -73,8 +73,10 @@ test('Name it: a wrong tile is marked on the tile, the right one lets the child 
   expect(screen.getByText(COPY.name.picture(2))).toBeInTheDocument()
 })
 
+const ALL_NAMED = ['football', 'torch', 'bell', 'soup', 'circuit', 'sandwich'] as const
+
 test('Find them all: electrical goes in; three come out; then the TV; then the case is closed', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, scan: { scanned: [], named: [...ALL_NAMED], solved: [], completed: false, clean: false } })
   fireEvent.click(step(/Find them all/))
   const check = () => fireEvent.click(screen.getByRole('button', { name: 'Check' }))
   for (const name of ['Electrical', 'Kinetic', 'Sound', 'Thermal']) fireEvent.click(tile(name))
@@ -88,7 +90,7 @@ test('Find them all: electrical goes in; three come out; then the TV; then the c
   expect(screen.getByTestId('done')).toHaveTextContent(COPY.all.doneTitle)
   expect(screen.getByRole('link', { name: COPY.all.backToLibrary })).toHaveAttribute('href', '#/')
   expect(onSave).toHaveBeenLastCalledWith(
-    expect.objectContaining({ scan: { scanned: [], named: [], solved: ['fan', 'tv'], completed: true, clean: true } }),
+    expect.objectContaining({ scan: { scanned: [], named: [...ALL_NAMED], solved: ['fan', 'tv'], completed: true, clean: true } }),
   )
 })
 
@@ -113,4 +115,24 @@ test('a returning child sees what they found, and is welcomed back', () => {
   show({ ...DEFAULT_SAVED, scan: { scanned: ['lamp', 'apple'], named: [], solved: [], completed: false, clean: false } })
   expect(guide()).toHaveTextContent(COPY.scan.welcomeBack)
   expect(screen.getByText(COPY.scan.met(2))).toBeInTheDocument()
+})
+
+test('with both things right but pictures still to name, the case stays open and Name it is offered', () => {
+  // Chemical energy never comes out of a fan or a TV, so the pictures are needed to meet every form.
+  show({ ...DEFAULT_SAVED, scan: { scanned: [], named: [], solved: ['fan'], completed: false, clean: false } })
+  fireEvent.click(step(/Find them all/))
+  for (const name of ['Electrical', 'Light', 'Sound', 'Thermal']) fireEvent.click(tile(name))
+  fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+  expect(screen.queryByTestId('done')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /^Name it/ }))
+  expect(guide()).toHaveTextContent(COPY.name.question('football'))
+})
+
+test('coming back after closing the case shows the answer in the spaces', () => {
+  show({ ...DEFAULT_SAVED, scan: { scanned: [], named: [...ALL_NAMED], solved: ['fan', 'tv'], completed: true, clean: true } })
+  fireEvent.click(step(/Find them all/))
+  expect(guide()).toHaveTextContent(COPY.all.welcomeBackDone)
+  expect(screen.getByRole('button', { name: /Goes in/ })).toHaveTextContent('Electrical')
+  expect(within(screen.getByRole('group', { name: COPY.all.comesOut })).getAllByRole('button')).toHaveLength(3)
+  expect(screen.getByTestId('done')).toBeInTheDocument()
 })
