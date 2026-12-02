@@ -110,21 +110,20 @@
 }
 
 .level {
-  width: 100%;
-  min-height: 51px;
+  min-height: 46px;
   padding: 6px 12px;
   border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 12px;
-  text-align: left;
-  font-family: var(--font-text);
   font-size: 17px;
   line-height: 1.2;
-  cursor: pointer;
+}
+
+.level__title {
+  flex: 1;
+  min-width: 0;
 }
 
 .level__number {
@@ -132,7 +131,7 @@
   height: 28px;
   flex: none;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: 2px solid currentColor;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,9 +141,12 @@
   font-weight: 700;
 }
 
+.level__soon {
+  font-size: 15px;
+}
+
+/* The level that is built: the only one that stands out. */
 .level[aria-current='true'] {
-  border-color: var(--ink);
-  box-shadow: 0 3px 0 var(--edge-ink);
   background: var(--ink);
   color: #ffffff;
   font-weight: 700;
@@ -203,18 +205,48 @@
 
 /* Activity cards */
 
+.library__activities {
+  margin-top: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
 .cards {
   list-style: none;
-  margin: 16px 0 0;
+  margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  width: 320px;
+  flex: none;
+}
+
+/* What is still to come: a plain list, with nothing that looks like a button. */
+.soon {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0 0;
+  color: var(--muted);
+}
+
+.soon h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.soon ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 17px;
 }
 
 .card {
   position: relative;
-  height: 238px;
+  height: 300px;
   border-radius: 18px;
   border: 2px solid var(--line);
   background: var(--paper);
@@ -239,7 +271,7 @@
 }
 
 .card__picture {
-  height: 92px;
+  height: 128px;
   flex: none;
   background: var(--bubble);
   display: flex;
@@ -248,16 +280,16 @@
 }
 
 .card__title {
-  margin: 12px 14px 0;
+  margin: 14px 16px 0;
   font-family: var(--font-title);
-  font-size: 21px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
 }
 
 .card__about {
-  margin: 4px 14px 0;
-  font-size: 16px;
+  margin: 6px 16px 0;
+  font-size: 18px;
   line-height: 1.3;
 }
 

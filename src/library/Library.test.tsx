@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { DEFAULT_SAVED } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { Library } from './Library'
@@ -23,49 +22,44 @@ function show(saved: Saved = DEFAULT_SAVED, voices = VOICES) {
 
 afterEach(() => vi.useRealTimers())
 
-test('the library lists eight levels and opens on Level 3', () => {
+test('the library shows the level that is built and marks the others as coming soon', () => {
   show()
   expect(screen.getByRole('heading', { level: 1, name: 'Energy Detectives' })).toBeInTheDocument()
-  const levels = within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')
-  expect(levels.map((b) => b.textContent)).toEqual([
-    '1Find the Evidence',
-    '2Scan the Town',
+  const levels = within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('listitem')
+  expect(levels.map((li) => li.textContent)).toEqual([
+    '1Find the Evidencesoon',
+    '2Scan the Townsoon',
     '3Unlock Hidden Energy',
-    '4Follow the Energy',
-    '5Energy Shapeshifter',
-    '6Connect the Energy Chain',
-    '7The Missing Energy Mystery',
-    '8Power the Town',
+    '4Follow the Energysoon',
+    '5Energy Shapeshiftersoon',
+    '6Connect the Energy Chainsoon',
+    '7The Missing Energy Mysterysoon',
+    '8Power the Townsoon',
   ])
   expect(levels[2]).toHaveAttribute('aria-current', 'true')
   expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
   expect(screen.getByRole('heading', { name: 'Unlock Hidden Energy' })).toBeInTheDocument()
-  expect(screen.getByText('Discover energy that is stored even when nothing is moving.')).toBeInTheDocument()
-  expect(screen.getByText('Every level is open. The numbers show a good order to try them in.')).toBeInTheDocument()
+  expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
-test('Ramp Challenge is a link to #/ramp; the other five cards say "Coming soon" and are not links', () => {
+test('nothing in the library looks tappable unless it opens something', () => {
+  // Dead ends cost attention: only Ramp Challenge and the grown-ups button can be pressed.
   show()
-  const cards = within(screen.getByRole('list', { name: 'Activities' }))
-  expect(cards.getAllByRole('listitem')).toHaveLength(6)
-  const links = cards.getAllByRole('link')
-  expect(links).toHaveLength(1)
-  expect(links[0]).toHaveAttribute('href', '#/ramp')
-  expect(links[0]).toHaveTextContent('Ramp Challenge')
-  expect(links[0]).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
-  expect(cards.getAllByText('Coming soon')).toHaveLength(5)
-  for (const title of ['Elastic Launcher', 'Wind-up Toy', 'Battery and Torch', 'Fuel for the Detective', 'Waiting or Happening?']) {
-    expect(cards.getByText(title)).toBeInTheDocument()
-  }
-})
-
-test('choosing another level shows "Coming soon" and no activities', async () => {
-  show()
-  await userEvent.click(screen.getByRole('button', { name: /Energy Shapeshifter/ }))
-  expect(screen.getByRole('button', { name: /Energy Shapeshifter/ })).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByRole('heading', { name: 'Energy Shapeshifter' })).toBeInTheDocument()
-  expect(screen.getByText('Coming soon')).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: /Ramp Challenge/ })).not.toBeInTheDocument()
+  expect(screen.getAllByRole('link')).toHaveLength(1)
+  expect(screen.getAllByRole('button')).toHaveLength(1)
+  const open = within(screen.getByRole('list', { name: 'Activities' }))
+  expect(open.getAllByRole('listitem')).toHaveLength(1)
+  expect(open.getByRole('link')).toHaveAttribute('href', '#/ramp')
+  expect(open.getByRole('link')).toHaveTextContent('Ramp Challenge')
+  expect(open.getByRole('link')).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
+  const soon = within(screen.getByRole('list', { name: 'Coming soon' })).getAllByRole('listitem')
+  expect(soon.map((li) => li.textContent)).toEqual([
+    'Elastic Launcher',
+    'Wind-up Toy',
+    'Battery and Torch',
+    'Fuel for the Detective',
+    'Waiting or Happening?',
+  ])
 })
 
 test.each([

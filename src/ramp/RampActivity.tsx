@@ -13,7 +13,7 @@ import { ExplainWhy } from './ExplainWhy'
 import { LabScene } from './LabScene'
 import { LensOverlay } from './LensOverlay'
 import { LensPanel } from './LensPanel'
-import { STARTS, stopCentre } from './model'
+import { START_ORDER, STARTS, stopCentre } from './model'
 import { Notebook } from './Notebook'
 import { PredictPanel } from './PredictPanel'
 import './ramp.css'
@@ -244,6 +244,25 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
           <div className="activity__scene">
             {scene}
             {step === 'test' && <TriesPanel tested={tested} />}
+            {step === 'predict' &&
+              START_ORDER.map((start) => {
+                // The spots drawn on the ramp look tappable, so they are. They sit over the picture
+                // as a shortcut for fingers; the named buttons below serve keyboards and screen readers.
+                const { x, y } = STARTS[start].centre
+                const scale = demo ? 1024 / 1162 : 1
+                return (
+                  <button
+                    key={start}
+                    type="button"
+                    className="spot-hit"
+                    data-spot={start}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    style={{ left: (x + (demo ? 69 : 0)) * scale, top: y * scale }}
+                    onClick={() => dispatch({ type: 'choose', start })}
+                  />
+                )
+              })}
             {step === 'lens' && state.moment === 'particles' && tested.length > 0 && !calm && (
               // The jiggle stops by itself after a few seconds. This starts it again.
               <ChunkyButton className="jiggle-again" onClick={() => setJiggleRun((n) => n + 1)}>

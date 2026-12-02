@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { rampStatus } from '../lib/storage'
 import type { RampStatus, Saved } from '../lib/storage'
 import type { VoiceInfo } from '../voice/voices'
@@ -7,6 +6,9 @@ import { GrownUps } from './GrownUps'
 import type { Settings } from './GrownUps'
 import './library.css'
 import { ActivityPicture } from './pictures'
+
+/** The one level that has anything in it so far. */
+const BUILT_LEVEL = 3
 
 interface LibraryProps {
   saved: Saved
@@ -27,11 +29,16 @@ function Status({ status }: { status: RampStatus }) {
   )
 }
 
-/** The front page: every level and activity, with nothing locked. */
+/**
+ * The front page. Only what can be opened looks tappable: the level that is built
+ * and its one activity. Everything still to come is listed quietly, so a child is
+ * not drawn to tap things that do nothing.
+ */
 export function Library({ saved, onSettingsChange, voices = [], voice = '', onVoiceChange = () => {} }: LibraryProps) {
-  const [levelNumber, setLevelNumber] = useState(3)
-  const level = LEVELS.find((l) => l.number === levelNumber)!
+  const level = LEVELS.find((l) => l.number === BUILT_LEVEL)!
   const status = rampStatus(saved)
+  const open = LEVEL_3_ACTIVITIES.filter((a) => a.href)
+  const soon = LEVEL_3_ACTIVITIES.filter((a) => !a.href)
 
   return (
     <div className="library">
@@ -51,16 +58,10 @@ export function Library({ saved, onSettingsChange, voices = [], voice = '', onVo
         <nav className="levels">
           <ol aria-label={LIBRARY.levelsLabel}>
             {LEVELS.map((l) => (
-              <li key={l.number}>
-                <button
-                  type="button"
-                  className="level"
-                  aria-current={l.number === levelNumber ? 'true' : undefined}
-                  onClick={() => setLevelNumber(l.number)}
-                >
-                  <span className="level__number">{l.number}</span>
-                  <span>{l.title}</span>
-                </button>
+              <li key={l.number} className="level" aria-current={l.number === BUILT_LEVEL ? 'true' : undefined}>
+                <span className="level__number">{l.number}</span>
+                <span className="level__title">{l.title}</span>
+                {l.number !== BUILT_LEVEL && <span className="level__soon">{LIBRARY.soon}</span>}
               </li>
             ))}
           </ol>
@@ -72,39 +73,31 @@ export function Library({ saved, onSettingsChange, voices = [], voice = '', onVo
           <h2>{level.title}</h2>
           {level.about && <p className="library__about">{level.about}</p>}
 
-          {level.number === 3 ? (
+          <div className="library__activities">
             <ul className="cards" aria-label={LIBRARY.activitiesLabel}>
-              {LEVEL_3_ACTIVITIES.map((activity) => {
-                const body = (
-                  <>
+              {open.map((activity) => (
+                <li key={activity.id}>
+                  <a className="card card--open" href={activity.href}>
+                    {status !== 'alone' && <span className="card__next">{LIBRARY.tryNext}</span>}
                     <span className="card__picture">
                       <ActivityPicture id={activity.id} />
                     </span>
                     <span className="card__title">{activity.title}</span>
                     <span className="card__about">{activity.about}</span>
-                  </>
-                )
-                return (
-                  <li key={activity.id}>
-                    {activity.href ? (
-                      <a className="card card--open" href={activity.href}>
-                        {status !== 'alone' && <span className="card__next">{LIBRARY.tryNext}</span>}
-                        {body}
-                        <Status status={status} />
-                      </a>
-                    ) : (
-                      <div className="card card--soon">
-                        {body}
-                        <span className="status status--soon">{LIBRARY.comingSoon}</span>
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
+                    <Status status={status} />
+                  </a>
+                </li>
+              ))}
             </ul>
-          ) : (
-            <p className="library__soon">{LIBRARY.comingSoon}</p>
-          )}
+            <section className="soon">
+              <h3 id="soon-heading">{LIBRARY.comingSoon}</h3>
+              <ul aria-labelledby="soon-heading">
+                {soon.map((activity) => (
+                  <li key={activity.id}>{activity.title}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
         </main>
       </div>
     </div>

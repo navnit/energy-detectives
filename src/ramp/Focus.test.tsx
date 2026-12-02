@@ -44,9 +44,7 @@ test('moving to part 2 of Explain moves focus to the new question', async () => 
   const tile = (name: RegExp) =>
     userEvent.click(within(screen.getByRole('group', { name: 'Energy tiles' })).getByRole('button', { name }))
   await tile(/^Gravitational/)
-  await tap(/^At the top/)
   await tile(/^Sound/)
-  await tap(/^Stopped at the flag/)
   await tap('Check')
   await tap('Next')
   expect(document.activeElement).toHaveTextContent('Why did the ball from High roll further?')

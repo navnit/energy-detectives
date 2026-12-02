@@ -29,9 +29,10 @@ async function openExplain(support?: 'reduced') {
   return view
 }
 
+/** Chooses a space, then a tile for it. */
 async function place(tile: RegExp, space: () => HTMLElement) {
-  await userEvent.click(tiles().getByRole('button', { name: tile }))
   await userEvent.click(space())
+  await userEvent.click(tiles().getByRole('button', { name: tile }))
 }
 
 async function tellStory(top: RegExp, end: RegExp) {
@@ -45,7 +46,7 @@ const STORY_RIGHT = 'That is the story: stored energy at the top, movement on th
 test('opened cold, part 1 shows three panels, six tiles, and Kinetic already placed', async () => {
   await openExplain()
   expect(screen.getByText("Tell the ball's energy story. Fill the two empty spaces.")).toBeInTheDocument()
-  expect(topSpace()).toHaveTextContent('Tap a tile, then tap here')
+  expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
   expect(endSpace()).toHaveTextContent('More than one tile fits here')
   expect(screen.getByTestId('given-tile')).toHaveTextContent('Kineticmovement energy')
   expect(tiles().getAllByRole('button').map((b) => b.textContent)).toEqual([
@@ -77,27 +78,49 @@ test('stored tiles are rectangles and in-action tiles are pills', async () => {
   expect(screen.getByTestId('given-tile')).toHaveAttribute('data-shape', 'pill')
 })
 
-test('tap a tile then a space places it; tapping the filled space empties it', async () => {
+test('a tapped tile goes straight into the first empty space', async () => {
+  // One tap, no hidden "picked up" state to remember.
   await openExplain()
-  await place(/^Gravitational/, topSpace)
+  await userEvent.click(tiles().getByRole('button', { name: /^Gravitational/ }))
   expect(topSpace()).toHaveTextContent('Gravitational potential')
   expect(tiles().getByRole('button', { name: /^Gravitational/ })).toBeDisabled()
-  await userEvent.click(topSpace())
-  expect(topSpace()).toHaveTextContent('Tap a tile, then tap here')
-  expect(tiles().getByRole('button', { name: /^Gravitational/ })).toBeEnabled()
+  await userEvent.click(tiles().getByRole('button', { name: /^Sound/ }))
+  expect(endSpace()).toHaveTextContent('Sound')
 })
 
-test('tapping an empty space with no tile picked changes nothing', async () => {
+test('tapping a filled space empties it, and the next tile goes back there', async () => {
   await openExplain()
+  await userEvent.click(tiles().getByRole('button', { name: /^Chemical/ }))
+  await userEvent.click(tiles().getByRole('button', { name: /^Thermal/ }))
   await userEvent.click(topSpace())
-  expect(topSpace()).toHaveTextContent('Tap a tile, then tap here')
+  expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
+  expect(tiles().getByRole('button', { name: /^Chemical/ })).toBeEnabled()
+  await userEvent.click(tiles().getByRole('button', { name: /^Gravitational/ }))
+  expect(topSpace()).toHaveTextContent('Gravitational potential')
+  expect(endSpace()).toHaveTextContent('Thermal')
+})
+
+test('tapping an empty space first chooses where the next tile goes', async () => {
+  await openExplain()
+  await userEvent.click(endSpace())
+  await userEvent.click(tiles().getByRole('button', { name: /^Sound/ }))
+  expect(endSpace()).toHaveTextContent('Sound')
+  expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
+})
+
+test('after a wrong Check, a tapped tile replaces the one that was marked', async () => {
+  await openExplain()
+  await tellStory(/^Gravitational/, /^Light/)
+  await userEvent.click(tiles().getByRole('button', { name: /^Thermal/ }))
+  expect(endSpace()).toHaveTextContent('Thermal')
+  expect(topSpace()).toHaveTextContent('Gravitational potential')
 })
 
 test('tiles can be placed with the keyboard alone', async () => {
   await openExplain()
-  tiles().getByRole('button', { name: /^Sound/ }).focus()
-  await userEvent.keyboard('{Enter}')
   endSpace().focus()
+  await userEvent.keyboard('{Enter}')
+  tiles().getByRole('button', { name: /^Sound/ }).focus()
   await userEvent.keyboard('{Enter}')
   expect(endSpace()).toHaveTextContent('Sound')
 })

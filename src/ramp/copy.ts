@@ -115,7 +115,7 @@ export const COPY = {
       down: 'The ball rolling down the ramp',
       end: 'The ball stopped on the rough track at the flag',
     },
-    emptyTop: 'Tap a tile, then tap here',
+    emptyTop: 'Tap a tile to put it here',
     emptyEnd: 'More than one tile fits here',
     tilesLabel: 'Energy tiles',
     fillBoth: 'Fill both empty spaces first.',

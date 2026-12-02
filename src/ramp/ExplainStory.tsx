@@ -105,7 +105,9 @@ interface ExplainProps {
 
 /** Explain, part 1: put a tile on the first and last moments of the ball's energy story. */
 export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) {
-  const [picked, setPicked] = useState<TileId | null>(null)
+  // A space the child tapped, to say "the next tile goes here". Usually there is no need:
+  // a tapped tile goes straight into the first empty space.
+  const [armed, setArmed] = useState<Slot | null>(null)
   const { story } = state
   const done = story.checked === 'right'
   const caption = support === 'full'
@@ -115,12 +117,18 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
   const markFor = (slot: Slot) => (done ? 'right' : wrongSlot === slot ? 'wrong' : null)
 
   const tapSpace = (slot: Slot) => {
-    if (picked) {
-      dispatch({ type: 'placeTile', slot, tile: picked })
-      setPicked(null)
-    } else if (story[slot]) {
-      dispatch({ type: 'clearSlot', slot })
-    }
+    if (story[slot]) dispatch({ type: 'clearSlot', slot })
+    setArmed(slot)
+  }
+
+  // One tap places a tile: in the space the child chose, else the first empty one,
+  // else the one a Check has just marked as wrong.
+  const firstEmpty: Slot | null = story.top === null ? 'top' : story.end === null ? 'end' : null
+  const tapTile = (tile: TileId) => {
+    const slot = armed ?? firstEmpty ?? wrongSlot
+    if (slot === null) return
+    dispatch({ type: 'placeTile', slot, tile })
+    setArmed(null)
   }
 
   return (
@@ -135,7 +143,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
               placeholder={COPY.story.emptyTop}
               tile={story.top}
               caption={caption}
-              armed={picked !== null}
+              armed={armed === 'top'}
               disabled={done}
               mark={markFor('top')}
               onClick={() => tapSpace('top')}
@@ -162,7 +170,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
               placeholder={COPY.story.emptyEnd}
               tile={story.end}
               caption={caption}
-              armed={picked !== null}
+              armed={armed === 'end'}
               disabled={done}
               mark={markFor('end')}
               onClick={() => tapSpace('end')}
@@ -178,9 +186,8 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
               key={id}
               info={info(id)}
               caption={caption}
-              selected={picked === id}
               disabled={done || story.top === id || story.end === id}
-              onClick={() => setPicked(picked === id ? null : id)}
+              onClick={() => tapTile(id)}
             />
           ))}
         </div>

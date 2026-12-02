@@ -90,9 +90,7 @@ async function open(options = {}) {
 
 const story = async (h) => {
   await h.tile(/^Gravitational/)
-  await h.tap(/^At the top/)
   await h.tile(/^Thermal/)
-  await h.tap(/^Stopped at the flag/)
   await h.settle()
   await h.button('Check').dblclick()
   check(await h.sees('That is the story: stored energy at the top, movement on the way down, then warming and a little sound.'), 'a double tap on Check stays on the story line')
@@ -263,9 +261,7 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
   await press(/^Stopped$/)
   await press(/^Tell the energy story$/)
   await press(/^Gravitational potential/)
-  await press(/^At the top/)
   await press(/^Sound/)
-  await press(/^Stopped at the flag/)
   await press(/^Check$/)
   await press(/^Next$/)
   await press(/^It had more stored energy/)

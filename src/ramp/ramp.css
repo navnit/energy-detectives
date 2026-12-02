@@ -487,6 +487,7 @@
 }
 
 .space--armed:not(.space--filled) {
+  border-style: solid;
   background: var(--bubble);
 }
 
@@ -893,4 +894,18 @@ button.tile:disabled {
   .done {
     animation: none;
   }
+}
+
+/* The start spots on the ramp can be tapped as well as the buttons below. */
+
+.spot-hit {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }

@@ -124,3 +124,21 @@ test('the scene is described for people who cannot see it', async () => {
     screen.getByRole('img', { name: /The ball started on Medium, rolled down the ramp and along the rough track, and stopped before the flag\./ }),
   ).toBeInTheDocument()
 })
+
+test('tapping a start spot on the ramp itself chooses that start', async () => {
+  // The dashed circles look like something to tap, so they are.
+  const { container } = render(<RampActivity />)
+  const spot = container.querySelector<HTMLElement>('[data-spot="high"]')!
+  await userEvent.click(spot)
+  expect(screen.getByRole('button', { name: 'High' })).toHaveAttribute('aria-pressed', 'true')
+  // They are a shortcut for fingers: the named buttons below serve keyboards and screen readers.
+  expect(spot).toHaveAttribute('aria-hidden', 'true')
+  expect(spot).toHaveAttribute('tabindex', '-1')
+})
+
+test('the start spots can only be tapped on Predict', async () => {
+  const { container } = render(<RampActivity />)
+  expect(container.querySelectorAll('[data-spot]')).toHaveLength(3)
+  await tap('2 Test')
+  expect(container.querySelectorAll('[data-spot]')).toHaveLength(0)
+})

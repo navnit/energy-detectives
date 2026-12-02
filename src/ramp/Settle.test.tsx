@@ -39,9 +39,7 @@ async function storyReadyToCheck() {
   render(<RampActivity />)
   await tap('4 Explain')
   await tile(/^Gravitational/)
-  await tap(/^At the top/)
   await tile(/^Thermal/)
-  await tap(/^Stopped at the flag/)
   await pause()
 }
 
