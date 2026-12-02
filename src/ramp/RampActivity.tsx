@@ -163,7 +163,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
       text={line}
       sub={subLine}
       large={askingClass}
-      compact={step === 'explain'}
+      compact
       strong={step === 'explain' && state.message === null}
       badgerLabel={COPY.guideAlt}
       hearLabel={COPY.hearAgain}
@@ -247,11 +247,14 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
         </ChunkyButton>
       </header>
 
+      {/* The guide and its line are always here, straight under the header, on every step. */}
+      <div className="activity__guide">{guide}</div>
+
       {step === 'explain' ? (
         state.explainPart === 'story' ? (
-          <ExplainStory state={state} dispatch={dispatch} support={support} guide={guide} />
+          <ExplainStory state={state} dispatch={dispatch} support={support} />
         ) : (
-          <ExplainWhy state={state} dispatch={dispatch} support={support} guide={guide} isSettling={isSettling} />
+          <ExplainWhy state={state} dispatch={dispatch} support={support} isSettling={isSettling} />
         )
       ) : (
         <>
@@ -286,7 +289,6 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
             )}
           </div>
           <div className="activity__bottom">
-            {guide}
             {step === 'predict' && <PredictPanel state={state} dispatch={dispatch} />}
             {step === 'test' && <TestPanel state={state} dispatch={dispatch} />}
             {step === 'lens' && <LensPanel state={state} dispatch={dispatch} />}

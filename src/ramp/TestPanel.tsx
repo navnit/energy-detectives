@@ -92,7 +92,7 @@ export function TestPanel({ state, dispatch }: { state: RampState; dispatch: Dis
 
   if (state.lastRun === null) {
     return (
-      <div className="controls controls--stack">
+      <div className="controls controls--spread controls--end">
         <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'predict' })}>
           {COPY.test.chooseAStart}
         </ChunkyButton>
@@ -130,13 +130,14 @@ export function TestPanel({ state, dispatch }: { state: RampState; dispatch: Dis
 
   // With one start tested the next thing to do is try another; with two, look closer.
   const compare = state.tested.length >= 2
+  // The quieter choices sit on the left; the main thing to do next is always bottom right.
   return (
-    <div className="controls controls--stack">
-      {compare ? lookCloser(true) : tryAnother(true)}
+    <div className="controls controls--spread">
       <div className="controls__pair">
         {watchAgain}
         {compare ? tryAnother(false) : lookCloser(false)}
       </div>
+      {compare ? lookCloser(true) : tryAnother(true)}
     </div>
   )
 }

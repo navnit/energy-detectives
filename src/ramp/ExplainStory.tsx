@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import type { Dispatch, ReactNode } from 'react'
+import type { Dispatch } from 'react'
 import type { Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -99,12 +99,10 @@ interface ExplainProps {
   state: RampState
   dispatch: Dispatch<RampAction>
   support: Support
-  /** The badger and its line, placed across the top. */
-  guide: ReactNode
 }
 
 /** Explain, part 1: put a tile on the first and last moments of the ball's energy story. */
-export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) {
+export function ExplainStory({ state, dispatch, support }: ExplainProps) {
   // A space the child tapped, to say "the next tile goes here". Usually there is no need:
   // a tapped tile goes straight into the first empty space.
   const [armed, setArmed] = useState<Slot | null>(null)
@@ -134,7 +132,6 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
   return (
     <>
       <div className="explain">
-        {guide}
         <div className="story">
           <div className="story__col">
             <Picture label={COPY.story.pictures.top} ball={STARTS.high.centre} />
@@ -179,7 +176,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
         </div>
       </div>
 
-      <div className="activity__bottom">
+      <div className="activity__bottom activity__bottom--tray">
         <div role="group" aria-label={COPY.story.tilesLabel} className="tray">
           {TILE_ORDER.map((id) => (
             <EnergyTile

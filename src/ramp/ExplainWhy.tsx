@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode } from 'react'
+import type { Dispatch } from 'react'
 import type { Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, TickIcon } from '../ui/icons'
@@ -38,13 +38,12 @@ interface ExplainProps {
   state: RampState
   dispatch: Dispatch<RampAction>
   support: Support
-  guide: ReactNode
   /** True for a moment after the screen changes, when a stray second tap should do nothing. */
   isSettling: () => boolean
 }
 
 /** Explain, part 2: say why the higher start rolled further. */
-export function ExplainWhy({ state, dispatch, support, guide, isSettling }: ExplainProps) {
+export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProps) {
   const { why } = state
   const both = testedBothCompared(state.tested)
   const done = why.checked === 'right'
@@ -53,7 +52,6 @@ export function ExplainWhy({ state, dispatch, support, guide, isSettling }: Expl
   return (
     <>
       <div className="explain">
-        {guide}
         <div className="runs">
           <RunPicture start="medium" label={COPY.why.pictures.medium} caption={COPY.why.medium} />
           <RunPicture start="high" label={COPY.why.pictures.high} caption={COPY.why.high} />
@@ -77,7 +75,7 @@ export function ExplainWhy({ state, dispatch, support, guide, isSettling }: Expl
         )}
       </div>
 
-      <div className="activity__bottom">
+      <div className="activity__bottom activity__bottom--tray">
         <div role="group" aria-label={COPY.why.answersLabel} className="answers">
           {WHY_ORDER.map((id) => (
             <button

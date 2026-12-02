@@ -8,7 +8,7 @@ import type { RampAction, RampState } from './state'
 /** Predict: pick where the ball starts, then let it go. */
 export function PredictPanel({ state, dispatch }: { state: RampState; dispatch: Dispatch<RampAction> }) {
   return (
-    <div className="controls controls--row">
+    <div className="controls controls--spread">
       <div role="group" aria-label={COPY.predict.chooseStart} className="choices">
         {START_ORDER.map((start) => {
           const picked = state.chosen === start

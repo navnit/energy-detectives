@@ -57,23 +57,25 @@ export function LensPanel({ state, dispatch }: { state: RampState; dispatch: Dis
   const at = MOMENT_ORDER.indexOf(state.moment)
   const next = MOMENT_ORDER[at + 1]
   return (
-    <div className="controls controls--lens">
-      <div role="group" aria-label={COPY.lens.momentsLabel} className="moments">
-        {MOMENT_ORDER.map((moment) => (
-          <button
-            key={moment}
-            type="button"
-            className="moment"
-            aria-label={MOMENT_LABEL[moment]}
-            aria-pressed={state.moment === moment}
-            disabled={nothingTested && moment !== 'top'}
-            onClick={() => dispatch({ type: 'setMoment', moment })}
-          >
-            <MiniPicture moment={moment} />
-          </button>
-        ))}
+    <div className="controls controls--spread">
+      <div className="lens-where">
+        <div role="group" aria-label={COPY.lens.momentsLabel} className="moments">
+          {MOMENT_ORDER.map((moment) => (
+            <button
+              key={moment}
+              type="button"
+              className="moment"
+              aria-label={MOMENT_LABEL[moment]}
+              aria-pressed={state.moment === moment}
+              disabled={nothingTested && moment !== 'top'}
+              onClick={() => dispatch({ type: 'setMoment', moment })}
+            >
+              <MiniPicture moment={moment} />
+            </button>
+          ))}
+        </div>
+        <p className="moments__now">{COPY.lens.stopOf(at + 1, MOMENT_ORDER.length, MOMENT_LABEL[state.moment])}</p>
       </div>
-      <p className="moments__now">{COPY.lens.stopOf(at + 1, MOMENT_ORDER.length, MOMENT_LABEL[state.moment])}</p>
       {nothingTested ? (
         <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'predict' })}>
           {COPY.test.chooseAStart}

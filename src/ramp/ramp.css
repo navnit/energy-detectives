@@ -101,15 +101,31 @@
   display: block;
 }
 
+/* The guide's row: always straight under the header, the same on every step. */
+.activity__guide {
+  height: 104px;
+  flex: none;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+}
+
+/* The bottom bar holds only what to press. The main thing to do next is always on the right. */
 .activity__bottom {
-  height: 196px;
+  height: 92px;
   flex: none;
   background: var(--paper);
   border-top: 2px solid var(--line);
-  padding: 18px 20px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   gap: 20px;
+}
+
+/* Explain needs room for the tiles or the answers. */
+.activity__bottom--tray {
+  height: 196px;
+  padding: 18px 20px;
 }
 
 .activity--lens .activity__bottom {
@@ -185,13 +201,15 @@
   gap: 10px;
 }
 
-.controls--row {
+.controls--spread {
+  flex: 1;
   align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.controls--stack {
-  flex-direction: column;
-  width: 336px;
+.controls--end {
+  justify-content: flex-end;
 }
 
 .controls__pair {
@@ -200,11 +218,8 @@
 }
 
 .controls__pair > * {
-  flex: 1;
-  min-height: 54px;
-  padding-left: 8px;
-  padding-right: 8px;
-  font-size: 17.5px;
+  min-height: 56px;
+  font-size: 19px;
 }
 
 .choices {
@@ -296,10 +311,10 @@
 
 /* Look closer */
 
-.controls--lens {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 9px;
+.lens-where {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .moments {
@@ -310,15 +325,9 @@
 
 .moments__now {
   margin: 0;
-  align-self: stretch;
-  text-align: center;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
-}
-
-.controls--lens .chunky--big {
-  align-self: stretch;
-  min-height: 60px;
+  white-space: nowrap;
 }
 
 .moment {
@@ -364,9 +373,7 @@
   font-size: 23px;
 }
 
-.activity--lens .guide__text {
-  font-size: 20px;
-}
+
 
 /* Header: notebook */
 
@@ -382,14 +389,15 @@
 .explain {
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 0;
+  padding: 4px 20px 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .guide--compact {
-  flex: none;
+  flex: 1;
+  min-width: 0;
   gap: 12px;
 }
 

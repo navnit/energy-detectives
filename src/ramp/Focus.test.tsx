@@ -162,3 +162,29 @@ test('starting again from Predict itself still leaves focus on the question, not
   await userEvent.click(notebookNow().getByRole('button', { name: 'Clear them' }))
   expect(document.activeElement).toHaveTextContent('Where should the ball start so it rolls all the way to the flag?')
 })
+
+test('the guide sits in the same place on every step: straight under the header', async () => {
+  // Instructions that move about have to be found again each time.
+  const { container } = render(<RampActivity />)
+  const place = () => {
+    const row = container.querySelector('.activity__guide')
+    expect(row, 'guide row').not.toBeNull()
+    expect(row!.previousElementSibling).toBe(container.querySelector('.activity__header'))
+    expect(row!.querySelector('.guide__text')).not.toBeNull()
+    expect(container.querySelectorAll('.guide')).toHaveLength(1)
+  }
+  place()
+  for (const step of ['2 Test', '3 Look closer', '4 Explain']) {
+    await tap(step)
+    place()
+  }
+})
+
+test('the guide row is the same element from step to step, so its announcements keep working', async () => {
+  const { container } = render(<RampActivity />)
+  const words = container.querySelector('.guide__words')
+  await tap('4 Explain')
+  expect(container.querySelector('.guide__words')).toBe(words)
+  await tap('3 Look closer')
+  expect(container.querySelector('.guide__words')).toBe(words)
+})
