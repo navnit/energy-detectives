@@ -31,7 +31,7 @@ describe('step 1, let it go', () => {
     const s = run([{ type: 'choose', thing: 'ball' }, { type: 'predict', guess: 'could' }, { type: 'letGo' }, { type: 'choose', thing: 'band' }, { type: 'choose', thing: 'ball' }])
     expect(sortLine(s)).toBe(COPY.release.already)
     const again = run([{ type: 'letGo' }], s)
-    expect(again.runs).toBe(s.runs + 1)
+    expect(again.plays.ball).toBe(s.plays.ball + 1)
   })
 
   test('after all four, the guide explains stored energy and the word potential', () => {
@@ -83,7 +83,7 @@ describe('step 2, sort them', () => {
   })
 
   test('sorting every card closes the case', () => {
-    let s = sortStep()
+    let s = run([{ type: 'goStep', step: 'sort' }], initialSortState({ released: ['ball', 'band', 'battery', 'banana'] }))
     for (const [i, card] of CARD_ORDER.entries()) {
       if (i > 0) s = run([{ type: 'nextCard' }], s)
       s = run([{ type: 'place', pile: ['raised-ball', 'battery', 'banana', 'band'].includes(card) ? 'waiting' : 'happening' }], s)
@@ -91,6 +91,7 @@ describe('step 2, sort them', () => {
     expect(s.sorted).toHaveLength(CARD_ORDER.length)
     expect(s.completed).toBe(true)
     expect(scanAll(s)).toBe(COPY.sort.doneLine)
+    // (This run started with all four already let go.)
   })
 })
 
@@ -103,4 +104,35 @@ test('saved progress puts the child back where they were', () => {
 
 test('reset clears everything', () => {
   expect(run([{ type: 'choose', thing: 'ball' }, { type: 'reset' }])).toEqual(initialSortState())
+})
+
+test('letting one thing go replays only that thing', () => {
+  // Each thing counts its own plays, so the ball does not roll again when the band is let go.
+  const s = run([
+    { type: 'choose', thing: 'ball' },
+    { type: 'predict', guess: 'could' },
+    { type: 'letGo' },
+    { type: 'choose', thing: 'band' },
+    { type: 'predict', guess: 'could' },
+    { type: 'letGo' },
+  ])
+  expect(s.plays).toEqual({ ball: 1, band: 1, battery: 0, banana: 0 })
+})
+
+test('the case closes only when the four are let go as well as every card sorted', () => {
+  // The first step is where "potential" is taught; sorting alone is not the whole activity.
+  let s = initialSortState({ sorted: CARD_ORDER.slice(0, -1) })
+  s = run([{ type: 'goStep', step: 'sort' }, { type: 'place', pile: 'happening' }], s)
+  expect(s.sorted).toHaveLength(CARD_ORDER.length)
+  expect(s.completed).toBe(false)
+  expect(sortLine({ ...s, message: null })).toBe(COPY.sort.letGoFirst)
+  s = run(
+    (['ball', 'band', 'battery', 'banana'] as const).flatMap((thing) => [
+      { type: 'choose', thing } as const,
+      { type: 'predict', guess: 'could' } as const,
+      { type: 'letGo' } as const,
+    ]),
+    { ...s, step: 'release' },
+  )
+  expect(s.completed).toBe(true)
 })

@@ -854,10 +854,18 @@ for (const reduce of [false, true]) {
   check(await h.sees('It did not stay still. Up high, the ball was storing energy. Let go, it rolled down.'), 'a "nothing happens" guess is answered by what happened, not marked wrong')
   check((await page.evaluate(() => document.querySelector('[data-stored=ball]').getAttribute('data-done'))) === 'true', 'the ball takes its colour once let go')
   await h.fits('sort: stored energy card')
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().right)))
   for (const [name, guess] of [[/^Stretched band/, 'Push the car forward'], [/^Battery/, 'Light up the torch'], [/^Banana/, 'Help the detective run']]) {
     await thing(name)
     await h.tap(guess)
+    const before = await places()
     await h.tap('Let it go')
+    await h.settle()
+    if (name.source.includes('Banana')) {
+      // The guess buttons go once something is let go; the buttons on the right must not move.
+      const after = await places()
+      check(JSON.stringify(after.slice(-2)) === JSON.stringify(before.slice(-2)), 'letting the last thing go moves no button')
+    }
   }
   check(await h.sees('All four were storing energy, waiting to make something happen. The word potential means just that: it could make something happen later.'), 'after all four, the guide explains the word potential')
   await page.waitForTimeout(5200)

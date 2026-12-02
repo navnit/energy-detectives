@@ -1,5 +1,6 @@
 import { CARD_ORDER, STORED_ORDER } from './model'
 import type { CardId, Pile, Prediction, StoredId } from './model'
+import { caseClosed } from './state'
 import type { SortState, Step } from './state'
 
 /** Every piece of text in Waiting or Happening?. Components never hold their own wording. */
@@ -145,6 +146,9 @@ export const COPY = {
     pileCount: (pile: Pile, n: number) => `${PILE_LABEL[pile]}: ${n}`,
     doneLine: 'Case closed. Stored energy is waiting. Energy in action is happening now.',
     welcomeBackDone: 'Welcome back, detective. You closed this case before.',
+    // Every card is sorted, but the still things in the first step have not all been let go.
+    letGoFirst: 'Every card is sorted. Now let the four still things go to close the case.',
+    goRelease: 'Still things',
     doneTitle: 'Case closed',
     doneFound: 'Stored energy is waiting. Energy in action is happening now.',
     backToLibrary: 'Back to the library',
@@ -165,7 +169,10 @@ export function sortLine(state: SortState): string {
     if (state.active !== null) return COPY.release.ask(state.active)
     return state.memory.returning ? COPY.release.welcomeBack : COPY.release.intro
   }
-  if (state.sorted.length === CARD_ORDER.length) return state.memory.returning ? COPY.sort.welcomeBackDone : COPY.sort.doneLine
+  if (state.sorted.length === CARD_ORDER.length) {
+    if (!caseClosed(state.released, state.sorted)) return COPY.sort.letGoFirst
+    return state.memory.returning ? COPY.sort.welcomeBackDone : COPY.sort.doneLine
+  }
   return state.memory.returning ? COPY.sort.welcomeBack : COPY.sort.intro
 }
 
@@ -182,6 +189,7 @@ export function allSortLines(): string[] {
       COPY.sort.welcomeBack,
       COPY.sort.doneLine,
       COPY.sort.welcomeBackDone,
+      COPY.sort.letGoFirst,
       ...CARD_ORDER.flatMap((c) => [RIGHT[c], WRONG[c]]),
     ]),
   ]

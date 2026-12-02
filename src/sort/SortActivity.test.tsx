@@ -66,7 +66,7 @@ test('the warm cup shows its jiggling particles on the card', () => {
 })
 
 test('sorting every card closes the case and saves it as done alone', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, sort: { released: ['ball', 'band', 'battery', 'banana'], sorted: [], completed: false, clean: false } })
   fireEvent.click(step(/Sort them/))
   const answers = () => within(screen.getByRole('group', { name: COPY.sort.answersLabel }))
   for (const [i, card] of CARD_ORDER.entries()) {
@@ -76,4 +76,28 @@ test('sorting every card closes the case and saves it as done alone', () => {
   expect(screen.getByTestId('done')).toHaveTextContent(COPY.sort.doneTitle)
   expect(screen.getByRole('link', { name: COPY.sort.backToLibrary })).toHaveAttribute('href', '#/')
   expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ sort: expect.objectContaining({ completed: true, clean: true }) }))
+})
+
+test('letting the band go does not replay the ball', () => {
+  show()
+  const go = (name: string, id: 'ball' | 'band') => {
+    fireEvent.click(thing(name))
+    fireEvent.click(screen.getByRole('button', { name: PREDICTION[id].could }))
+    fireEvent.click(screen.getByRole('button', { name: COPY.release.letItGo }))
+  }
+  go('Ball up high', 'ball')
+  const ball = document.querySelector('[data-stored=ball]')
+  go('Stretched band', 'band')
+  // A remounted drawing would be a new node, and its animation would play again.
+  expect(document.querySelector('[data-stored=ball]')).toBe(ball)
+})
+
+test('Next is on screen from the start, so no button moves when the last thing is let go', () => {
+  show()
+  expect(screen.getByRole('button', { name: /^Next/ })).toBeDisabled()
+})
+
+test('a returning child sees things already let go at rest, not moving', () => {
+  show({ ...DEFAULT_SAVED, sort: { released: ['ball'], sorted: [], completed: false, clean: false } })
+  expect(document.querySelector('[data-stored=ball] .go-from')).toBeNull()
 })

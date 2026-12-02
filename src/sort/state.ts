@@ -10,8 +10,8 @@ export interface SortState {
   active: StoredId | null
   guess: Prediction | null
   released: StoredId[]
-  /** Counts each "Let it go", so the picture can play it again. */
-  runs: number
+  /** How many times each thing has been let go on this visit, so only that thing plays again. */
+  plays: Record<StoredId, number>
   /** Step 2: the card on screen, by its place in CARD_ORDER, and the cards sorted so far. */
   card: number
   sorted: CardId[]
@@ -38,6 +38,14 @@ export interface SortSaved {
   sorted?: CardId[]
 }
 
+/**
+ * The case is closed when all four still things have been let go (where "potential" is taught)
+ * and every card is sorted.
+ */
+export function caseClosed(released: readonly StoredId[], sorted: readonly CardId[]): boolean {
+  return released.length === STORED_ORDER.length && sorted.length === CARD_ORDER.length
+}
+
 export function initialSortState(saved: SortSaved = {}): SortState {
   const released = STORED_ORDER.filter((t) => saved.released?.includes(t))
   const sorted = CARD_ORDER.filter((c) => saved.sorted?.includes(c))
@@ -47,7 +55,7 @@ export function initialSortState(saved: SortSaved = {}): SortState {
     active: null,
     guess: null,
     released,
-    runs: 0,
+    plays: { ball: 0, band: 0, battery: 0, banana: 0 },
     card: firstUnsorted === -1 ? CARD_ORDER.length - 1 : firstUnsorted,
     sorted,
     wrongPile: null,
@@ -77,11 +85,18 @@ export function sortReducer(state: SortState, action: SortAction): SortState {
       const { active, guess } = state
       if (active === null) return state
       // A thing already let go plays again; a new one needs a prediction first.
-      if (state.released.includes(active)) return { ...state, runs: state.runs + 1 }
+      const plays = { ...state.plays, [active]: state.plays[active] + 1 }
+      if (state.released.includes(active)) return { ...state, plays }
       if (guess === null) return state
       const released = [...state.released, active]
       const all = released.length === STORED_ORDER.length
-      return { ...state, released, runs: state.runs + 1, message: all ? COPY.release.allDone : COPY.release.released(active, guess) }
+      return {
+        ...state,
+        released,
+        plays,
+        completed: state.completed || caseClosed(released, state.sorted),
+        message: all ? COPY.release.allDone : COPY.release.released(active, guess),
+      }
     }
 
     case 'place': {
@@ -94,8 +109,8 @@ export function sortReducer(state: SortState, action: SortAction): SortState {
           ...state,
           sorted,
           wrongPile: null,
-          completed: state.completed || all,
-          message: all ? COPY.sort.doneLine : COPY.sort.right(card),
+          completed: state.completed || caseClosed(state.released, sorted),
+          message: all ? (caseClosed(state.released, sorted) ? COPY.sort.doneLine : COPY.sort.letGoFirst) : COPY.sort.right(card),
           memory: acted,
         }
       }

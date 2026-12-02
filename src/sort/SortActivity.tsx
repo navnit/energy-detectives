@@ -14,7 +14,7 @@ import type { Pile, StoredId } from './model'
 import './sort.css'
 import { CardPicture, ReleaseScene, STORED_BOX } from './Scenes'
 import type { Box } from './Scenes'
-import { initialSortState, sortReducer } from './state'
+import { caseClosed, initialSortState, sortReducer } from './state'
 import type { SortAction, SortState, Step } from './state'
 
 const STEPS: Step[] = ['release', 'sort']
@@ -108,7 +108,7 @@ export function SortActivity({ saved: savedProp, onSave = saveSaved }: SortActiv
       {state.step === 'release' ? (
         <LetItGo state={state} dispatch={dispatch} caption={caption} allReleased={allReleased} />
       ) : (
-        <SortThem state={state} dispatch={dispatch} calm={calm} closed={allSorted && (state.completed || completedBefore)} isSettling={isSettling} />
+        <SortThem state={state} dispatch={dispatch} calm={calm} closed={allSorted && (caseClosed(state.released, state.sorted) || completedBefore)} isSettling={isSettling} />
       )}
 
       {notebookOpen && (
@@ -154,7 +154,7 @@ function LetItGo({ state, dispatch, caption, allReleased }: StepProps & { captio
   return (
     <>
       <div className="activity__scene">
-        <ReleaseScene released={state.released} runs={state.runs} label={COPY.release.sceneLabel} />
+        <ReleaseScene released={state.released} plays={state.plays} label={COPY.release.sceneLabel} />
         <div role="group" aria-label={COPY.release.thingsLabel}>
           {STORED_ORDER.map((id) => (
             <button
@@ -191,22 +191,21 @@ function LetItGo({ state, dispatch, caption, allReleased }: StepProps & { captio
           <div className="controls">
             {/* "Let it go" stays in one place; once a thing has gone, the same button plays it again. */}
             {done ? (
-              <ChunkyButton size="big" onClick={() => dispatch({ type: 'letGo' })}>
+              <ChunkyButton size="big" className="release-go" onClick={() => dispatch({ type: 'letGo' })}>
                 <AgainIcon />
                 {COPY.release.again}
               </ChunkyButton>
             ) : (
-              <ChunkyButton size="big" variant={allReleased ? 'secondary' : 'primary'} disabled={active === null || state.guess === null} onClick={() => dispatch({ type: 'letGo' })}>
+              <ChunkyButton size="big" className="release-go" variant={allReleased ? 'secondary' : 'primary'} disabled={active === null || state.guess === null} onClick={() => dispatch({ type: 'letGo' })}>
                 <PlayIcon />
                 {COPY.release.letItGo}
               </ChunkyButton>
             )}
-            {allReleased && (
-              <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'sort' })}>
-                {COPY.release.next}
-                <NextIcon />
-              </ChunkyButton>
-            )}
+            {/* On screen from the start, so nothing moves when the last thing is let go. */}
+            <ChunkyButton size="big" variant="primary" disabled={!allReleased} onClick={() => dispatch({ type: 'goStep', step: 'sort' })}>
+              {COPY.release.next}
+              <NextIcon />
+            </ChunkyButton>
           </div>
         </div>
       </div>
@@ -286,6 +285,11 @@ function SortThem({
           {closed ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.sort.backToLibrary}
+            </ChunkyButton>
+          ) : state.sorted.length === CARD_ORDER.length ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'release' })}>
+              {COPY.sort.goRelease}
+              <NextIcon />
             </ChunkyButton>
           ) : (
             <ChunkyButton size="big" variant="primary" disabled={!sorted || state.sorted.length === CARD_ORDER.length} onClick={() => dispatch({ type: 'nextCard' })}>

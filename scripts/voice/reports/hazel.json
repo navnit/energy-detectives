@@ -1764,6 +1764,20 @@
     "score": 0.6699999999999999
   },
   {
+    "text": "Every card is sorted. Now let the four still things go to close the case.",
+    "file": "7486becef731.m4a",
+    "seconds": 5.94,
+    "words_per_second": 2.63,
+    "pitch_hz": 209,
+    "pitch_movement": 4.33,
+    "wrong": 0,
+    "heard": "Every card is sorted. Now, let the four still things go to close the case.",
+    "take": 1,
+    "off_pitch": 0.5,
+    "good": true,
+    "score": 0.1299999999999999
+  },
+  {
     "text": "Yes. Its energy is waiting.",
     "file": "2f24e2c1c6e0.m4a",
     "seconds": 2.65,

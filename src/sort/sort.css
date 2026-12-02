@@ -121,3 +121,9 @@
 .pile-answer--happening {
   border-radius: 999px;
 }
+
+/* "Let it go" and "Again" share one place and one width, so "Next" beside them never moves. */
+.release-go {
+  min-width: 190px;
+  justify-content: center;
+}

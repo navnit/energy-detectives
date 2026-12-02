@@ -51,43 +51,45 @@ export const STORED_BOX: Record<StoredId, Box> = {
 
 interface ReleaseProps {
   released: readonly StoredId[]
-  /** Changes each time something is let go, so it plays again. */
-  runs: number
+  /** How often each thing has been let go on this visit. A new count plays that thing again; zero shows it at rest. */
+  plays: Record<StoredId, number>
   label: string
 }
 
 /** Step 1: a lab bench with four still things, each drawn let go once it has been. */
-export function ReleaseScene({ released, runs, label }: ReleaseProps) {
+export function ReleaseScene({ released, plays, label }: ReleaseProps) {
   const done = (id: StoredId) => released.includes(id)
+  // Only a thing let go on this visit moves; one let go before is simply shown where it ended up.
+  const moving = (id: StoredId) => plays[id] > 0
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height="400" fill={WALL} />
       <rect x="0" y="400" width="1024" height="108" fill="#DCE3EC" />
       <path d="M0 400H1024" stroke={INK} strokeWidth="5" />
-      <g key={`ball${done('ball') ? runs : 0}`}>
-        <BallOnSlope done={done('ball')} />
+      <g key={`ball${plays.ball}`}>
+        <BallOnSlope done={done('ball')} moving={moving('ball')} />
       </g>
       {/* Drawn larger than life, scaled about the foot of each set-up, so small parts read. */}
-      <g key={`band${done('band') ? runs : 0}`} transform="translate(395 400) scale(1.4) translate(-395 -400)">
-        <BandAndCar done={done('band')} />
+      <g key={`band${plays.band}`} transform="translate(395 400) scale(1.4) translate(-395 -400)">
+        <BandAndCar done={done('band')} moving={moving('band')} />
       </g>
-      <g key={`battery${done('battery') ? runs : 0}`} transform="translate(645 400) scale(1.15) translate(-645 -400)">
-        <BatteryAndTorch done={done('battery')} />
+      <g key={`battery${plays.battery}`} transform="translate(645 400) scale(1.15) translate(-645 -400)">
+        <BatteryAndTorch done={done('battery')} moving={moving('battery')} />
       </g>
-      <g key={`banana${done('banana') ? runs : 0}`}>
-        <BananaAndDetective done={done('banana')} />
+      <g key={`banana${plays.banana}`}>
+        <BananaAndDetective done={done('banana')} moving={moving('banana')} />
       </g>
     </svg>
   )
 }
 
-function BallOnSlope({ done }: { done: boolean }) {
+function BallOnSlope({ done, moving }: { done: boolean; moving: boolean }) {
   return (
     <g data-stored="ball" data-done={done}>
       {/* A tall block with a slope down to the bench */}
       <path d="M44 400V244H110L246 400Z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       {done ? (
-        <g className="go-from" style={from(-150, -158)}>
+        <g className={moving ? 'go-from' : undefined} style={from(-150, -158)}>
           <circle cx="232" cy="382" r="16" fill={wash('gravitational', true)} stroke={tint('gravitational', true)} strokeWidth="5" />
         </g>
       ) : (
@@ -97,7 +99,7 @@ function BallOnSlope({ done }: { done: boolean }) {
   )
 }
 
-function BandAndCar({ done }: { done: boolean }) {
+function BandAndCar({ done, moving }: { done: boolean; moving: boolean }) {
   const band = tint('elastic', done)
   return (
     <g data-stored="band" data-done={done}>
@@ -109,7 +111,7 @@ function BandAndCar({ done }: { done: boolean }) {
         <path d="M408 340L360 366L424 346" {...line} stroke={band} strokeWidth="5" />
       )}
       {/* The toy car: pressed back into the band, or flung forward past the posts */}
-      <g className={done ? 'go-from' : undefined} style={done ? from(-150, 0) : undefined}>
+      <g className={done && moving ? 'go-from' : undefined} style={done ? from(-150, 0) : undefined}>
         <g transform={done ? 'translate(150 0)' : undefined}>
           <path d="M290 392v-18q0-5 5-5h12l10-14h30l10 14h4q4 0 4 5v18z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
           <circle cx="306" cy="392" r="9" fill={DARK} stroke={INK} strokeWidth="4" />
@@ -120,7 +122,7 @@ function BandAndCar({ done }: { done: boolean }) {
   )
 }
 
-function BatteryAndTorch({ done }: { done: boolean }) {
+function BatteryAndTorch({ done, moving }: { done: boolean; moving: boolean }) {
   return (
     <g data-stored="battery" data-done={done}>
       {/* A torch standing on its end, pointing up */}
@@ -131,7 +133,7 @@ function BatteryAndTorch({ done }: { done: boolean }) {
         <>
           {/* The battery is inside now, seen through a window in the torch */}
           <rect x="660" y="344" width="28" height="48" rx="4" fill={wash('chemical', true)} stroke={tint('chemical', true)} strokeWidth="4" />
-          <g className="go-fade" {...line} stroke={FORM_COLOUR.light} strokeWidth="6">
+          <g className={moving ? 'go-fade' : undefined} {...line} stroke={FORM_COLOUR.light} strokeWidth="6">
             <path d="M674 256V214M650 258l-20-34M698 258l20-34" />
           </g>
         </>
@@ -147,7 +149,7 @@ function BatteryAndTorch({ done }: { done: boolean }) {
   )
 }
 
-function BananaAndDetective({ done }: { done: boolean }) {
+function BananaAndDetective({ done, moving }: { done: boolean; moving: boolean }) {
   return (
     <g data-stored="banana" data-done={done}>
       {done ? (
@@ -159,7 +161,7 @@ function BananaAndDetective({ done }: { done: boolean }) {
           <path d="M880 354l7-10" {...line} stroke={INK} strokeWidth="6" />
         </g>
       )}
-      <g className={done ? 'go-from' : undefined} style={done ? from(-60, 0) : undefined}>
+      <g className={done && moving ? 'go-from' : undefined} style={done ? from(-60, 0) : undefined}>
         <svg x={done ? 926 : 908} y="282" width="96" height="114" viewBox="0 0 104 112" aria-hidden="true">
           <Badger label="" size={104} />
         </svg>
