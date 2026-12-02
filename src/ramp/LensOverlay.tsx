@@ -82,6 +82,69 @@ function Chip() {
   )
 }
 
+/** The height of one block of stored energy: the start spots are this far apart. */
+const BLOCK_HEIGHT = STARTS.medium.centre.y - STARTS.high.centre.y
+
+/** The point on the ramp `drop` units lower than `from`. All the start spots lie on one straight slope. */
+function alongRamp(from: Point, drop: number): Point {
+  const run = (KINK.x - STARTS.high.centre.x) / (KINK.y - STARTS.high.centre.y)
+  return { x: from.x + drop * run, y: from.y + drop }
+}
+
+/**
+ * The blocks counted at the top, shared out on the way down: the ones still stored are teal
+ * rectangles, the ones turned into moving are green pills, and a dashed outline marks where
+ * each moving one used to be. The count stays the same, so nothing goes missing.
+ */
+function SharedBlocks({
+  blocks,
+  turned,
+  storedAt,
+  movingAt,
+}: {
+  blocks: number
+  turned: number
+  storedAt: Point
+  movingAt: Point
+}) {
+  const w = 36
+  const h = 24
+  const gap = 8
+  const half = turned < 1
+  const left = blocks - turned
+  const gone = { fill: 'none', stroke: TEAL, strokeWidth: 2.5, strokeDasharray: '5 4' }
+  return (
+    <g>
+      <g data-testid="down-stored">
+        {half ? (
+          <>
+            <rect data-block="stored" data-half="" x={storedAt.x} y={storedAt.y} width={w / 2} height={h} rx="5" fill={TEAL} />
+            <rect data-block="gone" data-half="" x={storedAt.x + w / 2 + 1} y={storedAt.y + 1.5} width={w / 2 - 2.5} height={h - 3} rx="4" {...gone} />
+          </>
+        ) : (
+          Array.from({ length: blocks }, (_, i) => {
+            const x = storedAt.x + i * (w + gap)
+            return i < left ? (
+              <rect key={i} data-block="stored" x={x} y={storedAt.y} width={w} height={h} rx="5" fill={TEAL} />
+            ) : (
+              <rect key={i} data-block="gone" x={x + 1.5} y={storedAt.y + 1.5} width={w - 3} height={h - 3} rx="4" {...gone} />
+            )
+          })
+        )}
+      </g>
+      <g data-testid="down-moving">
+        {half ? (
+          <rect data-block="moving" data-half="" x={movingAt.x} y={movingAt.y} width={w / 2 + 6} height={h} rx={h / 2} fill={GREEN} />
+        ) : (
+          Array.from({ length: turned }, (_, i) => (
+            <rect key={i} data-block="moving" x={movingAt.x + i * (w + gap)} y={movingAt.y} width={w} height={h} rx={h / 2} fill={GREEN} />
+          ))
+        )}
+      </g>
+    </g>
+  )
+}
+
 /** The dashed ring left at the start once the ball has rolled away. */
 function StartOutline({ at }: { at: Point }) {
   return (
@@ -302,8 +365,14 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
   const { labels } = COPY.lens
 
   if (moment === 'down') {
-    // Halfway down the slope by distance, which is 1/√2 of the way through the time.
-    const ball = run.centreAt(run.kinkTime / Math.SQRT2)
+    // The ball has dropped by one block's worth of height, so one block of stored energy has
+    // turned into moving. Low has only one block, so it drops half of that: half and half.
+    const { blocks } = STARTS[lastRun]
+    const turned = blocks === 1 ? 0.5 : 1
+    const ball = alongRamp(from, turned * BLOCK_HEIGHT)
+    const roll = Math.hypot(ball.x - from.x, ball.y - from.y) / 18
+    const storedW = labelWidth(labels.storedLess)
+    const movingW = labelWidth(labels.movingFaster)
     return (
       <g>
         {defs}
@@ -314,9 +383,11 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
         <Streaks at={ball} angle={SLOPE_DEG} blur={blur} />
         <circle cx={ball.x} cy={ball.y} r="30" fill={TEAL} fillOpacity="0.3" filter={blur} />
         <circle cx={ball.x} cy={ball.y} r="26" fill={TEAL} fillOpacity="0.22" stroke={TEAL} strokeWidth="3" />
-        <Ball centre={ball} roll={run.distanceAt(run.kinkTime / Math.SQRT2) / 18} dimmed />
+        <Ball centre={ball} roll={roll} dimmed />
         <Label x={560} y={120} lines={labels.storedLess} kind="stored" />
         <Label x={560} y={214} lines={labels.movingFaster} kind="moving" />
+        <SharedBlocks blocks={blocks} turned={turned} storedAt={{ x: 560 + storedW + 14, y: 141 }}
+          movingAt={{ x: 560 + movingW + 14, y: 235 }} />
       </g>
     )
   }

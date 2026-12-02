@@ -85,8 +85,8 @@ test.each([
   ],
   [
     'Rolling down',
-    ['Stored energy', 'less is waiting now', 'Moving', 'faster and faster'],
-    'As the ball rolls down, the waiting energy turns into moving.',
+    ['Stored energy', 'less now: the ball is lower', 'Moving', 'faster and faster'],
+    'As the ball rolls lower, some stored energy turns into moving. Count the blocks: the same number as at the top.',
   ],
   [
     'On the rough track',
@@ -225,4 +225,25 @@ test('the lens says why the ball slows and stops: the rough track rubs on it', a
   const stopped = screen.getByText(/^The ball stopped when/)
   expect(stopped).toHaveTextContent('all its moving energy had turned into warming and sound')
   expect(stopped).toHaveTextContent('The energy has not vanished.')
+})
+
+test.each([
+  // [start, stored blocks left, moving blocks]: one block's worth of height turns into moving.
+  ['High', 2, 1],
+  ['Medium', 1, 1],
+] as const)('rolling down from %s, the blocks are shared between stored and moving, and none go missing', async (start, left, moving) => {
+  // The child counted the blocks at the top. Here they can count the same number, some now moving.
+  await lensAfter(start)
+  await tap('Rolling down')
+  const stored = screen.getByTestId('down-stored')
+  expect(stored.querySelectorAll('[data-block="stored"]')).toHaveLength(left)
+  expect(stored.querySelectorAll('[data-block="gone"]')).toHaveLength(moving)
+  expect(screen.getByTestId('down-moving').querySelectorAll('[data-block="moving"]')).toHaveLength(moving)
+})
+
+test('rolling down from Low, its one block is shown half stored and half moving', async () => {
+  await lensAfter('Low')
+  await tap('Rolling down')
+  expect(screen.getByTestId('down-stored').querySelectorAll('[data-block="stored"][data-half]')).toHaveLength(1)
+  expect(screen.getByTestId('down-moving').querySelectorAll('[data-block="moving"][data-half]')).toHaveLength(1)
 })

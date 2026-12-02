@@ -155,7 +155,7 @@ const story = async (h, where = 'explain story') => {
   await h.textSizes('lens')
   for (const [moment, line] of [
     ['At the top', 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.'],
-    ['Rolling down', 'As the ball rolls down, the waiting energy turns into moving.'],
+    ['Rolling down', 'As the ball rolls lower, some stored energy turns into moving. Count the blocks: the same number as at the top.'],
     ['On the rough track', 'The rough track rubs on the ball. The rubbing slows the ball and warms the track.'],
     ['Zoom in', 'Zoom in. Everything is made of tiny particles that jiggle. On the warm track they jiggle faster.'],
     ['Stopped', 'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.'],

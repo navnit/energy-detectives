@@ -110,7 +110,7 @@ test('coming back to the lens after a wrong answer in Explain is noticed', () =>
   ])
   expect(say(s)).toBe('Good idea to look again. Go through the stops and read each label.')
   expect(say(rampReducer(s, { type: 'setMoment', moment: 'down' }))).toBe(
-    'As the ball rolls down, the waiting energy turns into moving.',
+    'As the ball rolls lower, some stored energy turns into moving. Count the blocks: the same number as at the top.',
   )
 })
 

@@ -1078,18 +1078,18 @@
     "score": 0.366
   },
   {
-    "text": "As the ball rolls down, the waiting energy turns into moving.",
-    "file": "fd4c2b4a801c.m4a",
-    "seconds": 4.27,
-    "words_per_second": 2.73,
-    "pitch_hz": 183,
-    "pitch_movement": 2.76,
+    "text": "As the ball rolls lower, some stored energy turns into moving. Count the blocks: the same number as at the top.",
+    "file": "50c436a0a46c.m4a",
+    "seconds": 7.84,
+    "words_per_second": 2.76,
+    "pitch_hz": 202,
+    "pitch_movement": 2.98,
     "wrong": 0,
-    "heard": "As the ball rolls down, the waiting energy turns into moving.",
-    "take": 2,
-    "off_pitch": 0.8,
+    "heard": "As the ball rolls lower, some stored energy turns into moving. Count the blocks, the same number as at the top.",
+    "take": 0,
+    "off_pitch": 0.9,
     "good": true,
-    "score": 0.32600000000000007
+    "score": 0.2679999999999998
   },
   {
     "text": "The rough track rubs on the ball. The rubbing slows the ball and warms the track.",
