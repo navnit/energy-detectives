@@ -39,7 +39,7 @@ test('the library lists eight levels: the built ones can be opened, the others a
   const levels = within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('listitem')
   expect(levels.map((li) => li.textContent)).toEqual([
     '1Find the Evidence',
-    '2Scan the Townsoon',
+    '2Scan the Town',
     '3Unlock Hidden Energy',
     '4Follow the Energysoon',
     '5Energy Shapeshiftersoon',
@@ -47,7 +47,7 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '7The Missing Energy Mysterysoon',
     '8Power the Townsoon',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(2)
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(3)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
@@ -94,6 +94,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
     'Grown-ups· press and hold',
     '1Find the Evidence',
+    '2Scan the Town',
     '3Unlock Hidden Energy',
   ])
 })
@@ -112,11 +113,16 @@ test('only one activity is marked "Try this next": the first one not yet done al
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
 })
 
-test('with all of Level 1 done alone, the library opens on Level 3 and points at the Ramp Challenge', () => {
+test('with all of Level 1 done alone, the library opens on Level 2 and points at Scan the Town', () => {
   const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
   show({ ...DEFAULT_SAVED, evidence: done, kitchen: { ...done, tried: ['pan'] } })
-  expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Try this next')
+  expect(level(/Scan the Town/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Level 2 · Home')).toBeInTheDocument()
+  expect(screen.getByText('Discover the different forms of energy.')).toBeInTheDocument()
+  const card = screen.getByRole('link', { name: /Scan the Town/ })
+  expect(card).toHaveAttribute('href', '#/scan')
+  expect(card).toHaveTextContent('Try this next')
+  expect(screen.queryByRole('list', { name: 'Coming soon' })).not.toBeInTheDocument()
   fireEvent.click(level(/Find the Evidence/))
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Can do alone')
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
@@ -259,4 +265,12 @@ test('saying yes clears once and says so', () => {
   expect(onReset).toHaveBeenCalledTimes(1)
   expect(panel.getByText('Cleared. Ready for a new student.')).toBeInTheDocument()
   expect(panel.queryByRole('button', { name: 'Clear them' })).not.toBeInTheDocument()
+})
+
+test('with Levels 1 and 2 done alone, the library opens on Level 3 and points at the Ramp Challenge', () => {
+  const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
+  const scan = { scanned: ['lamp' as const], named: [], solved: [], completed: true, clean: true }
+  show({ ...DEFAULT_SAVED, evidence: done, kitchen: { ...done, tried: ['pan'] }, scan })
+  expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Try this next')
 })

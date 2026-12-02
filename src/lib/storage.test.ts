@@ -70,6 +70,7 @@ test('round trip', () => {
     ramp: { tested: ['low', 'high'], completed: true, clean: true },
     evidence: { tried: ['bell', 'torch'], spotted: ['movement'], completed: false, clean: false },
     kitchen: { tried: ['tap'], spotted: [], completed: false, clean: false },
+    scan: { scanned: ['lamp', 'battery'], named: ['football'], solved: ['fan'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -127,6 +128,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     ramp: { tested: ['medium', 'high'], completed: true, clean: true },
     evidence: { tried: ['football'], spotted: ['movement', 'light'], completed: true, clean: false },
     kitchen: { tried: ['pan'], spotted: [], completed: false, clean: false },
+    scan: { scanned: ['apple'], named: ['soup'], solved: [], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -134,6 +136,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     ramp: { tested: [], completed: false, clean: false },
     evidence: { tried: [], spotted: [], completed: false, clean: false },
     kitchen: { tried: [], spotted: [], completed: false, clean: false },
+    scan: { scanned: [], named: [], solved: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -223,4 +226,27 @@ test('clearing for a new student clears Kitchen Clues too, and clearing one hunt
   expect(withoutProgress(used).kitchen).toEqual(DEFAULT_SAVED.kitchen)
   expect(withoutActivityProgress(used, 'kitchen').evidence).toEqual(used.evidence)
   expect(withoutActivityProgress(used, 'evidence').kitchen).toEqual(used.kitchen)
+})
+
+test('Scan the Town progress starts empty, keeps only what it knows, and is read back', () => {
+  expect(loadSaved(holding(null)).scan).toEqual({ scanned: [], named: [], solved: [], completed: false, clean: false })
+  const stored = JSON.stringify({
+    v: 1,
+    scan: { scanned: ['lamp', 'swing', 'lamp', 'apple'], named: ['torch', 'pan'], solved: ['tv', 'radio'], completed: true, clean: true },
+  })
+  const loaded = loadSaved(holding(stored))
+  expect(loaded.scan).toEqual({ scanned: ['lamp', 'apple'], named: ['torch'], solved: ['tv'], completed: true, clean: true })
+  expect(activityStatus(loaded, 'scan')).toBe('alone')
+})
+
+test('Scan the Town counts as started once anything is scanned, named or solved', () => {
+  const scan = { scanned: [], named: [], solved: [], completed: false, clean: false }
+  expect(activityStatus({ ...DEFAULT_SAVED, scan }, 'scan')).toBe('not-tried')
+  expect(activityStatus({ ...DEFAULT_SAVED, scan: { ...scan, named: ['bell' as const] } }, 'scan')).toBe('practising')
+})
+
+test('clearing for a new student clears Scan the Town too', () => {
+  const used: Saved = { ...DEFAULT_SAVED, scan: { scanned: ['lamp'], named: [], solved: [], completed: false, clean: false } }
+  expect(withoutProgress(used).scan).toEqual(DEFAULT_SAVED.scan)
+  expect(withoutActivityProgress(used, 'scan').scan).toEqual(DEFAULT_SAVED.scan)
 })

@@ -1,6 +1,8 @@
 import { KIND_ORDER, SETTINGS } from '../evidence/model'
 import type { Kind, SettingKey } from '../evidence/model'
 import { START_ORDER } from '../ramp/model'
+import { APPLIANCE_ORDER, ROUND_ORDER, THING_ORDER } from '../scan/model'
+import type { ApplianceId, RoundId, ThingId } from '../scan/model'
 import type { StartId } from '../ramp/model'
 
 export type Support = 'full' | 'reduced'
@@ -30,6 +32,17 @@ export interface Saved {
   evidence: HuntProgress
   /** Level 1, Kitchen Clues. */
   kitchen: HuntProgress
+  /** Level 2, Scan the Town. */
+  scan: {
+    /** Things scanned in the living room. */
+    scanned: ThingId[]
+    /** Pictures named correctly. */
+    named: RoundId[]
+    /** Working things whose energy in and out was checked right. */
+    solved: ApplianceId[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -55,6 +68,7 @@ export const DEFAULT_SAVED: Saved = {
   ramp: { tested: [], completed: false, clean: false },
   evidence: { tried: [], spotted: [], completed: false, clean: false },
   kitchen: { tried: [], spotted: [], completed: false, clean: false },
+  scan: { scanned: [], named: [], solved: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -64,6 +78,7 @@ function freshSaved(): Saved {
     ramp: { ...DEFAULT_SAVED.ramp, tested: [] },
     evidence: { ...DEFAULT_SAVED.evidence, tried: [], spotted: [] },
     kitchen: { ...DEFAULT_SAVED.kitchen, tried: [], spotted: [] },
+    scan: { ...DEFAULT_SAVED.scan, scanned: [], named: [], solved: [] },
   }
 }
 
@@ -119,6 +134,13 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh[hunt].completed = stored.completed === true
     fresh[hunt].clean = stored.clean === true
   }
+  if (isRecord(parsed.scan)) {
+    fresh.scan.scanned = known(parsed.scan.scanned, THING_ORDER)
+    fresh.scan.named = known(parsed.scan.named, ROUND_ORDER)
+    fresh.scan.solved = known(parsed.scan.solved, APPLIANCE_ORDER)
+    fresh.scan.completed = parsed.scan.completed === true
+    fresh.scan.clean = parsed.scan.clean === true
+  }
   return fresh
 }
 
@@ -132,12 +154,17 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'ramp']
+export type ActivityKey = 'ramp' | 'scan' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'ramp']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
-  const started = activity === 'ramp' ? saved.ramp.tested.length > 0 : saved[activity].tried.length + saved[activity].spotted.length > 0
+  const started =
+    activity === 'ramp'
+      ? saved.ramp.tested.length > 0
+      : activity === 'scan'
+        ? saved.scan.scanned.length + saved.scan.named.length + saved.scan.solved.length > 0
+        : saved[activity].tried.length + saved[activity].spotted.length > 0
   if (!started) return 'not-tried'
   const progress = saved[activity]
   return progress.completed && progress.clean ? 'alone' : 'practising'

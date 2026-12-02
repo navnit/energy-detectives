@@ -23,6 +23,16 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  scan: (
+    <>
+      <path d="M24 64h152" />
+      {/* A lamp, and a magnifying lens held over it */}
+      <path d="M50 64V34M38 64h24M38 34h24l-6-14H44z" fill="#FFFFFF" />
+      <circle cx="122" cy="34" r="18" fill="#FFFFFF" />
+      <path d="M135 47l20 17" strokeWidth="6" />
+      <path d="M114 30q4-6 10-6" />
+    </>
+  ),
   ramp: (
     <>
       <path d="M40 62V18l56 44z" fill="#FFFFFF" />

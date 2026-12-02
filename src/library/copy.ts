@@ -11,7 +11,7 @@ export interface Level {
 
 export const LEVELS: Level[] = [
   { number: 1, title: 'Find the Evidence', place: 'Playground', about: 'Discover what energy can do.' },
-  { number: 2, title: 'Scan the Town' },
+  { number: 2, title: 'Scan the Town', place: 'Home', about: 'Discover the different forms of energy.' },
   {
     number: 3,
     title: 'Unlock Hidden Energy',
@@ -25,7 +25,7 @@ export const LEVELS: Level[] = [
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'evidence' | 'kitchen' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -41,6 +41,7 @@ export interface Activity {
 export const ACTIVITIES: Activity[] = [
   { id: 'evidence', level: 1, title: 'Evidence Hunt', about: 'Tap, watch and work out what energy can do.', href: '#/evidence', saved: 'evidence' },
   { id: 'kitchen', level: 1, title: 'Kitchen Clues', about: 'Spot the same five clues at home.', href: '#/kitchen', saved: 'kitchen' },
+  { id: 'scan', level: 2, title: 'Scan the Town', about: 'Scan things with the lens and learn the names of energy.', href: '#/scan', saved: 'scan' },
   { id: 'ramp', level: 3, title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp', saved: 'ramp' },
   { id: 'launcher', level: 3, title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.' },
   { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.' },

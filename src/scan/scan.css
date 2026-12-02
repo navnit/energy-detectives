@@ -1,0 +1,180 @@
+/* Scan the Town: the lens card, the row of forms met, the pictures to name and the working things. */
+
+.activity--scan .thing--found .thing__label {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* What the lens shows over a scanned thing */
+.scan-card {
+  position: absolute;
+  z-index: 2;
+  padding: 10px 12px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+.scan-card .tile {
+  min-height: 52px;
+}
+
+.scan-card__note {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+/* The six forms in a row, filled in as they are met */
+.forms-met {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forms-met__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.forms-met__row li {
+  display: flex;
+  border-radius: 999px;
+}
+
+.forms-met__row .tile {
+  min-height: 40px;
+  padding: 2px 14px;
+}
+
+.forms-met__row .tile[data-shape='pill'] {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.forms-met__row .tile__name {
+  font-size: 16px;
+}
+
+.forms-met__now {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.forms-met__blank {
+  width: 96px;
+  height: 40px;
+  border: 2.5px dashed var(--line-strong);
+  border-radius: 999px;
+}
+
+/* Step 2 */
+.explain--name {
+  align-items: center;
+}
+
+.name__count {
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+.name__question {
+  margin: 2px 0 10px;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.name__frame {
+  position: relative;
+}
+
+.round-picture {
+  display: block;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.name__tick {
+  top: -14px;
+  right: -14px;
+}
+
+.tray__slot {
+  position: relative;
+  display: flex;
+}
+
+.tray__slot .tile {
+  flex: 1;
+}
+
+/* Step 3 */
+.find-all {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.appliance-picture {
+  display: block;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+}
+
+.find-all__spaces {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 6px;
+}
+
+.find-all__arrow {
+  margin-top: 60px;
+}
+
+.find-all .end-space {
+  gap: 12px;
+}
+
+/* Below the two spaces, beside the picture, so it covers neither. */
+.find-all__done {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 484px;
+}
+
+/* The fan's blades turn for a few seconds when it appears, then rest. */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(1080deg); }
+}
+
+.go-spin {
+  animation: spin 3s ease-out 1;
+}
+
+.activity--calm .go-spin {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-spin {
+    animation: none;
+  }
+}

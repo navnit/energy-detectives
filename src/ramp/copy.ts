@@ -1,6 +1,6 @@
 import { START_ORDER, STARTS, reachesFlag } from './model'
 import type { StartId } from './model'
-import { SHARED } from '../ui/shared-copy'
+import { ENERGY_TILE, SHARED } from '../ui/shared-copy'
 import type { Moment, Step, TileId, WhyId } from './state'
 
 /** Every piece of text in the Ramp Challenge. Components never hold their own wording. */
@@ -22,15 +22,8 @@ export const MOMENT_LABEL: Record<Moment, string> = {
   stopped: 'Stopped',
 }
 
-export const TILE: Record<TileId | 'kinetic', { name: string; caption: string; kind: 'stored' | 'action' }> = {
-  gravitational: { name: 'Gravitational potential', caption: 'stored because of height', kind: 'stored' },
-  chemical: { name: 'Chemical', caption: 'stored in food and fuel', kind: 'stored' },
-  elastic: { name: 'Elastic potential', caption: 'stored in a stretch', kind: 'stored' },
-  kinetic: { name: 'Kinetic', caption: 'movement energy', kind: 'action' },
-  thermal: { name: 'Thermal', caption: 'warming', kind: 'action' },
-  sound: { name: 'Sound', caption: 'what you hear', kind: 'action' },
-  light: { name: 'Light', caption: 'what you see', kind: 'action' },
-}
+/** The Ramp's tiles: the same ones every activity uses. */
+export const TILE: Record<TileId | 'kinetic', { name: string; caption: string; kind: 'stored' | 'action' }> = ENERGY_TILE
 
 export const TILE_ORDER: TileId[] = ['gravitational', 'chemical', 'elastic', 'thermal', 'sound', 'light']
 

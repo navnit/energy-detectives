@@ -9,11 +9,13 @@ import { Library } from './library/Library'
 import { EvidenceActivity } from './evidence/EvidenceActivity'
 import { KITCHEN_PACK, PLAYGROUND_PACK } from './evidence/packs'
 import { RampActivity } from './ramp/RampActivity'
+import { ScanActivity } from './scan/ScanActivity'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const levelOf = (route: Route): number | undefined => (route.screen === 'ramp' ? 3 : route.screen === 'library' ? undefined : 1)
+const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, ramp: 3 }
+const levelOf = (route: Route): number | undefined => LEVEL_OF[route.screen]
 
 export default function App() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
@@ -64,6 +66,8 @@ export default function App() {
           saved={saved}
           onSave={save}
         />
+      ) : route.screen === 'scan' ? (
+        <ScanActivity saved={saved} onSave={save} />
       ) : (
         <Library
           level={lastLevel}

@@ -5,7 +5,8 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import type { TileInfo } from '../ui/EnergyTile'
 import { ArrowIcon, BulbIcon, TickIcon } from '../ui/icons'
-import { COPY, TILE, TILE_ORDER } from './copy'
+import { tileInfo } from '../ui/tiles'
+import { COPY, TILE_ORDER } from './copy'
 import { storyFeedback } from './explain'
 import { LabScene } from './LabScene'
 import { STARTS, simulateRun, stopCentre } from './model'
@@ -13,17 +14,7 @@ import type { Point } from './model'
 import { END_MAX } from './state'
 import type { RampAction, RampState, Slot, TileId } from './state'
 
-const COLOUR: Record<TileId | 'kinetic', string> = {
-  gravitational: 'var(--tile-grav)',
-  chemical: 'var(--tile-chemical)',
-  elastic: 'var(--tile-elastic)',
-  kinetic: 'var(--tile-kinetic)',
-  thermal: 'var(--tile-thermal)',
-  sound: 'var(--tile-sound)',
-  light: 'var(--tile-light)',
-}
-
-const info = (id: TileId | 'kinetic'): TileInfo => ({ ...TILE[id], colour: COLOUR[id] })
+const info = (id: TileId | 'kinetic'): TileInfo => tileInfo(id)
 
 /** The part of the lab that the pictures in part 2 show: the ramp, the track and the flag. */
 export const PICTURE_VIEW = '0 94 1024 316'
