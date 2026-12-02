@@ -163,6 +163,11 @@ export const COPY = {
     close: 'Close',
     story: 'At the top: gravitational potential, stored. Rolling down: kinetic, in action. At the end: thermal and sound, in action.',
     rule: 'A higher start means more stored energy.',
+    // Clearing just this activity, for a child who wants a fresh go or the next child at the device.
+    restart: 'Start this activity again',
+    restartConfirm: 'Clear the tries and the notebook for Ramp Challenge? This cannot be undone.',
+    restartYes: 'Clear them',
+    restartNo: 'Keep them',
   },
   teacher: {
     demo: 'Demo mode',

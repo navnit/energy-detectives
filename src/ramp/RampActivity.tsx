@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { DEFAULT_SAVED, loadSaved, saveSaved } from '../lib/storage'
+import { DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import { speak, stopSpeaking, useSpeaking, useSpeechAvailable } from '../lib/speech'
 import type { Saved, Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
@@ -67,7 +67,9 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
     initialRampState({ tested: opened.ramp.tested, hold: demo }),
   )
   // Completed now, or on an earlier visit: the notebook and the step pills remember both.
-  const completed = state.completed || opened.ramp.completed
+  const [completedBefore, setCompletedBefore] = useState(opened.ramp.completed)
+  const [restarts, setRestarts] = useState(0)
+  const completed = state.completed || completedBefore
 
   // What is on screen. When it changes, the controls change with it, so taps are
   // ignored for a moment: a double tap must not press the button that just appeared.
@@ -103,6 +105,16 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
     latest.current = { ...before, ramp }
     onSave(latest.current)
   }, [demo, onSave, state.tested, state.completed, state.usedClue, state.wrongChecks])
+
+  // Start this activity again: clear what was saved for it, forget this visit, go back to Predict.
+  const restart = () => {
+    latest.current = withoutActivityProgress(latest.current, 'ramp')
+    onSave(latest.current)
+    setCompletedBefore(false)
+    rawDispatch({ type: 'reset' })
+    setNotebookOpen(false)
+    setRestarts((n) => n + 1)
+  }
   const [notebookOpen, setNotebookOpen] = useState(false)
 
   // The end of a roll is not a tap, so it is never held back.
@@ -141,7 +153,9 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
     lastPlace.current = place
     const lost = document.activeElement === null || document.activeElement === document.body
     if (moved || lost) guideWords.current?.focus({ preventScroll: true })
-  }, [place, screenKey])
+    // `restarts` is here because starting again closes the notebook without changing the screen:
+    // in a real browser the focus would otherwise be left on nothing. (Checked by the play-through.)
+  }, [place, screenKey, restarts])
 
   const guide = (
     <Guide
@@ -281,7 +295,12 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
       )}
 
       {notebookOpen && (
-        <Notebook tested={tested} completed={completed} onClose={() => setNotebookOpen(false)} />
+        <Notebook
+          tested={tested}
+          completed={completed}
+          onClose={() => setNotebookOpen(false)}
+          onRestart={demo ? undefined : restart}
+        />
       )}
     </div>
   )

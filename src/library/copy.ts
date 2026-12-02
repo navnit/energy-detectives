@@ -75,7 +75,7 @@ export const LIBRARY = {
     voiceSample: 'Hello, detective. I am your guide.',
     newStudent: 'New student',
     reset: 'Clear tries and notebook',
-    resetAbout: 'For the next student on this device. The settings above stay as they are.',
+    resetAbout: 'Clears every activity for the next student on this device. The settings above stay as they are.',
     resetConfirm: 'Clear the tries and the notebook? This cannot be undone.',
     resetYes: 'Clear them',
     resetNo: 'Keep them',

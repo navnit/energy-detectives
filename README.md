@@ -11,6 +11,8 @@ A science game about energy for primary school children. This first slice is one
 
 Progress (the starts tried, the finding and the notebook) is kept in the browser on that device, with no accounts. For the next student, press and hold "Grown-ups" in the library and choose "Clear tries and notebook". It asks first. The device's settings (support, voice, reading aloud, movement) stay as they are.
 
+To clear one activity only, open that activity's Notebook and choose "Start this activity again". It also asks first.
+
 ## The guide's voice
 
 The guide's lines are recorded clips, one per line per voice, in `public/voice/<voice>/`. `src/voice/manifest.json` lists the voices and lines. The voice is chosen in the app's Grown-ups panel (press and hold "Grown-ups" in the library), which plays a hello in the voice you pick and remembers it on that device.

@@ -1,4 +1,4 @@
-import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved, withoutProgress } from './storage'
+import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved, withoutActivityProgress, withoutProgress } from './storage'
 import type { Saved } from './storage'
 
 const holding = (value: string | null) => ({ getItem: () => value })
@@ -127,4 +127,16 @@ test('clearing does not change the saved record it was given, or the shared defa
   expect(used.ramp.tested).toEqual(['low'])
   fresh.ramp.tested.push('high')
   expect(DEFAULT_SAVED.ramp.tested).toEqual([])
+})
+
+test('clearing one activity removes its tries and finding and keeps the device settings', () => {
+  const used: Saved = {
+    ...DEFAULT_SAVED,
+    support: 'reduced',
+    voice: 'bramble',
+    ramp: { tested: ['medium', 'high'], completed: true, clean: true },
+  }
+  const fresh = withoutActivityProgress(used, 'ramp')
+  expect(fresh).toEqual({ ...used, ramp: { tested: [], completed: false, clean: false } })
+  expect(used.ramp.tested).toEqual(['medium', 'high'])
 })
