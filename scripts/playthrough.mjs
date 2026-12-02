@@ -124,7 +124,11 @@ const story = async (h, where = 'explain story') => {
   await h.link(/Ramp Challenge/).click()
   await h.targets('predict')
   await h.textSizes('predict')
+  // Choosing a start adds a tick to its button; no button may move because of it.
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)))
+  const before = await places()
   await h.tap('Medium')
+  check(JSON.stringify(await places()) === JSON.stringify(before), 'choosing a start moves no button on Predict')
   await h.tap('Let it go')
   check(await page.evaluate(() => document.activeElement !== document.body), 'focus is not lost when "Let it go" disappears')
   await h.button('Try another start').waitFor({ timeout: 6000 })

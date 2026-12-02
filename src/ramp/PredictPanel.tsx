@@ -1,12 +1,18 @@
 import type { Dispatch } from 'react'
 import { ChunkyButton } from '../ui/ChunkyButton'
-import { LockIcon, PlayIcon, TickIcon } from '../ui/icons'
+import { LensIcon, LockIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { COPY, START_LABEL } from './copy'
 import { START_ORDER } from './model'
 import type { RampAction, RampState } from './state'
 
-/** Predict: pick where the ball starts, then let it go. */
+/**
+ * Predict: pick where the ball starts, then let it go. Once every start has been tried the guide
+ * suggests looking closer, so "Look closer" joins the panel at the right. It is the main button
+ * until a start is chosen; then "Let it go" is. Neither moves.
+ */
 export function PredictPanel({ state, dispatch }: { state: RampState; dispatch: Dispatch<RampAction> }) {
+  const triedAll = START_ORDER.every((start) => state.tested.includes(start))
+  const lookCloserFirst = triedAll && state.chosen === null
   return (
     <div className="controls controls--spread">
       <div role="group" aria-label={COPY.predict.chooseStart} className="choices">
@@ -26,25 +32,37 @@ export function PredictPanel({ state, dispatch }: { state: RampState; dispatch: 
           )
         })}
       </div>
-      {state.hold ? (
-        <ChunkyButton size="big" disabled className="held">
-          <span className="held__top">
-            <LockIcon />
+      <div className="controls__end">
+        {state.hold ? (
+          <ChunkyButton size="big" disabled className="held">
+            <span className="held__top">
+              <LockIcon />
+              {COPY.predict.letItGo}
+            </span>
+            <span className="held__sub">{COPY.predict.onHold}</span>
+          </ChunkyButton>
+        ) : (
+          <ChunkyButton
+            size="big"
+            variant={lookCloserFirst ? undefined : 'primary'}
+            disabled={state.chosen === null}
+            onClick={() => dispatch({ type: 'release' })}
+          >
+            <PlayIcon />
             {COPY.predict.letItGo}
-          </span>
-          <span className="held__sub">{COPY.predict.onHold}</span>
-        </ChunkyButton>
-      ) : (
-        <ChunkyButton
-          size="big"
-          variant="primary"
-          disabled={state.chosen === null}
-          onClick={() => dispatch({ type: 'release' })}
-        >
-          <PlayIcon />
-          {COPY.predict.letItGo}
-        </ChunkyButton>
-      )}
+          </ChunkyButton>
+        )}
+        {triedAll && (
+          <ChunkyButton
+            size="big"
+            variant={lookCloserFirst ? 'primary' : undefined}
+            onClick={() => dispatch({ type: 'goStep', step: 'lens' })}
+          >
+            <LensIcon />
+            {COPY.test.lookCloser}
+          </ChunkyButton>
+        )}
+      </div>
     </div>
   )
 }

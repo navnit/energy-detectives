@@ -227,6 +227,19 @@
   gap: 10px;
 }
 
+/* Wide enough for the tick a chosen start gets, so choosing one never moves the others. */
+.choices .chunky {
+  min-width: 158px;
+  justify-content: center;
+}
+
+/* The buttons at the right of a panel stay together there, in a fixed order. */
+.controls__end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .chunky--big.chunky--primary {
   padding-left: 24px;
   padding-right: 24px;

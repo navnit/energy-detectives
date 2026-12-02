@@ -182,3 +182,38 @@ test('the start spots can only be tapped on Predict', async () => {
   await tap('2 Test')
   expect(container.querySelectorAll('[data-spot]')).toHaveLength(0)
 })
+
+// When every start has been tried, Predict must offer what the guide suggests -----------------
+
+test('before every start is tried, Predict has no "Look closer" button', async () => {
+  render(<RampActivity />)
+  await testStart('Medium')
+  await tap('Try another start')
+  expect(screen.queryByRole('button', { name: 'Look closer' })).not.toBeInTheDocument()
+})
+
+test('once every start is tried, Predict offers "Look closer" as the main button, at the right', async () => {
+  // The guide says to look closer, so the button for it must be where the next action always is.
+  render(<RampActivity />)
+  for (const start of ['Medium', 'High', 'Low'] as const) {
+    await testStart(start)
+    await tap('Try another start')
+  }
+  expect(bottomBar().map((b) => b.name)).toEqual(['Low', 'Medium', 'High', 'Let it go', 'Look closer'])
+  expect(bottomBar().filter((b) => b.main).map((b) => b.name)).toEqual(['Look closer'])
+  // Choosing a start moves the highlight to "Let it go"; nothing changes place.
+  await tap('High')
+  expect(bottomBar().map((b) => b.name)).toEqual(['Low', 'Medium', 'High', 'Let it go', 'Look closer'])
+  expect(bottomBar().filter((b) => b.main).map((b) => b.name)).toEqual(['Let it go'])
+  await tap('Look closer')
+  expect(screen.getByRole('button', { name: '3 Look closer' })).toHaveAttribute('aria-current', 'step')
+})
+
+test('coming back after trying every start, the guide says to look closer and the button is there', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'medium', 'high'] } }))
+  render(<RampActivity />)
+  expect(
+    screen.getByText('Welcome back, detective. You have tried every start. Look closer to see why they differ.'),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Look closer' })).toHaveClass('chunky--primary')
+})

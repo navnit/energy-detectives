@@ -6,8 +6,25 @@
  * on what changed. A ring there helps someone using the keyboard; to a child tapping, it looks
  * like a box to type into. The styles draw that ring only while the keyboard is in use.
  */
+const NAVIGATION_KEYS = new Set([
+  'Tab',
+  'Enter',
+  ' ',
+  'Escape',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Home',
+  'End',
+])
+
 export function trackInputMode(root: HTMLElement = document.documentElement): () => void {
-  const keys = () => {
+  const keys = (event: KeyboardEvent) => {
+    // Only keys that move around or press a control. A shortcut, such as the one for taking a
+    // screenshot, or a modifier key on its own, is not someone finding their way by keyboard.
+    if (event.metaKey || event.ctrlKey || event.altKey) return
+    if (!NAVIGATION_KEYS.has(event.key)) return
     root.dataset.input = 'keys'
   }
   const pointer = () => {
