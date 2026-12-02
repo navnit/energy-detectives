@@ -13,6 +13,7 @@ test.each([
   ['#/kitchen', { screen: 'kitchen' }],
   ['#/scan', { screen: 'scan' }],
   ['#/sort', { screen: 'sort' }],
+  ['#/launcher', { screen: 'launcher' }],
   ['#/scan/demo', { screen: 'library' }],
   ['#/nonsense', { screen: 'library' }],
   ['#/ramp/other', { screen: 'library' }],

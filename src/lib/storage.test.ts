@@ -72,6 +72,7 @@ test('round trip', () => {
     kitchen: { tried: ['tap'], spotted: [], completed: false, clean: false },
     scan: { scanned: ['lamp', 'battery'], named: ['football'], solved: ['fan'], completed: false, clean: false },
     sort: { released: ['band'], sorted: ['raised-ball'], completed: false, clean: false },
+    launcher: { tried: ['lot'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -131,6 +132,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     kitchen: { tried: ['pan'], spotted: [], completed: false, clean: false },
     scan: { scanned: ['apple'], named: ['soup'], solved: [], completed: false, clean: false },
     sort: { released: ['ball'], sorted: [], completed: false, clean: false },
+    launcher: { tried: ['more'], completed: true, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -140,6 +142,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     kitchen: { tried: [], spotted: [], completed: false, clean: false },
     scan: { scanned: [], named: [], solved: [], completed: false, clean: false },
     sort: { released: [], sorted: [], completed: false, clean: false },
+    launcher: { tried: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -261,4 +264,11 @@ test('Waiting or Happening? progress keeps only what it knows, and counts as sta
   expect(loaded.sort).toEqual({ released: ['band'], sorted: ['lamp'], completed: false, clean: false })
   expect(activityStatus(loaded, 'sort')).toBe('practising')
   expect(activityStatus(DEFAULT_SAVED, 'sort')).toBe('not-tried')
+})
+
+test('Elastic Launcher progress keeps only squashes it knows, and counts as started after a launch', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, launcher: { tried: ['lot', 'huge', 'lot'], completed: true, clean: true } })))
+  expect(loaded.launcher).toEqual({ tried: ['lot'], completed: true, clean: true })
+  expect(activityStatus(loaded, 'launcher')).toBe('alone')
+  expect(activityStatus(DEFAULT_SAVED, 'launcher')).toBe('not-tried')
 })
