@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Four activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), Scan the Town, Level 2 (`src/scan/`), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Five activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), Scan the Town, Level 2 (`src/scan/`), and in Level 3, Waiting or Happening? (`src/sort/`: let four stored things go, then sort cards into waiting and happening now) and the Ramp Challenge (`src/ramp/`), plus the activity library (`src/library/`). Within a level, `ACTIVITIES` order is the recommended order: Waiting or Happening? comes before the Ramp because it teaches stored versus in action and the word "potential", which the Ramp's lens relies on. The eight planned levels are being built in order.
 
 ## Commands
 
@@ -55,7 +55,7 @@ The Ramp Challenge in particular:
 
 After adding or rewording any spoken line:
 
-1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for the Level 1 hunts, `allScanLines()` for Scan the Town), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
+1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for the Level 1 hunts, `allScanLines()` for Scan the Town, `allSortLines()` for Waiting or Happening?), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
 2. Record: `sh scripts/voice/record-all.sh --only-missing` (needs an Apple Silicon Mac and `uv`; runs Qwen3-TTS locally through mlx-audio, about 9 GB of models on first use). It records several takes per line, transcribes each back and keeps the calmest take with every word right. Lines it flags need a listen.
 
 Voices are described in words in `scripts/voice/voices.json`; `scripts/voice/design.py <name>` makes a reference recording from a description. `said_as` in that file gives alternative punctuation for lines that came out rushed.
@@ -92,7 +92,7 @@ Attention and accessibility (the user requires the design to work for children w
 - Feedback is shown where the answer is, not only in the guide's line.
 - Nothing looks tappable unless it does something.
 - Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).
-- Every control is a real button or link and works from the keyboard. Focus moves to the guide's line when the screen changes; its ring is drawn only while the keyboard is in use (`src/ui/inputMode.ts`), because to a child tapping it looks like a box to type in.
+- Every control is a real button or link and works from the keyboard. A tap that disables the focused button (a placed tile, a sorted card) must not drop focus to the page: use `useFocusStaysIn` (`src/ui/activity.tsx`) on the bottom bar. Focus moves to the guide's line when the screen changes; its ring is drawn only while the keyboard is in use (`src/ui/inputMode.ts`), because to a child tapping it looks like a box to type in.
 
 Wording: sentence case, no exclamation marks, no em dashes, short sentences a seven-year-old can follow.
 

@@ -1,0 +1,123 @@
+/* Waiting or Happening?: the stored-energy card, predictions, the two piles and the answers. */
+
+.activity--sort .thing--found .thing__label {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.stored-card__label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.predictions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Something let go travels from where it was to where it is drawn, once, then rests. */
+@keyframes from-start {
+  from { transform: translate(var(--from-x), var(--from-y)); }
+  to { transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.go-from {
+  animation: from-start 1.2s ease-in 1;
+}
+
+.go-fade {
+  animation: fade-in 0.8s ease-out 1;
+}
+
+.activity--calm .go-from,
+.activity--calm .go-fade {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-from,
+  .go-fade {
+    animation: none;
+  }
+}
+
+/* Step 2 */
+.sort {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pile {
+  width: 196px;
+  min-height: 340px;
+  padding: 10px 12px;
+  border: 3px dashed var(--line-strong);
+  background: var(--paper);
+}
+
+.pile--waiting {
+  border-radius: 10px;
+}
+
+.pile--happening {
+  border-radius: 28px;
+}
+
+.pile__count {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.pile__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+}
+
+.sort__card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card-picture {
+  display: block;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.piles-answers {
+  display: flex;
+  gap: 14px;
+}
+
+.pile-answer {
+  position: relative;
+  min-width: 200px;
+  justify-content: center;
+}
+
+/* The answers take the tile shapes: a rectangle for stored energy, a pill for energy in action. */
+.pile-answer--waiting {
+  border-radius: 10px;
+}
+
+.pile-answer--happening {
+  border-radius: 999px;
+}

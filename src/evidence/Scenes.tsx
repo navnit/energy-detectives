@@ -199,7 +199,7 @@ function Band({ state }: { state: ThingState }) {
 }
 
 /** One open hand, fingers up, with a cuff and a forearm. The thumb is on the right unless mirrored. */
-function Hand({ x, mirror = false }: { x: number; mirror?: boolean }) {
+export function Hand({ x, mirror = false }: { x: number; mirror?: boolean }) {
   return (
     <g transform={`translate(${x} 352) scale(${mirror ? -1 : 1} 1)`}>
       <path d="M-14 4L-20 46H18L14 4Z" fill={DARK} />

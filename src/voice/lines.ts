@@ -2,8 +2,9 @@ import { allEvidenceLines } from '../evidence/copy'
 import { LIBRARY } from '../library/copy'
 import { allSpokenLines } from '../ramp/copy'
 import { allScanLines } from '../scan/copy'
+import { allSortLines } from '../sort/copy'
 
 /** Every line that is spoken anywhere in the app. Each voice has one recorded clip per line. */
 export function allVoiceLines(): string[] {
-  return [LIBRARY.grownUps.voiceSample, ...allEvidenceLines(), ...allScanLines(), ...allSpokenLines()]
+  return [LIBRARY.grownUps.voiceSample, ...allEvidenceLines(), ...allScanLines(), ...allSortLines(), ...allSpokenLines()]
 }

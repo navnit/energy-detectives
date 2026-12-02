@@ -829,6 +829,80 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 10. Level 3, Waiting or Happening? -------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await h.level3()
+  check(await page.getByRole('link', { name: /Waiting or Happening/ }).textContent().then((t) => t.includes('Try this next')), 'Level 3 starts with Waiting or Happening?')
+  await h.link(/Waiting or Happening/).click()
+  check(await h.sees('These four are all still. Tap one. What could it do if you let it go?'), 'Waiting or Happening? opens on the still things')
+  await h.targets('sort: still things')
+  await h.textSizes('sort: still things')
+  await h.fits('sort: still things')
+  const thing = async (name) => {
+    await h.settle()
+    await page.getByRole('group', { name: 'Things to let go' }).getByRole('button', { name }).click()
+  }
+  await thing(/^Ball up high/)
+  check(await h.button('Let it go').isDisabled(), '"Let it go" waits for a prediction')
+  await h.tap('Stay still for ever')
+  await h.tap('Let it go')
+  check(await h.sees('It did not stay still. Up high, the ball was storing energy. Let go, it rolled down.'), 'a "nothing happens" guess is answered by what happened, not marked wrong')
+  check((await page.evaluate(() => document.querySelector('[data-stored=ball]').getAttribute('data-done'))) === 'true', 'the ball takes its colour once let go')
+  await h.fits('sort: stored energy card')
+  for (const [name, guess] of [[/^Stretched band/, 'Push the car forward'], [/^Battery/, 'Light up the torch'], [/^Banana/, 'Help the detective run']]) {
+    await thing(name)
+    await h.tap(guess)
+    await h.tap('Let it go')
+  }
+  check(await h.sees('All four were storing energy, waiting to make something happen. The word potential means just that: it could make something happen later.'), 'after all four, the guide explains the word potential')
+  await page.waitForTimeout(5200)
+  check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'nothing on the bench is still moving after five seconds')
+  await h.shot('p10-released')
+  await h.tap(/^Next/)
+  check(await h.sees('Is its energy waiting, or is something happening now? Sort each card.'), '"Sort them" asks waiting or happening')
+  await h.targets('sort: cards')
+  await h.textSizes('sort: cards')
+  await h.fits('sort: cards')
+  const answer = async (name) => {
+    await h.settle()
+    await page.getByRole('group', { name: 'Where does it go?' }).getByRole('button', { name }).click()
+  }
+  await answer(/^Happening now/)
+  check(await h.sees('Look again. Is anything moving or happening yet?'), 'a wrong pile gets a hint')
+  check(await h.sees('Not this one'), 'the wrong pile is marked on its button')
+  // Keyboard: the right answer disables both answers; focus must not fall to the page.
+  await page.getByRole('group', { name: 'Where does it go?' }).getByRole('button', { name: /^Waiting/ }).focus()
+  await h.settle()
+  await page.keyboard.press('Enter')
+  await h.settle()
+  check(await page.evaluate(() => document.activeElement?.textContent?.includes('Next card')), 'after sorting from the keyboard, focus moves to Next card')
+  const piles = ['happening', 'waiting', 'happening', 'waiting', 'happening', 'waiting', 'happening', 'happening', 'happening', 'happening']
+  for (const [i, pile] of piles.entries()) {
+    await h.tap('Next card')
+    if (i === 4) {
+      check(await page.getByTestId('particles-fast').isVisible(), 'the warm cup shows its particles jiggling')
+      await answer(/^Waiting/)
+      check(await h.sees('The cup is holding its warmth, but look closer: its particles are jiggling right now. This is already happening.'), 'the warm cup under Waiting gets the redirection')
+    }
+    await answer(pile === 'waiting' ? /^Waiting/ : /^Happening now/)
+  }
+  check(await h.sees('Case closed'), 'sorting every card closes the case')
+  await h.fits('sort: done')
+  await h.shot('p10-done')
+  await h.tap('Notebook')
+  check(await h.sees('Stored energy, waiting:'), 'the notebook shows both piles')
+  await page.keyboard.press('Escape')
+  await h.link('Back to the library').click()
+  check((await h.button(/Unlock Hidden Energy/).getAttribute('aria-current')) === 'true', 'the library opens on Level 3 after coming back from it')
+  check(await page.getByRole('link', { name: /Ramp Challenge/ }).textContent().then((t) => t.includes('Try this next')), 'after the sort, the Ramp Challenge is next')
+  check(h.problems.length === 0, `sort run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 await browser.close()
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
 process.exit(failures === 0 ? 0 : 1)

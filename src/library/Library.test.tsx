@@ -74,16 +74,16 @@ test('choosing Level 3 shows its activity and what is still to come there', asyn
   fireEvent.click(level(/Unlock Hidden Energy/))
   expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
   expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
-  const open = within(screen.getByRole('list', { name: 'Activities' }))
-  expect(open.getByRole('link')).toHaveAttribute('href', '#/ramp')
-  expect(open.getByRole('link')).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
+  const open = within(screen.getByRole('list', { name: 'Activities' })).getAllByRole('link')
+  // Sorting waiting from happening comes first: the Ramp's lens uses those words.
+  expect(open.map((a) => a.getAttribute('href'))).toEqual(['#/sort', '#/ramp'])
+  expect(open[1]).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
   const soon = within(screen.getByRole('list', { name: 'Coming soon' })).getAllByRole('listitem')
   expect(soon.map((li) => li.textContent)).toEqual([
     'Elastic Launcher',
     'Wind-up Toy',
     'Battery and Torch',
     'Fuel for the Detective',
-    'Waiting or Happening?',
   ])
 })
 
@@ -267,10 +267,11 @@ test('saying yes clears once and says so', () => {
   expect(panel.queryByRole('button', { name: 'Clear them' })).not.toBeInTheDocument()
 })
 
-test('with Levels 1 and 2 done alone, the library opens on Level 3 and points at the Ramp Challenge', () => {
+test('with Levels 1 and 2 done alone, the library opens on Level 3 and points at Waiting or Happening?', () => {
   const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
   const scan = { scanned: ['lamp' as const], named: [], solved: [], completed: true, clean: true }
   show({ ...DEFAULT_SAVED, evidence: done, kitchen: { ...done, tried: ['pan'] }, scan })
   expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Try this next')
+  expect(screen.getByRole('link', { name: /Waiting or Happening/ })).toHaveTextContent('Try this next')
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).not.toHaveTextContent('Try this next')
 })
