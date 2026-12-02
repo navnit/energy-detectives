@@ -836,7 +836,8 @@ for (const reduce of [false, true]) {
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await h.level3()
-  check(await page.getByRole('link', { name: /Waiting or Happening/ }).textContent().then((t) => t.includes('Try this next')), 'Level 3 starts with Waiting or Happening?')
+  const level3 = await page.getByRole('list', { name: 'Activities' }).getByRole('link').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  check(level3[0] === '#/sort' && level3[1] === '#/ramp', 'Level 3 lists Waiting or Happening? first, then the Ramp Challenge')
   await h.link(/Waiting or Happening/).click()
   check(await h.sees('These four are all still. Tap one. What could it do if you let it go?'), 'Waiting or Happening? opens on the still things')
   await h.targets('sort: still things')
@@ -898,7 +899,7 @@ for (const reduce of [false, true]) {
   await page.keyboard.press('Escape')
   await h.link('Back to the library').click()
   check((await h.button(/Unlock Hidden Energy/).getAttribute('aria-current')) === 'true', 'the library opens on Level 3 after coming back from it')
-  check(await page.getByRole('link', { name: /Ramp Challenge/ }).textContent().then((t) => t.includes('Try this next')), 'after the sort, the Ramp Challenge is next')
+  check(await page.getByRole('link', { name: /Waiting or Happening/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Waiting or Happening? as practised (wrong piles were picked)')
   check(h.problems.length === 0, `sort run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
