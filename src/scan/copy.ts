@@ -180,6 +180,8 @@ export const COPY = {
     nameFirst: 'Both are right. Now name the six pictures to close the case.',
     goName: 'Name it',
     goesIn: 'Goes in',
+    plug: 'Plug',
+    wire: 'Wire',
     comesOut: 'Comes out',
     emptyIn: 'Tap a tile to put it here',
     emptyOut: 'More than one tile fits here',

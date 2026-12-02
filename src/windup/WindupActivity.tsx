@@ -133,7 +133,7 @@ function Wind({ state, dispatch, robotX }: StepProps & { robotX: number | null }
   return (
     <>
       <div className="activity__scene">
-        <WindupScene robotX={x} keyTurns={state.running ? 0 : state.turns} walking={state.running} label={state.running ? COPY.wind.walking : COPY.wind.sceneLabel(state.turns)} />
+        <WindupScene robotX={x} keyTurns={state.running ? 0 : state.turns} walking={state.running} label={state.running ? COPY.wind.walking : COPY.wind.sceneLabel(state.turns)} keyLabel={COPY.wind.key} />
         {asking && (
           <div className="guess-card" role="group" aria-label={COPY.wind.guessLabel}>
             <p className="guess-card__title">{COPY.wind.guessLabel}</p>
@@ -200,6 +200,7 @@ function Lens({ state, dispatch }: StepProps) {
           keyTurns={turns && state.moment === 'wound' ? turns : 0}
           walking={false}
           label={turns ? COPY.lens.sceneLabel(state.moment, turns) : COPY.lens.noGo}
+          keyLabel={COPY.wind.key}
           dimmed
         >
           {turns && <LensBlocks turns={turns} moment={state.moment} words={COPY.lens} />}

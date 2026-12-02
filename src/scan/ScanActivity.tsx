@@ -320,7 +320,7 @@ function FindAll({
         <div className="find-all">
           <div className="find-all__picture">
             <p className="story__label">{APPLIANCE_LABEL[appliance]}</p>
-            <AppliancePicture key={appliance} appliance={appliance} solved={solvedHere} label={COPY.all.ask(appliance)} />
+            <AppliancePicture key={appliance} appliance={appliance} solved={solvedHere} label={COPY.all.ask(appliance)} parts={{ plug: COPY.all.plug, wire: COPY.all.wire }} />
           </div>
           <div className="find-all__spaces">
             <div className="find-all__col">

@@ -83,6 +83,7 @@ export const COPY = {
     notYet: 'not tried yet',
     box: 'Mat',
     roughFloor: 'Rough floor',
+    spring: 'Spring',
     sceneLabel: (squash: Squash | null) =>
       `A spring against a wall${squash ? `, squashed ${SQUASH_LABEL[squash].toLowerCase()}` : ''}, a toy car against it, a rough floor and a mat on the floor`,
     rolling: 'The car is rolling',

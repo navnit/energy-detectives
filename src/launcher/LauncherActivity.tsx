@@ -142,6 +142,7 @@ function Launch({ state, dispatch, frame }: StepProps & { frame: ReturnType<type
           label={state.running ? COPY.launch.rolling : COPY.launch.sceneLabel(shown)}
           boxLabel={COPY.launch.box}
           floorLabel={COPY.launch.roughFloor}
+          springLabel={COPY.launch.spring}
         />
         <div className="tries-card">
           <p className="tries-card__title">{COPY.launch.tries}</p>
@@ -193,6 +194,7 @@ function Lens({ state, dispatch }: StepProps) {
           label={squash ? COPY.lens.sceneLabel(state.moment, { little: 1, more: 2, lot: 3 }[squash]) : COPY.lens.noLaunch}
           boxLabel={COPY.launch.box}
           floorLabel={COPY.launch.roughFloor}
+          springLabel={COPY.launch.spring}
           dimmed
         >
           {squash && <LensBlocks squash={squash} moment={state.moment} words={COPY.lens} />}

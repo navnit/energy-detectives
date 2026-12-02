@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SceneLabel } from '../ui/SceneLabel'
 import type { ApplianceId, Form, RoundId, ThingId } from './model'
 
 /**
@@ -361,7 +362,7 @@ function Sandwich({ found }: { found: boolean }) {
 }
 
 /** Step 3: a working fan or TV, 480 by 330 units, with its plug and wire. */
-export function AppliancePicture({ appliance, solved, label }: { appliance: ApplianceId; solved: boolean; label: string }) {
+export function AppliancePicture({ appliance, solved, label, parts }: { appliance: ApplianceId; solved: boolean; label: string; parts: { plug: string; wire: string } }) {
   return (
     <svg viewBox="0 0 480 330" width="480" height="330" role="img" aria-label={label} className="appliance-picture" data-appliance={appliance} data-found={solved}>
       <rect x="0" y="0" width="480" height="330" rx="18" fill={WALL} />
@@ -370,6 +371,9 @@ export function AppliancePicture({ appliance, solved, label }: { appliance: Appl
       <rect x="22" y="200" width="44" height="44" rx="6" fill={PALE} stroke={INK} strokeWidth="4" />
       <rect x="30" y="210" width="28" height="24" rx="4" fill={MID} stroke={INK} strokeWidth="4" />
       {APPLIANCE_DRAWING[appliance](solved)}
+      {/* The hints say to follow the wire to the plug, so both are named. */}
+      <SceneLabel x={44} y={190} text={parts.plug} />
+      <SceneLabel x={130} y={284} text={parts.wire} />
     </svg>
   )
 }

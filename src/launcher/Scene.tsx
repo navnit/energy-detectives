@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SceneLabel } from '../ui/SceneLabel'
 import { BLOCKS, BOX, CAR_W, FLOOR_Y, LAUNCH_X, SPRING_LENGTH, SPRING_REST, WALL_X, carAt, launchDuration, stopX } from './model'
 import type { Squash } from './model'
 import type { Moment } from './state'
@@ -68,11 +69,13 @@ interface SceneProps {
   label: string
   boxLabel: string
   floorLabel: string
+  /** The spring's name, written above it. */
+  springLabel: string
   dimmed?: boolean
   children?: ReactNode
 }
 
-export function LauncherScene({ spring, carX, markers = [], markerLabels, label, boxLabel, floorLabel, dimmed = false, children }: SceneProps) {
+export function LauncherScene({ spring, carX, markers = [], markerLabels, label, boxLabel, floorLabel, springLabel, dimmed = false, children }: SceneProps) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height={FLOOR_Y} fill={WALL} />
@@ -107,6 +110,7 @@ export function LauncherScene({ spring, carX, markers = [], markerLabels, label,
         </g>
       ))}
       <Spring length={spring} />
+      {!dimmed && <SceneLabel x={WALL_X + 40} y={FLOOR_Y - 60} text={springLabel} />}
       <Car x={carX} />
       {dimmed && <rect x="0" y="0" width="1024" height="508" fill="#FFFFFF" opacity="0.35" />}
       {children}

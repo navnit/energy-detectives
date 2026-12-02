@@ -256,6 +256,10 @@ function SortThem({
               <p className="name__count">{COPY.sort.card(state.card + 1)}</p>
               <div className="name__frame">
                 <CardPicture key={card} card={card} sorted={sorted} label={CARD_LABEL[card]} calm={calm} />
+                {/* What the card shows, in words: whether a thing is up high or rolling is the whole question. */}
+                <p className="card-caption" aria-hidden="true">
+                  {CARD_SHORT[card]}
+                </p>
                 {sorted && (
                   <span className="mark mark--right name__tick">
                     <TickIcon />

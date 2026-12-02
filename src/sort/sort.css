@@ -127,3 +127,11 @@
   min-width: 190px;
   justify-content: center;
 }
+
+.card-caption {
+  margin: 8px 0 0;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+}

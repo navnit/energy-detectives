@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SceneLabel } from '../ui/SceneLabel'
 import { FLOOR_Y, PER_TURN, ROBOT_W, START_X, TURN_OPTIONS, markX, robotAt, walkDuration } from './model'
 import type { Turns } from './model'
 import type { Moment } from './state'
@@ -62,11 +63,13 @@ interface SceneProps {
   keyTurns: number
   walking: boolean
   label: string
+  /** The key's name: it is small, and the button says to turn it. */
+  keyLabel: string
   dimmed?: boolean
   children?: ReactNode
 }
 
-export function WindupScene({ robotX, keyTurns, walking, label, dimmed = false, children }: SceneProps) {
+export function WindupScene({ robotX, keyTurns, walking, label, keyLabel, dimmed = false, children }: SceneProps) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height={FLOOR_Y} fill={WALL} />
@@ -83,6 +86,7 @@ export function WindupScene({ robotX, keyTurns, walking, label, dimmed = false, 
         </g>
       ))}
       <Robot x={robotX} keyTurns={keyTurns} walking={walking} whirr={walking} />
+      {!dimmed && !walking && <SceneLabel x={robotX - 16} y={FLOOR_Y - 92} text={keyLabel} />}
       {dimmed && <rect x="0" y="0" width="1024" height="508" fill="#FFFFFF" opacity="0.35" />}
       {children}
     </svg>

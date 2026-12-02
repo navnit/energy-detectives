@@ -70,6 +70,7 @@ export const COPY = {
     full: 'That is three turns. The key will not turn any more.',
     allTried: 'You tried one, two and three turns. Look closer to see why they went different distances.',
     turnKey: 'Turn the key',
+    key: 'Key',
     letGo: 'Let it go',
     lookCloser: 'Look closer',
     turnsNow: (n: number) => `Turns: ${n}`,
