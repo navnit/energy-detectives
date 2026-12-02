@@ -1,5 +1,6 @@
 import { START_ORDER, STARTS, reachesFlag } from './model'
 import type { StartId } from './model'
+import { SHARED } from '../ui/shared-copy'
 import type { Moment, Step, TileId, WhyId } from './state'
 
 /** Every piece of text in the Ramp Challenge. Components never hold their own wording. */
@@ -43,12 +44,7 @@ export const WHY_ORDER: WhyId[] = ['more-stored', 'heavier', 'smoother']
 
 export const COPY = {
   title: 'Ramp Challenge',
-  back: 'Back to the activity library',
-  stepsLabel: 'Steps',
-  notebook: 'Notebook',
-  hearAgain: 'Hear this again',
-  stopTalking: 'Stop talking',
-  guideAlt: 'The guide, a badger detective holding a magnifying glass',
+
   scene: { roughTrack: 'Rough track', flag: 'Flag' },
   predict: {
     guide: 'Where should the ball start so it rolls all the way to the flag?',
@@ -175,18 +171,11 @@ export const COPY = {
     doneTitle: 'Case closed',
     doneFound: 'You found out: a higher start means more stored energy.',
   },
-  clue: 'A clue',
-  check: 'Check',
+  clue: SHARED.clue,
+  check: SHARED.check,
   notebookDialog: {
-    title: 'Detective notebook',
-    close: 'Close',
     story: 'At the top: gravitational potential, stored. Rolling down: kinetic, in action. At the end: thermal and sound, in action.',
     rule: 'A higher start means more stored energy.',
-    // Clearing just this activity, for a child who wants a fresh go or the next child at the device.
-    restart: 'Start this activity again',
-    restartConfirm: 'Clear the tries and the notebook for Ramp Challenge? This cannot be undone.',
-    restartYes: 'Clear them',
-    restartNo: 'Keep them',
   },
   teacher: {
     demo: 'Demo mode',

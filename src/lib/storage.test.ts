@@ -1,4 +1,12 @@
-import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved, withoutActivityProgress, withoutProgress } from './storage'
+import {
+  DEFAULT_SAVED,
+  activityStatus,
+  loadSaved,
+  rampStatus,
+  saveSaved,
+  withoutActivityProgress,
+  withoutProgress,
+} from './storage'
 import type { Saved } from './storage'
 
 const holding = (value: string | null) => ({ getItem: () => value })
@@ -60,6 +68,7 @@ test('round trip', () => {
     readAloud: 'ask',
     motion: 'calm',
     ramp: { tested: ['low', 'high'], completed: true, clean: true },
+    evidence: { tried: ['bell', 'torch'], spotted: ['movement'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -115,9 +124,15 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     readAloud: 'ask',
     motion: 'calm',
     ramp: { tested: ['medium', 'high'], completed: true, clean: true },
+    evidence: { tried: ['football'], spotted: ['movement', 'light'], completed: true, clean: false },
   }
   const fresh = withoutProgress(used)
-  expect(fresh).toEqual({ ...used, ramp: { tested: [], completed: false, clean: false } })
+  expect(fresh).toEqual({
+    ...used,
+    ramp: { tested: [], completed: false, clean: false },
+    evidence: { tried: [], spotted: [], completed: false, clean: false },
+  })
+  expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
 })
 
@@ -139,4 +154,45 @@ test('clearing one activity removes its tries and finding and keeps the device s
   const fresh = withoutActivityProgress(used, 'ramp')
   expect(fresh).toEqual({ ...used, ramp: { tested: [], completed: false, clean: false } })
   expect(used.ramp.tested).toEqual(['medium', 'high'])
+})
+
+test('Evidence Hunt progress starts empty and is read back', () => {
+  expect(loadSaved(holding(null)).evidence).toEqual({ tried: [], spotted: [], completed: false, clean: false })
+  const stored = JSON.stringify({ v: 1, evidence: { tried: ['bell', 'swing'], spotted: ['light'], completed: true, clean: true } })
+  expect(loadSaved(holding(stored)).evidence).toEqual({ tried: ['bell', 'swing'], spotted: ['light'], completed: true, clean: true })
+})
+
+test('unknown things and kinds are dropped from Evidence Hunt progress', () => {
+  const stored = JSON.stringify({ v: 1, evidence: { tried: ['bell', 'dragon', 'bell', 3], spotted: ['light', 'magic'], completed: 'yes' } })
+  expect(loadSaved(holding(stored)).evidence).toEqual({ tried: ['bell'], spotted: ['light'], completed: false, clean: false })
+})
+
+test('a record saved before Evidence Hunt existed still loads', () => {
+  const old = JSON.stringify({ v: 1, support: 'reduced', ramp: { tested: ['high'], completed: true, clean: true } })
+  const loaded = loadSaved(holding(old))
+  expect(loaded.ramp.tested).toEqual(['high'])
+  expect(loaded.evidence.tried).toEqual([])
+})
+
+test.each([
+  [{ tried: [], spotted: [], completed: false, clean: false }, 'not-tried'],
+  [{ tried: ['bell'], spotted: [], completed: false, clean: false }, 'practising'],
+  [{ tried: [], spotted: ['light'], completed: false, clean: false }, 'practising'],
+  [{ tried: ['bell'], spotted: ['light'], completed: true, clean: false }, 'practising'],
+  [{ tried: ['bell'], spotted: ['light'], completed: true, clean: true }, 'alone'],
+] as const)('Evidence Hunt progress %o reads %s', (evidence, status) => {
+  const saved: Saved = { ...DEFAULT_SAVED, evidence: { ...evidence, tried: [...evidence.tried], spotted: [...evidence.spotted] } }
+  expect(activityStatus(saved, 'evidence')).toBe(status)
+})
+
+test('clearing one activity leaves the other alone', () => {
+  const used: Saved = {
+    ...DEFAULT_SAVED,
+    ramp: { tested: ['high'], completed: true, clean: true },
+    evidence: { tried: ['bell'], spotted: ['sound'], completed: false, clean: false },
+  }
+  expect(withoutActivityProgress(used, 'evidence').ramp).toEqual(used.ramp)
+  expect(withoutActivityProgress(used, 'evidence').evidence).toEqual(DEFAULT_SAVED.evidence)
+  expect(withoutActivityProgress(used, 'ramp').evidence).toEqual(used.evidence)
+  expect(activityStatus(used, 'ramp')).toBe(rampStatus(used))
 })

@@ -7,6 +7,9 @@ test.each([
   ['#/ramp', { screen: 'ramp', demo: false }],
   ['#/ramp/', { screen: 'ramp', demo: false }],
   ['#/ramp/demo', { screen: 'ramp', demo: true }],
+  ['#/evidence', { screen: 'evidence' }],
+  ['#/evidence/', { screen: 'evidence' }],
+  ['#/evidence/demo', { screen: 'library' }],
   ['#/nonsense', { screen: 'library' }],
   ['#/ramp/other', { screen: 'library' }],
 ])('parseRoute(%j)', (hash, route) => {

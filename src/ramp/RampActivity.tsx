@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
-import { speak, stopSpeaking, useSpeaking, useSpeechAvailable } from '../lib/speech'
 import type { Saved, Support } from '../lib/storage'
+import { ActivityHeader, GuideRow, useFocusOnGuide, useGuideVoice } from '../ui/activity'
 import { ChunkyButton } from '../ui/ChunkyButton'
-import { Guide } from '../ui/Guide'
 import { useSettling } from '../ui/settle'
-import { StepPills } from '../ui/StepPills'
-import { AgainIcon, BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
+import { AgainIcon, LensIcon } from '../ui/icons'
 import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel } from './copy'
 import { guideLine } from './dialogue'
 import { ExplainStory } from './ExplainStory'
@@ -17,7 +15,6 @@ import { LensPanel } from './LensPanel'
 import { START_ORDER, STARTS, stopCentre } from './model'
 import { Notebook } from './Notebook'
 import { PredictPanel } from './PredictPanel'
-import './ramp.css'
 import { initialRampState, rampReducer } from './state'
 import type { RampAction, Step } from './state'
 import { TeacherBar } from './TeacherBar'
@@ -115,47 +112,21 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   const subLine = askingClass ? COPY.predict.demoTalk : undefined
   const spoken = subLine ? `${line} ${subLine}` : line
 
-  // Each new line is read aloud, unless this device is set to read only when asked.
-  // While a line is being read, the speaker button stops it.
-  const canSpeak = useSpeechAvailable()
-  const speaking = useSpeaking()
-  const readAloud = opened.readAloud
-  useEffect(() => {
-    if (canSpeak && readAloud === 'auto') speak(spoken)
-  }, [canSpeak, readAloud, spoken])
-  useEffect(() => stopSpeaking, [])
+  const voice = useGuideVoice(spoken, opened.readAloud)
 
   const calm = opened.motion === 'calm'
   const [jiggleRun, setJiggleRun] = useState(0)
 
-  // Keep keyboard and screen-reader users in place. Opening another step moves focus to the
-  // guide's line; so does a change that removed the button that was pressed.
-  const guideWords = useRef<HTMLDivElement>(null)
-  const place = `${state.step}|${state.explainPart}`
-  const lastPlace = useRef(place)
-  useEffect(() => {
-    const moved = lastPlace.current !== place
-    lastPlace.current = place
-    const lost = document.activeElement === null || document.activeElement === document.body
-    if (moved || lost) guideWords.current?.focus({ preventScroll: true })
-    // `restarts` is here because starting again closes the notebook without changing the screen:
-    // in a real browser the focus would otherwise be left on nothing. (Checked by the play-through.)
-  }, [place, screenKey, restarts])
+  const guideWords = useFocusOnGuide(`${state.step}|${state.explainPart}`, screenKey, restarts)
 
   const guide = (
-    <Guide
-      wordsRef={guideWords}
-      text={line}
+    <GuideRow
+      line={line}
       sub={subLine}
       large={askingClass}
-      compact
       strong={step === 'explain' && state.message === null}
-      badgerLabel={COPY.guideAlt}
-      hearLabel={COPY.hearAgain}
-      onHear={canSpeak ? () => speak(spoken) : undefined}
-      speaking={speaking}
-      stopLabel={COPY.stopTalking}
-      onStop={stopSpeaking}
+      voice={voice}
+      wordsRef={guideWords}
     />
   )
 
@@ -205,35 +176,20 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
           onSupport={setSupport}
           onHold={(hold) => rawDispatch({ type: 'setHold', hold })}
           onReset={() => rawDispatch({ type: 'reset' })}
-          onSkip={canSpeak ? stopSpeaking : undefined}
+          onSkip={voice.hear ? voice.stop : undefined}
         />
       )}
-      <header className="activity__header">
-        <div className="activity__title">
-          <a className="back" href="#/" aria-label={COPY.back}>
-            <BackIcon />
-          </a>
-          <h1>{COPY.title}</h1>
-        </div>
-        <StepPills
-          label={COPY.stepsLabel}
-          steps={STEPS.map((id) => ({
-            id,
-            label: STEP_LABEL[id],
-            icon: id === 'lens' ? <LensIcon /> : undefined,
-          }))}
-          current={step}
-          done={doneSteps(tested.length > 0, completed)}
-          onGo={(next) => dispatch({ type: 'goStep', step: next })}
-        />
-        <ChunkyButton className="notebook-button" onClick={() => setNotebookOpen(true)}>
-          <NotebookIcon />
-          {COPY.notebook}
-        </ChunkyButton>
-      </header>
+      <ActivityHeader
+        title={COPY.title}
+        steps={STEPS.map((id) => ({ id, label: STEP_LABEL[id], icon: id === 'lens' ? <LensIcon /> : undefined }))}
+        current={step}
+        done={doneSteps(tested.length > 0, completed)}
+        onGo={(next) => dispatch({ type: 'goStep', step: next })}
+        onNotebook={() => setNotebookOpen(true)}
+      />
 
       {/* The guide and its line are always here, straight under the header, on every step. */}
-      <div className="activity__guide">{guide}</div>
+      {guide}
 
       {step === 'explain' ? (
         state.explainPart === 'story' ? (

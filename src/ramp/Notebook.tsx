@@ -1,6 +1,5 @@
-import { useId, useState } from 'react'
-import { ChunkyButton } from '../ui/ChunkyButton'
-import { Dialog } from '../ui/Dialog'
+import { useId } from 'react'
+import { NotebookFrame } from '../ui/activity'
 import { COPY, START_LABEL, tryOutcome } from './copy'
 import { START_ORDER } from './model'
 import type { StartId } from './model'
@@ -14,14 +13,16 @@ interface NotebookProps {
   onRestart?: () => void
 }
 
-/** The detective notebook: what has been tried and, once explained, what was found. */
+/** The Ramp Challenge notebook: what has been tried and, once explained, what was found. */
 export function Notebook({ tested, completed, onClose, onRestart }: NotebookProps) {
   const tries = useId()
-  const [asking, setAsking] = useState(false)
-  const copy = COPY.notebookDialog
-  const somethingToClear = tested.length > 0 || completed
   return (
-    <Dialog title={COPY.notebookDialog.title} closeLabel={COPY.notebookDialog.close} onClose={onClose}>
+    <NotebookFrame
+      activity={COPY.title}
+      somethingToClear={tested.length > 0 || completed}
+      onClose={onClose}
+      onRestart={onRestart}
+    >
       <h3 id={tries}>{COPY.test.tries}</h3>
       <ul aria-labelledby={tries} className="tries__list">
         {START_ORDER.map((start) => (
@@ -38,24 +39,6 @@ export function Notebook({ tested, completed, onClose, onRestart }: NotebookProp
           </p>
         </div>
       )}
-      {onRestart && somethingToClear && (
-        <div className="dialog__section">
-          {asking ? (
-            // It cannot be undone, so it asks first.
-            <>
-              <p className="dialog__ask">{copy.restartConfirm}</p>
-              <div className="support">
-                <ChunkyButton variant="primary" onClick={onRestart}>
-                  {copy.restartYes}
-                </ChunkyButton>
-                <ChunkyButton onClick={() => setAsking(false)}>{copy.restartNo}</ChunkyButton>
-              </div>
-            </>
-          ) : (
-            <ChunkyButton onClick={() => setAsking(true)}>{copy.restart}</ChunkyButton>
-          )}
-        </div>
-      )}
-    </Dialog>
+    </NotebookFrame>
   )
 }
