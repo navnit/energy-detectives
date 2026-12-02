@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Three activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Four activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), Scan the Town, Level 2 (`src/scan/`), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
 
 ## Commands
 
@@ -29,6 +29,8 @@ Run the play-through for anything touching focus, audio, layout or dialogs. jsdo
 
 **Each activity is a folder with the same parts:** `model.ts` (what is in it), `state.ts` (one reducer for the whole activity, including a `memory` of what the child has done), `copy.ts` (all wording, the function that picks the guide's line, and the list of every line that can be spoken), and an `…Activity.tsx` that wires the reducer to saving, voice, focus and the screens. What every activity shares lives in `src/ui/activity.tsx`: the header with its steps, the guide's row and voice (`useGuideVoice`), focus handling (`useFocusOnGuide`) and the notebook frame with "Start this activity again". Shared wording is in `src/ui/shared-copy.ts`; shared layout styles are in `src/styles/activity.css`.
 
+Energy tiles are the same everywhere: names, captions and shapes in `ENERGY_TILE` (`src/ui/shared-copy.ts`), colours in `src/ui/tiles.ts` (`tileInfo(form)`). Scan the Town (Level 2) is where the names are taught: scan seven things in a living room, name six pictures, then put tiles in "Goes in" and "Comes out" for a fan and a TV (`applianceFeedback` in `src/scan/state.ts`).
+
 The two Level 1 hunts share one screen (`EvidenceActivity`) and one set of rules (`makeEvidenceReducer`). Each is a `HuntPack` in `src/evidence/packs.ts`: its things and what each shows (`model.ts`), its wording (`copy.ts`), and its two pictures (`Scenes.tsx`, `KitchenScenes.tsx`). A third setting would be a third pack.
 
 Check new drawings in close-up, not at screen size (a 2x clipped screenshot of each object, idle and acting). Several first drafts did not read as the thing they were meant to be.
@@ -43,7 +45,7 @@ The Ramp Challenge in particular:
 - `src/lib/storage.ts`: saved progress and device settings in `localStorage`, tolerant of missing, blocked or junk storage.
 - `src/ramp/RampActivity.tsx` wires it together: reducer, the rolling animation (`useRun`), saving, speech, focus, and the per-step panels.
 
-**All wording lives in `src/ramp/copy.ts` and `src/library/copy.ts`**, never inline in components.
+**All wording lives in each activity's `copy.ts`, `src/library/copy.ts` and `src/ui/shared-copy.ts`**, never inline in components.
 
 **The stage.** `src/ui/Stage.tsx` draws everything at a fixed 1024×768 and scales it to fit the window. Modal dialogs (`src/ui/Dialog.tsx`, native `<dialog>`) render outside that transform, so they apply `--stage-scale` themselves.
 
@@ -53,7 +55,7 @@ The Ramp Challenge in particular:
 
 After adding or rewording any spoken line:
 
-1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for Evidence Hunt), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
+1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for the Level 1 hunts, `allScanLines()` for Scan the Town), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
 2. Record: `sh scripts/voice/record-all.sh --only-missing` (needs an Apple Silicon Mac and `uv`; runs Qwen3-TTS locally through mlx-audio, about 9 GB of models on first use). It records several takes per line, transcribes each back and keeps the calmest take with every word right. Lines it flags need a listen.
 
 Voices are described in words in `scripts/voice/voices.json`; `scripts/voice/design.py <name>` makes a reference recording from a description. `said_as` in that file gives alternative punctuation for lines that came out rushed.
@@ -74,7 +76,8 @@ Science:
 - Level 1 uses no scientific names at all: only what energy can be seen to do (it moved, it lit up, it made a sound, it got warmer, it changed shape).
 - What a thing does is drawn in plain ink until the child has named or found it, and only then takes its colour. Colour is the reward for noticing, never a clue to the answer.
 - A thing at rest is never said to have no energy: "Nothing is happening there right now."
-- The lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in the lens.
+- In Level 3 the lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in that lens. Level 2 is the exception on purpose: its lens teaches the names, and Level 3 makes the child use them.
+- A battery is not electrical energy: it stores chemical energy, which a working circuit carries away electrically.
 - The lens shows stored energy only for starts the child has already tested.
 - Cool particles still jiggle, more slowly. Never show them still.
 - Never say energy is "used up", "lost" or "gone". The ball stops because the rough track rubs on it; the energy went into warming and sound.
