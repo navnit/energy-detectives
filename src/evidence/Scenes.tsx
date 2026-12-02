@@ -38,8 +38,8 @@ export const OBJECT_BOX: Record<ObjectId, Box> = {
   football: { x: 270, y: 320, w: 150, h: 80 },
   bell: { x: 440, y: 230, w: 120, h: 170 },
   torch: { x: 578, y: 280, w: 170, h: 120 },
-  band: { x: 765, y: 270, w: 140, h: 130 },
-  hands: { x: 915, y: 280, w: 100, h: 120 },
+  band: { x: 765, y: 280, w: 140, h: 120 },
+  hands: { x: 912, y: 268, w: 106, h: 132 },
 }
 /** Left to right, as they stand in the picture: the order the keyboard visits them. */
 export const OBJECT_ACROSS: ObjectId[] = ['swing', 'football', 'bell', 'torch', 'band', 'hands']
@@ -60,7 +60,7 @@ export type ThingState = 'idle' | 'acting' | 'found'
 
 const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 
-function Backdrop({ children, label }: { children: ReactNode; label: string }) {
+function Backdrop({ children, label, tree = false }: { children: ReactNode; label: string; tree?: boolean }) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <defs>
@@ -75,7 +75,12 @@ function Backdrop({ children, label }: { children: ReactNode; label: string }) {
         <path d="M120 86q6-22 30-18 12-22 36-8 22-6 26 16 18 2 16 16H112q-8-4 8-6z" fill="#F7F9FC" />
         <path d="M700 60q6-20 28-16 14-18 34-4 20-4 22 14 14 2 12 14H694q-6-4 6-8z" fill="#F7F9FC" />
         <path d="M0 330H1024M0 356H1024" />
-        <path d="M1000 330V250M1000 250q-40-10-36-52 4-34 36-38 32 4 36 38 4 42-36 52z" fill="#F7F9FC" />
+        {tree && (
+          <>
+            <path d="M996 400V288" strokeWidth="6" />
+            <path d="M996 300c-30 8-56-10-46-34-20-18-4-48 20-44 4-24 40-30 52-8 26-8 44 20 30 40 14 22-16 48-56 46z" fill="#F7F9FC" />
+          </>
+        )}
         <path d="M30 316V400M110 316V400M250 316V400M430 316V400M570 316V400M760 316V400M910 316V400M1000 316V400" />
       </g>
       <rect x="0" y="400" width="1024" height="22" fill="#B4C0D1" />
@@ -148,10 +153,15 @@ function Torch({ state }: { state: ThingState }) {
     <Thing id="torch" state={state}>
       <rect x="585" y="352" width="160" height="12" rx="3" fill={MID} />
       <path d="M602 364V400M728 364V400" strokeWidth="5" />
-      {on && <path d="M688 328L748 300V378L688 350Z" fill={found ? c : '#FFFFFF'} fillOpacity={found ? 0.3 : 0.85} stroke="none" />}
-      <rect x="608" y="328" width="58" height="24" rx="6" fill={DARKER} />
-      <path d="M666 322h20v36h-20z" fill={MID} />
-      {on && <path d="M694 339h50M692 328l48-20M692 350l48 20" stroke={c} strokeWidth="4" />}
+      {/* The beam stays above the bench it is lying on. */}
+      {on && <path d="M690 324L750 288V350H690Z" fill={found ? c : '#FFFFFF'} fillOpacity={found ? 0.3 : 0.85} stroke="none" />}
+      {/* A hand torch lying on the bench: grip with a switch, a flared head and a round lens. */}
+      <rect x="600" y="332" width="64" height="20" rx="8" fill={DARKER} />
+      <path d="M612 337v10M620 337v10M628 337v10" stroke={MID} strokeWidth="2" />
+      <rect x="638" y="327" width="16" height="7" rx="3" fill={MID} />
+      <path d="M662 334l20-10v36l-20-10z" fill={MID} />
+      <ellipse cx="683" cy="342" rx="4.5" ry="18" fill={on ? '#FFFFFF' : LIGHT} />
+      {on && <path d="M696 340h48M694 328l46-24M696 314l34-22" stroke={c} strokeWidth="4" />}
     </Thing>
   )
 }
@@ -159,30 +169,52 @@ function Torch({ state }: { state: ThingState }) {
 function Band({ state }: { state: ThingState }) {
   const on = state !== 'idle'
   const c = state === 'found' ? KIND_COLOUR.shape : INK
+  // Two upright pegs on a plank, seen from the side. The band hangs slack between them
+  // until the right-hand peg is pulled away, which stretches it long and thin.
   const peg = on ? 876 : 846
   return (
     <Thing id="band" state={state}>
-      <path d="M835 400V352" strokeWidth="5" />
-      <rect x="770" y="292" width="130" height="60" rx="8" fill={LIGHT} />
-      <ellipse cx={(796 + peg) / 2} cy="322" rx={(peg - 796) / 2 + 10} ry={on ? 7 : 14} stroke={c} strokeWidth="4.5" />
-      <circle cx="796" cy="322" r="6" fill={INK} />
-      <circle cx={peg} cy="322" r="6" fill={INK} />
-      {on && <path d="M884 322h16m-6-6l6 6-6 6" stroke={c} strokeWidth="4" />}
+      <path d="M835 400V356" strokeWidth="5" />
+      <rect x="772" y="344" width="128" height="12" rx="3" fill={MID} />
+      {on ? (
+        <rect x="788" y="315" width={peg - 788 + 12} height="12" rx="6" stroke={c} strokeWidth="4.5" />
+      ) : (
+        <path d={`M791 318Q${(791 + peg + 9) / 2} 310 ${peg + 9} 318Q${(791 + peg + 9) / 2} 352 791 318Z`} stroke={c} strokeWidth="4.5" />
+      )}
+      <rect x="790" y="308" width="10" height="36" rx="3" fill={DARKER} />
+      <rect x={peg} y="308" width="10" height="36" rx="3" fill={DARKER} />
+      {on && <path d="M896 321h14m-6-6l6 6-6 6" stroke={c} strokeWidth="4" />}
     </Thing>
+  )
+}
+
+/** One open hand, fingers up, with a cuff and a forearm. The thumb is on the right unless mirrored. */
+function Hand({ x, mirror = false }: { x: number; mirror?: boolean }) {
+  return (
+    <g transform={`translate(${x} 352) scale(${mirror ? -1 : 1} 1)`}>
+      <path d="M-14 4L-20 46H18L14 4Z" fill={DARK} />
+      <rect x="15" y="-36" width="9" height="24" rx="4.5" fill={LIGHT} transform="rotate(34 15 -14)" />
+      <rect x="-15" y="-60" width="7.5" height="30" rx="3.75" fill={LIGHT} />
+      <rect x="-7.4" y="-67" width="7.5" height="36" rx="3.75" fill={LIGHT} />
+      <rect x="0.2" y="-65" width="7.5" height="34" rx="3.75" fill={LIGHT} />
+      <rect x="7.8" y="-57" width="7.5" height="27" rx="3.75" fill={LIGHT} />
+      <rect x="-15" y="-40" width="30.3" height="42" rx="9" fill={LIGHT} />
+      <rect x="-17" y="-3" width="34" height="9" rx="3" fill={MID} />
+    </g>
   )
 }
 
 function Hands({ state }: { state: ThingState }) {
   const on = state !== 'idle'
   const c = state === 'found' ? KIND_COLOUR.warming : INK
+  // Two open hands side by side. Rubbing brings them together and slides one against the other.
   return (
     <Thing id="hands" state={state}>
-      <rect x="930" y="322" width="38" height="58" rx="17" fill={LIGHT} transform="rotate(-16 949 351)" />
+      <Hand x={on ? 950 : 944} mirror />
       <g className={on ? 'go-rub' : undefined}>
-        <rect x="958" y="318" width="38" height="58" rx="17" fill={LIGHT} transform="rotate(16 977 347)" />
+        <Hand x={on ? 978 : 986} />
       </g>
-      <path d="M934 384l-6 16M990 378l8 22" strokeWidth="5" />
-      {on && <path d="M940 304q7-9 0-18M963 298q7-9 0-18M986 304q7-9 0-18" stroke={c} strokeWidth="4" />}
+      {on && <path d="M940 272q7-9 0-18M964 266q7-9 0-18M988 272q7-9 0-18" stroke={c} strokeWidth="4" />}
     </Thing>
   )
 }
@@ -219,11 +251,13 @@ export function FindScene({ spotted }: { spotted: Kind[] }) {
   }
   const lit = spotted.includes('light')
   return (
-    <Backdrop label={EV.scene.findIt}>
+    <Backdrop label={EV.scene.findIt} tree>
       <Thing id="roundabout" state={state('roundabout')}>
-        <path d="M140 388V334" strokeWidth="5" />
+        {/* A playground roundabout: a disc on the ground, a hub, and hooped handrails to hold. */}
         <ellipse cx="140" cy="388" rx="72" ry="11" fill={MID} />
-        <path d="M86 384V352h108v32" />
+        <path d="M140 386V338" strokeWidth="5" />
+        <circle cx="140" cy="336" r="5" fill={INK} />
+        <path d="M84 386q2-44 56-48M196 386q-2-44-56-48M112 394q0-30 28-54M168 394q0-30-28-54" />
         <path className="go-pulse" d="M76 338q64-26 128 0M196 328l8 10-13 3" stroke={fx('movement')} strokeWidth="5" />
       </Thing>
       <Thing id="ball" state="idle">
@@ -253,8 +287,11 @@ export function FindScene({ spotted }: { spotted: Kind[] }) {
         <path className="go-pulse" d="M579 292q7-9 0-18M591 292q7-9 0-18M603 292q7-9 0-18" stroke={fx('warming')} strokeWidth="4" />
       </Thing>
       <Thing id="kite" state="idle">
-        <path d="M662 392l32-16 36 12-32 14z" fill={LIGHT} />
-        <path d="M662 392l68-4M694 376l4 26M730 388q14 8 4 12" strokeWidth="2" />
+        {/* A kite at rest, propped on its point, with its tail and bows trailing on the ground. */}
+        <path d="M692 338l24 30-22 30-24-30z" fill={LIGHT} />
+        <path d="M692 338l2 60M670 368h46" strokeWidth="2" />
+        <path d="M694 398q10-8 20-2t18-4" strokeWidth="2" />
+        <path d="M710 391l5-7 5 7zM724 393l5-7 5 7z" fill={DARK} strokeWidth="1.5" />
       </Thing>
       <Thing id="trampoline" state={state('trampoline')}>
         <path d="M752 400V364M868 400V364M744 364H876" strokeWidth="5" />
