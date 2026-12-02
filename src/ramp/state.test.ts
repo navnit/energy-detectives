@@ -213,11 +213,15 @@ test('testGuide for one try that reached the flag', () => {
   expect(testGuide(['high'], 'high')).toBe('The ball reached the flag. Try another start and see what changes.')
 })
 
-test('testGuide compares the two most recent starts, further first', () => {
-  expect(testGuide(['medium', 'high'], 'high')).toBe(
-    'Same ball, same track. High rolled further than Medium. Look closer to find out why.',
-  )
-  expect(testGuide(['high', 'low'], 'low')).toBe(
+test('with one start still untried, testGuide compares the two tried and points at the last one', () => {
+  // It must not send the child to the lens while there is still a start to try.
+  expect(testGuide(['medium', 'high'], 'high')).toBe('Same ball, same track. High rolled further than Medium. Now try Low.')
+  expect(testGuide(['high', 'low'], 'low')).toBe('Same ball, same track. High rolled further than Low. Now try Medium.')
+  expect(testGuide(['low', 'medium'], 'medium')).toBe('Same ball, same track. Medium rolled further than Low. Now try High.')
+})
+
+test('once all three starts are tried, testGuide sends the child to look closer', () => {
+  expect(testGuide(['medium', 'high', 'low'], 'low')).toBe(
     'Same ball, same track. High rolled further than Low. Look closer to find out why.',
   )
 })

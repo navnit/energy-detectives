@@ -98,6 +98,20 @@
     "score": 0.3700000000000001
   },
   {
+    "text": "Same ball, same track. Medium rolled further than Low. Now try High.",
+    "file": "be02dd91282f.m4a",
+    "seconds": 6.21,
+    "words_per_second": 2.01,
+    "pitch_hz": 232,
+    "pitch_movement": 4.89,
+    "wrong": 0,
+    "heard": "Same ball, same track. Medium rolled further than low. Now try high.",
+    "take": 0,
+    "off_pitch": 2.3,
+    "good": true,
+    "score": 0.8900000000000001
+  },
+  {
     "text": "Same ball, same track. Medium rolled further than Low. Look closer to find out why.",
     "file": "342bdf3c520f.m4a",
     "seconds": 7.25,
@@ -112,6 +126,20 @@
     "score": 0.3599999999999999
   },
   {
+    "text": "Same ball, same track. High rolled further than Low. Now try Medium.",
+    "file": "dfa31b782b7b.m4a",
+    "seconds": 6.74,
+    "words_per_second": 1.85,
+    "pitch_hz": 209,
+    "pitch_movement": 4.33,
+    "wrong": 0,
+    "heard": "Same ball, same track. High rolled further than low. Now try medium.",
+    "take": 1,
+    "off_pitch": 0.5,
+    "good": true,
+    "score": 0.6499999999999999
+  },
+  {
     "text": "Same ball, same track. High rolled further than Low. Look closer to find out why.",
     "file": "c319e57ce872.m4a",
     "seconds": 7.08,
@@ -124,6 +152,20 @@
     "off_pitch": 1.6,
     "good": true,
     "score": 0.3600000000000001
+  },
+  {
+    "text": "Same ball, same track. High rolled further than Medium. Now try Low.",
+    "file": "610a2146357a.m4a",
+    "seconds": 6.34,
+    "words_per_second": 1.97,
+    "pitch_hz": 217,
+    "pitch_movement": 5.01,
+    "wrong": 0,
+    "heard": "Same ball, same track. High rolled further than medium. Now try low.",
+    "take": 0,
+    "off_pitch": 1.2,
+    "good": true,
+    "score": 0.53
   },
   {
     "text": "Same ball, same track. High rolled further than Medium. Look closer to find out why.",

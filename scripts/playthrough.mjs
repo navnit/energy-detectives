@@ -122,7 +122,7 @@ const story = async (h) => {
   await h.tap('Let it go')
   await h.button('Look closer').waitFor({ timeout: 6000 })
   check(await h.sees('High: reached the flag'), 'High reaches the flag')
-  check(await h.sees('Same ball, same track. High rolled further than Medium. Look closer to find out why.'), 'guide compares the two tries')
+  check(await h.sees('Same ball, same track. High rolled further than Medium. Now try Low.'), 'guide compares the two tries and names the start still to try')
   await h.shot('p1-test')
   await h.settle()
   await h.button('Look closer').dblclick()

@@ -58,17 +58,57 @@ test('choosing Medium and letting go shows the Test screen with Medium: stopped 
   expect(screen.getByRole('button', { name: 'Try another start' })).toHaveClass('chunky--primary')
 })
 
-test('after Medium then High the guide compares them and "Look closer" is the primary button', async () => {
+/** The buttons in the bottom bar, left to right. */
+const bottomBar = () =>
+  [...document.querySelectorAll('.activity__bottom button')].map((b) => ({
+    name: b.textContent,
+    main: b.classList.contains('chunky--primary'),
+  }))
+
+test('after Medium then High, "Try another start" is still the highlighted button and the guide names the start that is left', async () => {
   render(<RampActivity />)
   await testStart('Medium')
   await tap('Try another start')
   await testStart('High')
-  expect(
-    screen.getByText('Same ball, same track. High rolled further than Medium. Look closer to find out why.'),
-  ).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Look closer' })).toHaveClass('chunky--primary')
-  expect(screen.getByRole('button', { name: 'Try another start' })).not.toHaveClass('chunky--primary')
+  expect(screen.getByText('Same ball, same track. High rolled further than Medium. Now try Low.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Try another start' })).toHaveClass('chunky--primary')
+  expect(screen.getByRole('button', { name: 'Look closer' })).not.toHaveClass('chunky--primary')
   expect(screen.getByText('High reached the flag')).toBeInTheDocument()
+})
+
+test('the Test buttons never change places, however many starts have been tried', async () => {
+  // A button that moves gets pressed by habit when the child meant the other one.
+  render(<RampActivity />)
+  const order = ['Watch again', 'Try another start', 'Look closer']
+  await testStart('Medium')
+  expect(bottomBar().map((b) => b.name)).toEqual(order)
+  await tap('Try another start')
+  await testStart('High')
+  expect(bottomBar().map((b) => b.name)).toEqual(order)
+  await tap('Try another start')
+  await testStart('Low')
+  expect(bottomBar().map((b) => b.name)).toEqual(order)
+})
+
+test('"Look closer" becomes the highlighted button only once all three starts are tried', async () => {
+  render(<RampActivity />)
+  const main = () => bottomBar().filter((b) => b.main).map((b) => b.name)
+  await testStart('Medium')
+  expect(main()).toEqual(['Try another start'])
+  await tap('Try another start')
+  await testStart('High')
+  expect(main()).toEqual(['Try another start'])
+  await tap('Try another start')
+  await testStart('Low')
+  expect(main()).toEqual(['Look closer'])
+  expect(screen.getByText('Same ball, same track. High rolled further than Low. Look closer to find out why.')).toBeInTheDocument()
+})
+
+test('"Look closer" can still be opened before every start is tried: nothing is locked', async () => {
+  render(<RampActivity />)
+  await testStart('Medium')
+  await tap('Look closer')
+  expect(screen.getByRole('button', { name: '3 Look closer' })).toHaveAttribute('aria-current', 'step')
 })
 
 test('a marker labelled "Medium stopped here" stays after the High run', async () => {

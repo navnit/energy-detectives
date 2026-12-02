@@ -1,4 +1,4 @@
-import { STARTS, reachesFlag } from './model'
+import { START_ORDER, STARTS, reachesFlag } from './model'
 import type { StartId } from './model'
 import type { Moment, Step, TileId, WhyId } from './state'
 
@@ -202,7 +202,10 @@ export function testGuide(tested: StartId[], lastRun: StartId): string {
   const other = [...tested].reverse().find((s) => s !== lastRun)
   if (!other) return reachesFlag(lastRun) ? COPY.test.oneReached : COPY.test.oneShort
   const [further, nearer] = STARTS[lastRun].blocks > STARTS[other].blocks ? [lastRun, other] : [other, lastRun]
-  return `Same ball, same track. ${START_LABEL[further]} rolled further than ${START_LABEL[nearer]}. Look closer to find out why.`
+  const compared = `Same ball, same track. ${START_LABEL[further]} rolled further than ${START_LABEL[nearer]}.`
+  // While a start is still untried, point at it. Only when all three are done, send the child to the lens.
+  const untried = START_ORDER.find((s) => !tested.includes(s))
+  return untried ? `${compared} Now try ${START_LABEL[untried]}.` : `${compared} Look closer to find out why.`
 }
 
 const LAB = 'The science lab. A plank leans on a stack of books to make a ramp'
@@ -280,7 +283,12 @@ export function lensSceneLabel(moment: Moment, tested: StartId[], lastRun: Start
  */
 export function allSpokenLines(): string[] {
   const starts: StartId[] = ['low', 'medium', 'high']
-  const comparisons = starts.flatMap((a) => starts.filter((b) => b !== a).map((b) => testGuide([a, b], b)))
+  // Every comparison, both with one start still to try and with all three tried.
+  const comparisons = starts.flatMap((a) =>
+    starts
+      .filter((b) => b !== a)
+      .flatMap((b) => [testGuide([a, b], b), testGuide([...starts.filter((s) => s !== a && s !== b), a, b], b)]),
+  )
   const lines = [
     COPY.predict.guide,
     `${COPY.predict.demoQuestion} ${COPY.predict.demoTalk}`,

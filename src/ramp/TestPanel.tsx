@@ -100,44 +100,29 @@ export function TestPanel({ state, dispatch }: { state: RampState; dispatch: Dis
     )
   }
 
-  const lookCloser = (primary: boolean) => (
-    <ChunkyButton
-      key="lens"
-      size={primary ? 'big' : 'normal'}
-      variant={primary ? 'primary' : 'secondary'}
-      onClick={() => dispatch({ type: 'goStep', step: 'lens' })}
-    >
-      <LensIcon size={primary ? 22 : 18} />
-      {COPY.test.lookCloser}
-    </ChunkyButton>
-  )
-  const tryAnother = (primary: boolean) => (
-    <ChunkyButton
-      key="another"
-      size={primary ? 'big' : 'normal'}
-      variant={primary ? 'primary' : 'secondary'}
-      onClick={() => dispatch({ type: 'tryAnother' })}
-    >
-      {COPY.test.tryAnother}
-    </ChunkyButton>
-  )
-  const watchAgain = (
-    <ChunkyButton key="again" onClick={() => dispatch({ type: 'watchAgain' })}>
-      <AgainIcon />
-      {COPY.test.watchAgain}
-    </ChunkyButton>
-  )
-
-  // With one start tested the next thing to do is try another; with two, look closer.
-  const compare = state.tested.length >= 2
-  // The quieter choices sit on the left; the main thing to do next is always bottom right.
+  // Each button keeps its place for the whole step, so a tap made by habit lands on the
+  // button the child meant. Only the highlight moves, and only once: "Try another start"
+  // is the one to press until every start has been tried, then "Look closer" is.
+  const allTried = START_ORDER.every((start) => state.tested.includes(start))
   return (
     <div className="controls controls--spread">
       <div className="controls__pair">
-        {watchAgain}
-        {compare ? tryAnother(false) : lookCloser(false)}
+        <ChunkyButton onClick={() => dispatch({ type: 'watchAgain' })}>
+          <AgainIcon />
+          {COPY.test.watchAgain}
+        </ChunkyButton>
+        <ChunkyButton variant={allTried ? 'secondary' : 'primary'} onClick={() => dispatch({ type: 'tryAnother' })}>
+          {COPY.test.tryAnother}
+        </ChunkyButton>
       </div>
-      {compare ? lookCloser(true) : tryAnother(true)}
+      <ChunkyButton
+        size="big"
+        variant={allTried ? 'primary' : 'secondary'}
+        onClick={() => dispatch({ type: 'goStep', step: 'lens' })}
+      >
+        <LensIcon size={22} />
+        {COPY.test.lookCloser}
+      </ChunkyButton>
     </div>
   )
 }
