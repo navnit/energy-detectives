@@ -81,7 +81,7 @@ test.each([
   [
     'At the top',
     ['Stored energy, waiting'],
-    'The glow is energy waiting in the ball. Compare your starts, then follow the roll.',
+    'The glow is energy waiting in the ball. Follow the roll to see where it goes.',
   ],
   [
     'Rolling down',

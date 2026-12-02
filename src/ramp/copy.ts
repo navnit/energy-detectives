@@ -52,6 +52,11 @@ export const COPY = {
   scene: { roughTrack: 'Rough track', flag: 'Flag' },
   predict: {
     guide: 'Where should the ball start so it rolls all the way to the flag?',
+    // Lines that depend on what the child has already done.
+    welcomeBack: 'Welcome back, detective. Pick a start and let the ball go.',
+    welcomeBackAll: 'Welcome back, detective. You have tried every start. Look closer to see why they differ.',
+    welcomeBackSolved: 'Welcome back, detective. You closed this case before. Can you do it again?',
+    allTried: 'You have tried all three starts. Try one again, or look closer.',
     chooseStart: 'Choose a start',
     letItGo: 'Let it go',
     onHold: 'on hold',
@@ -60,6 +65,7 @@ export const COPY = {
   },
   test: {
     rolling: 'Watch the ball.',
+    rollingAgain: 'Watch again. Where does the ball start to slow down?',
     nothingYet: 'Choose a start in step 1, then let the ball go.',
     chooseAStart: 'Choose a start',
     tries: 'Your tries',
@@ -80,6 +86,9 @@ export const COPY = {
     stopOf: (n: number, total: number, name: string) => `${n} of ${total}: ${name}`,
     jiggleAgain: 'Watch them jiggle again',
     nothingTested: 'Choose a start in step 1 and let the ball go. Then look closer.',
+    // With only one start tried there is nothing to compare yet.
+    topOneStart: 'The glow is energy waiting in the ball. Follow the roll to see where it goes.',
+    lookAgain: 'Good idea to look again. Go through the stops and read each label.',
     storedTile: 'Stored energy, waiting',
     storedTileSub: 'More blocks mean more is waiting.',
     zoom: 'Zoomed in: a model of the tiny particles',
@@ -125,6 +134,13 @@ export const COPY = {
     endLight: 'Nothing lit up. Think about what the lens showed on the rough track.',
     clueTop: 'The ball was high up on the ramp.',
     clueEnd: 'Remember the jiggling particles on the track.',
+    // A second clue in the same place says more than the first.
+    clueTopMore: 'The energy stored because of height is called gravitational potential.',
+    clueEndMore: 'The track got warmer and the ball made a sound. Pick one of those.',
+    // A second wrong tile in the same space gets a stronger hint.
+    topAgain: 'Not that one either. The ball waited high up. Which energy is stored because of height?',
+    endAgain: 'Not that one either. Think of the warm track and the sound of the ball rolling.',
+    rightAfterMistake: 'You worked it out. Stored energy at the top, movement on the way down, then warming and a little sound.',
     right: 'That is the story: stored energy at the top, movement on the way down, then warming and a little sound.',
     next: 'Next',
     // Shown on the space itself, so the child can see which tile to change without reading the hint.
@@ -149,6 +165,9 @@ export const COPY = {
     heavier: 'It was the same ball both times. What was different about the start?',
     smoother: 'It was the same track both times. What was different about the start?',
     clue: 'Count the blocks at the top for High and for Medium.',
+    clueMore: 'High had three blocks of stored energy. Medium had two.',
+    wrongAgain: 'Same ball and same track, so it is not that. What did the higher start give the ball?',
+    rightAfterMistake: 'Now you have it. A higher start means more stored energy, so the ball can roll further.',
     right: 'Yes. A higher start means more stored energy, so the ball can roll further.',
     backToLibrary: 'Back to the library',
     notThis: 'Not this one',
@@ -234,6 +253,23 @@ export const SCENE_LABEL = {
   },
 }
 
+/** Back on Predict after a try: what that try did, and what next. */
+export function afterTry(start: StartId): string {
+  const did = reachesFlag(start) ? 'reached the flag' : 'stopped short'
+  return `${START_LABEL[start]} ${did}. Which start will you try next?`
+}
+
+/** The child picked a start they have already tried. */
+export function alreadyTried(start: StartId): string {
+  return `You have tried ${START_LABEL[start]} already. Let it go to watch it again, or pick another start.`
+}
+
+/** The child rolled a start for the second time: the result repeats. */
+export function sameResult(start: StartId): string {
+  const did = reachesFlag(start) ? 'reached the flag' : 'stopped in the same place'
+  return `${START_LABEL[start]} ${did} again. Same start, same result.`
+}
+
 export function startLabel(start: StartId): string {
   return `${START_LABEL[start]} start`
 }
@@ -291,13 +327,21 @@ export function allSpokenLines(): string[] {
   )
   const lines = [
     COPY.predict.guide,
+    COPY.predict.welcomeBack,
+    COPY.predict.welcomeBackAll,
+    COPY.predict.welcomeBackSolved,
+    COPY.predict.allTried,
+    ...starts.flatMap((s) => [afterTry(s), alreadyTried(s), sameResult(s)]),
     `${COPY.predict.demoQuestion} ${COPY.predict.demoTalk}`,
     COPY.test.rolling,
+    COPY.test.rollingAgain,
     COPY.test.nothingYet,
     COPY.test.oneShort,
     COPY.test.oneReached,
     ...comparisons,
     COPY.lens.nothingTested,
+    COPY.lens.topOneStart,
+    COPY.lens.lookAgain,
     ...Object.values(COPY.lens.guide),
     COPY.story.guide,
     COPY.story.fillBoth,
@@ -307,13 +351,21 @@ export function allSpokenLines(): string[] {
     COPY.story.endLight,
     COPY.story.clueTop,
     COPY.story.clueEnd,
+    COPY.story.clueTopMore,
+    COPY.story.clueEndMore,
+    COPY.story.topAgain,
+    COPY.story.endAgain,
     COPY.story.right,
+    COPY.story.rightAfterMistake,
     COPY.why.guide,
     COPY.why.heavier,
     COPY.why.smoother,
     COPY.why.clue,
+    COPY.why.clueMore,
     COPY.why.clueUntested,
+    COPY.why.wrongAgain,
     COPY.why.right,
+    COPY.why.rightAfterMistake,
   ]
   return [...new Set(lines)]
 }

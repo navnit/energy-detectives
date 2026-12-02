@@ -118,7 +118,12 @@ const story = async (h) => {
   await h.targets('test')
   await h.fits('test')
   await h.tap('Try another start')
+  // The guide remembers the try that was just made.
+  check(await h.sees('Medium stopped short. Which start will you try next?'), 'back on Predict, the guide says what the last try did')
+  await h.tap('Medium')
+  check(await h.sees('You have tried Medium already. Let it go to watch it again, or pick another start.'), 'the guide notices a start that was already tried')
   await h.tap('High')
+  check(await h.sees('Medium stopped short. Which start will you try next?'), 'picking a new start clears that notice')
   await h.tap('Let it go')
   await h.button('Look closer').waitFor({ timeout: 6000 })
   check(await h.sees('High: reached the flag'), 'High reaches the flag')
@@ -178,6 +183,7 @@ const story = async (h) => {
   await page.reload()
   check(await h.sees('Can do alone'), 'status is remembered after a reload')
   await h.link(/Ramp Challenge/).click()
+  check(await h.sees('Welcome back, detective. You closed this case before. Can you do it again?'), 'after a reload the guide welcomes the child back and remembers the case was closed')
   await h.tap('Notebook')
   check(await h.sees('A higher start means more stored energy.'), 'the notebook still holds the finding after a reload')
   await page.keyboard.press('Escape')
@@ -544,7 +550,8 @@ for (const reduce of [false, true]) {
     await page.reload()
     await h.link(/Ramp Challenge/).click()
     await page.waitForTimeout(600)
-    const theirs = `${other}/${voice.clips['Where should the ball start so it rolls all the way to the flag?']}`
+    // This child has a try saved from before the reload, so the guide welcomes them back.
+    const theirs = `${other}/${voice.clips['Welcome back, detective. Pick a start and let the ball go.']}`
     check((await played(theirs)) === 1, `after a reload the guide still speaks as ${label}`)
   }
   check((await page.evaluate(() => window.__browserVoiceLines.length)) === 0, 'the browser voice is still never used')

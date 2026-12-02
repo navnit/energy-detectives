@@ -57,7 +57,7 @@ if not reference.exists():
 lines = json.loads(subprocess.run(["node", "scripts/voice/lines.mjs"], cwd=ROOT, check=True, capture_output=True, text=True).stdout)
 
 # What a recogniser may write differently for the same sounds.
-SAME_SOUND = {"weight": "wait", "1": "one", "2": "two", "3": "three", "4": "four", "detective": "detective"}
+SAME_SOUND = {"weight": "wait", "weighted": "waited", "1": "one", "2": "two", "3": "three", "4": "four"}
 
 
 def words(text: str) -> list[str]:

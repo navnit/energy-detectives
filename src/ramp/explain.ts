@@ -34,10 +34,27 @@ export function testedBothCompared(tested: RampState['tested']): boolean {
   return tested.includes('medium') && tested.includes('high')
 }
 
-/** The clue that fits where the child is in Explain. */
-export function clueFor(state: RampState): string {
-  if (state.explainPart === 'why') {
-    return testedBothCompared(state.tested) ? COPY.why.clue : COPY.why.clueUntested
+/** What a clue is about: the answer to "why", or one of the two spaces in the story. */
+export type ClueTopic = 'top' | 'end' | 'why'
+
+export function clueTopic(state: RampState): ClueTopic {
+  if (state.explainPart === 'why') return 'why'
+  return state.story.top === 'gravitational' ? 'end' : 'top'
+}
+
+/**
+ * The clue that fits where the child is in Explain. `asked` is how many times a clue has
+ * been asked for here: from the second time on, the clue says more.
+ */
+export function clueFor(state: RampState, asked = 1): string {
+  const more = asked >= 2
+  switch (clueTopic(state)) {
+    case 'why':
+      if (!testedBothCompared(state.tested)) return COPY.why.clueUntested
+      return more ? COPY.why.clueMore : COPY.why.clue
+    case 'end':
+      return more ? COPY.story.clueEndMore : COPY.story.clueEnd
+    case 'top':
+      return more ? COPY.story.clueTopMore : COPY.story.clueTop
   }
-  return state.story.top === 'gravitational' ? COPY.story.clueEnd : COPY.story.clueTop
 }

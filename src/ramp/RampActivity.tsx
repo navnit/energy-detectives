@@ -7,7 +7,8 @@ import { Guide } from '../ui/Guide'
 import { useSettling } from '../ui/settle'
 import { StepPills } from '../ui/StepPills'
 import { AgainIcon, BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
-import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel, testGuide } from './copy'
+import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel } from './copy'
+import { guideLine } from './dialogue'
 import { ExplainStory } from './ExplainStory'
 import { ExplainWhy } from './ExplainWhy'
 import { LabScene } from './LabScene'
@@ -18,28 +19,12 @@ import { Notebook } from './Notebook'
 import { PredictPanel } from './PredictPanel'
 import './ramp.css'
 import { initialRampState, rampReducer } from './state'
-import type { RampAction, RampState, Step } from './state'
+import type { RampAction, Step } from './state'
 import { TeacherBar } from './TeacherBar'
 import { TestOverlay, TestPanel, TriesPanel } from './TestPanel'
 import { useRun } from './useRun'
 
 const STEPS: Step[] = ['predict', 'test', 'lens', 'explain']
-
-function guideText(state: RampState): string {
-  if (state.message) return state.message
-  switch (state.step) {
-    case 'predict':
-      return COPY.predict.guide
-    case 'test':
-      if (state.running) return COPY.test.rolling
-      if (state.lastRun === null) return COPY.test.nothingYet
-      return testGuide(state.tested, state.lastRun)
-    case 'lens':
-      return state.tested.length === 0 ? COPY.lens.nothingTested : COPY.lens.guide[state.moment]
-    case 'explain':
-      return state.explainPart === 'story' ? COPY.story.guide : COPY.why.guide
-  }
-}
 
 function doneSteps(tested: boolean, completed: boolean): Step[] {
   const done: Step[] = []
@@ -126,7 +111,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
 
   // On hold in front of a class, the question is put to the room in big type.
   const askingClass = demo && state.hold && step === 'predict' && state.message === null
-  const line = askingClass ? COPY.predict.demoQuestion : guideText(state)
+  const line = askingClass ? COPY.predict.demoQuestion : guideLine(state, { completedBefore })
   const subLine = askingClass ? COPY.predict.demoTalk : undefined
   const spoken = subLine ? `${line} ${subLine}` : line
 
