@@ -115,7 +115,11 @@ test('placing a tile fills the slot and clears the last check', () => {
   ])
   expect(wrong.story.checked).toBe('wrong')
   const s = rampReducer(wrong, { type: 'placeTile', slot: 'top', tile: 'gravitational' })
-  expect(s.story).toEqual({ top: 'gravitational', end: 'thermal', checked: 'none' })
+  expect(s.story).toEqual({
+    top: 'gravitational',
+    end: ['thermal'],
+    checked: 'none',
+  })
   expect(s.message).toBeNull()
 })
 
@@ -124,7 +128,7 @@ test('a tile moved to the other space leaves the first space empty', () => {
     { type: 'placeTile', slot: 'top', tile: 'thermal' },
     { type: 'placeTile', slot: 'end', tile: 'thermal' },
   ])
-  expect(s.story).toMatchObject({ top: null, end: 'thermal' })
+  expect(s.story).toMatchObject({ top: null, end: ['thermal'] })
 })
 
 test('clearSlot empties the slot', () => {
@@ -246,4 +250,54 @@ test('cancelling a roll falls back to the last finished run', () => {
 
 test('saved tries make the most recent one the last run', () => {
   expect(initialRampState({ tested: ['high', 'low'] }).lastRun).toBe('low')
+})
+
+// The last space holds more than one tile: the ball's energy went into warming and sound.
+
+const topRight: RampAction = {
+  type: 'placeTile',
+  slot: 'top',
+  tile: 'gravitational',
+}
+const toEnd = (tile: 'chemical' | 'elastic' | 'thermal' | 'sound' | 'light'): RampAction => ({
+  type: 'placeTile',
+  slot: 'end',
+  tile,
+})
+
+test('the last space holds more than one tile, in the order they were put there', () => {
+  expect(run([topRight, toEnd('thermal'), toEnd('sound')]).story.end).toEqual(['thermal', 'sound'])
+})
+
+test('a tile already in the last space is not put there twice', () => {
+  expect(run([toEnd('thermal'), toEnd('thermal')]).story.end).toEqual(['thermal'])
+})
+
+test('the last space holds three tiles at most', () => {
+  const full = run([toEnd('thermal'), toEnd('sound'), toEnd('light')])
+  expect(full.story.end).toEqual(['thermal', 'sound', 'light'])
+  expect(rampReducer(full, toEnd('chemical'))).toBe(full)
+})
+
+test('takeOut removes a tile from whichever space holds it', () => {
+  const s = run([topRight, toEnd('thermal'), toEnd('sound')])
+  expect(rampReducer(s, { type: 'takeOut', tile: 'thermal' }).story).toMatchObject({
+    top: 'gravitational',
+    end: ['sound'],
+  })
+  expect(rampReducer(s, { type: 'takeOut', tile: 'gravitational' }).story).toMatchObject({
+    top: null,
+    end: ['thermal', 'sound'],
+  })
+})
+
+test('after a wrong Check, a tile put in the last space takes the place of the one marked wrong', () => {
+  const wrong = run([topRight, toEnd('thermal'), toEnd('light'), { type: 'checkStory' }])
+  expect(wrong.story.checked).toBe('wrong')
+  expect(rampReducer(wrong, toEnd('sound')).story.end).toEqual(['thermal', 'sound'])
+})
+
+test('warming and sound together in the last space is right', () => {
+  const s = run([topRight, toEnd('thermal'), toEnd('sound'), { type: 'checkStory' }])
+  expect(s.story.checked).toBe('right')
 })

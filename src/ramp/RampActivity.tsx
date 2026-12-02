@@ -168,7 +168,9 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   }
 
   return (
-    <div className={`activity${step === 'lens' ? ' activity--lens' : ''}${calm ? ' activity--calm' : ''}`}>
+    <div
+      className={`activity${step === 'lens' ? ' activity--lens' : ''}${calm ? ' activity--calm' : ''}${demo ? ' activity--demo' : ''}`}
+    >
       {demo && (
         <TeacherBar
           support={support}

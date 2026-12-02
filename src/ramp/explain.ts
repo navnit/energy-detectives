@@ -9,17 +9,31 @@ export interface Feedback {
 export interface StoryFeedback extends Feedback {
   /** The space holding the tile to change, so it can be marked. Null when nothing is wrong yet. */
   slot: 'top' | 'end' | null
+  /** The tile to change. The last space can hold several, and only this one is marked. */
+  tile: TileId | null
 }
 
-/** Checks the energy story. A wrong first space is reported before a wrong last space. */
-export function storyFeedback(top: TileId | null, end: TileId | null): StoryFeedback {
-  const wrong = (text: string, slot: StoryFeedback['slot']): StoryFeedback => ({ right: false, text, slot })
-  if (top === null || end === null) return wrong(COPY.story.fillBoth, null)
+/** What went on at the end: the ball's moving energy went into warming and sound. */
+const RIGHT_AT_END: TileId[] = ['thermal', 'sound']
+
+/**
+ * Checks the energy story. A wrong first space is reported before a wrong last space.
+ * The last space is right with warming, sound or both, and nothing else in it.
+ */
+export function storyFeedback(top: TileId | null, end: readonly TileId[]): StoryFeedback {
+  const wrong = (text: string, slot: StoryFeedback['slot'], tile: TileId | null): StoryFeedback => ({
+    right: false,
+    text,
+    slot,
+    tile,
+  })
+  if (top === null || end.length === 0) return wrong(COPY.story.fillBoth, null, null)
   if (top !== 'gravitational') {
-    return wrong(TILE[top].kind === 'stored' ? COPY.story.topStoredWrong : COPY.story.topInAction, 'top')
+    return wrong(TILE[top].kind === 'stored' ? COPY.story.topStoredWrong : COPY.story.topInAction, 'top', top)
   }
-  if (end === 'thermal' || end === 'sound') return { right: true, text: COPY.story.right, slot: null }
-  return wrong(TILE[end].kind === 'stored' ? COPY.story.endStored : COPY.story.endLight, 'end')
+  const odd = end.find((t) => !RIGHT_AT_END.includes(t))
+  if (odd === undefined) return { right: true, text: COPY.story.right, slot: null, tile: null }
+  return wrong(TILE[odd].kind === 'stored' ? COPY.story.endStored : COPY.story.endLight, 'end', odd)
 }
 
 export function whyFeedback(answer: WhyId | null): Feedback {

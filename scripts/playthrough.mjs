@@ -93,9 +93,17 @@ async function open(options = {}) {
   return h
 }
 
-const story = async (h) => {
+const story = async (h, where = 'explain story') => {
   await h.tile(/^Gravitational/)
   await h.tile(/^Thermal/)
+  // The last space holds up to three tiles. Full, it must still fit above the tray.
+  await h.tile(/^Sound/)
+  await h.tile(/^Light/)
+  check(await h.sees('Full. Tap a tile to take it out.'), `${where}: the last space says when it is full`)
+  await h.fits(`${where}, last space full`)
+  await h.shot('p-story-full')
+  await h.settle()
+  await h.page.getByRole('group', { name: 'Stopped at the flag' }).getByRole('button', { name: /^Light/ }).click()
   await h.settle()
   await h.button('Check').dblclick()
   check(await h.sees('That is the story: stored energy at the top, movement on the way down, then warming and a little sound.'), 'a double tap on Check stays on the story line')
@@ -163,6 +171,13 @@ const story = async (h) => {
   for (let i = 0; i < 4; i++) await h.tap('Next')
   check((await h.button('Stopped').getAttribute('aria-pressed')) === 'true', 'four taps on Next reach the last lens stop')
   await h.tap('Tell the energy story')
+  check(
+    await page.evaluate(() => {
+      const el = document.activeElement
+      return el?.classList.contains('guide__words') && getComputedStyle(el).outlineStyle === 'none'
+    }),
+    'after a tap, the guide line takes focus without drawing a ring that looks like a text box',
+  )
   await h.targets('explain story')
   await h.textSizes('explain story')
   await story(h)
@@ -278,8 +293,23 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
   await press(/^Look closer$/)
   await press(/^Stopped$/)
   await press(/^Tell the energy story$/)
+  check(
+    await page.evaluate(() => {
+      const el = document.activeElement
+      const cs = getComputedStyle(el)
+      return el?.classList.contains('guide__words') && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 3
+    }),
+    'from the keyboard, the guide line takes focus with a ring',
+  )
   await press(/^Gravitational potential/)
   await press(/^Sound/)
+  await press(/^Thermal/)
+  // A tile in the last space is taken out with Enter, and focus stays in that space.
+  await press(/^Thermal.*take it out/)
+  check(
+    await page.evaluate(() => !!document.activeElement?.closest('[role="group"]')?.textContent?.includes('Another tile can go here')),
+    'taking a tile out keeps focus in the last space',
+  )
   await press(/^Check$/)
   await press(/^Next$/)
   await press(/^It had more stored energy/)
@@ -401,8 +431,12 @@ for (const reduce of [false, true]) {
   await h.tap('3 Look closer')
   await h.fits('demo lens')
   await h.tap('4 Explain')
-  await story(h)
+  await story(h, 'demo explain')
   await h.fits('demo explain')
+  await h.tap('Next')
+  await h.tap('It had more stored energy at the start.')
+  await h.tap('Check')
+  await h.fits('demo explain why, case closed')
   await h.tap('Reset')
   await h.tap('2 Test')
   check(await h.sees('Medium: not tried'), 'Reset clears the demo tries')

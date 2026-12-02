@@ -89,7 +89,7 @@ Attention and accessibility (the user requires the design to work for children w
 - Feedback is shown where the answer is, not only in the guide's line.
 - Nothing looks tappable unless it does something.
 - Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).
-- Every control is a real button or link and works from the keyboard. Focus moves to the guide's line when the screen changes.
+- Every control is a real button or link and works from the keyboard. Focus moves to the guide's line when the screen changes; its ring is drawn only while the keyboard is in use (`src/ui/inputMode.ts`), because to a child tapping it looks like a box to type in.
 
 Wording: sentence case, no exclamation marks, no em dashes, short sentences a seven-year-old can follow.
 

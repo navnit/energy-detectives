@@ -20,7 +20,11 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const tap = (name: string | RegExp) => userEvent.click(button(name))
 const tiles = () => within(screen.getByRole('group', { name: 'Energy tiles' }))
 const topSpace = () => button(/^At the top/)
-const endSpace = () => button(/^Stopped at the flag/)
+// The last space can hold several tiles, so it is a group: the tiles in it, and a place to add one.
+const endSpace = () => screen.getByRole('group', { name: 'Stopped at the flag' })
+const endAdd = () => within(endSpace()).getByRole('button', { name: /put it here|another tile/i })
+const inEnd = (name: RegExp) => within(endSpace()).getByRole('button', { name })
+const tray = (name: RegExp) => tiles().getByRole('button', { name })
 
 async function openExplain(support?: 'reduced') {
   if (support) window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support }))
@@ -37,7 +41,7 @@ async function place(tile: RegExp, space: () => HTMLElement) {
 
 async function tellStory(top: RegExp, end: RegExp) {
   await place(top, topSpace)
-  await place(end, endSpace)
+  await place(end, endAdd)
   await tap('Check')
 }
 
@@ -47,6 +51,7 @@ test('opened cold, part 1 shows three panels, six tiles, and Kinetic already pla
   await openExplain()
   expect(screen.getByText("Tell the ball's energy story. Fill the two empty spaces.")).toBeInTheDocument()
   expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
+  expect(endSpace()).toHaveTextContent('Tap a tile to put it here')
   expect(endSpace()).toHaveTextContent('More than one tile fits here')
   expect(screen.getByTestId('given-tile')).toHaveTextContent('Kineticmovement energy')
   expect(tiles().getAllByRole('button').map((b) => b.textContent)).toEqual([
@@ -102,7 +107,7 @@ test('tapping a filled space empties it, and the next tile goes back there', asy
 
 test('tapping an empty space first chooses where the next tile goes', async () => {
   await openExplain()
-  await userEvent.click(endSpace())
+  await userEvent.click(endAdd())
   await userEvent.click(tiles().getByRole('button', { name: /^Sound/ }))
   expect(endSpace()).toHaveTextContent('Sound')
   expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
@@ -118,7 +123,7 @@ test('after a wrong Check, a tapped tile replaces the one that was marked', asyn
 
 test('tiles can be placed with the keyboard alone', async () => {
   await openExplain()
-  endSpace().focus()
+  endAdd().focus()
   await userEvent.keyboard('{Enter}')
   tiles().getByRole('button', { name: /^Sound/ }).focus()
   await userEvent.keyboard('{Enter}')
@@ -257,10 +262,10 @@ test('once Medium and High are both tested, the part 2 hint points back at the l
 test('a wrong tile is marked in its own space, and the right one is left alone', async () => {
   await openExplain()
   await tellStory(/^Gravitational/, /^Light/)
-  expect(endSpace()).toHaveTextContent('Try another tile')
+  expect(endSpace()).toHaveTextContent('Not this one')
   expect(topSpace()).not.toHaveTextContent('Try another tile')
-  await userEvent.click(endSpace())
-  expect(endSpace()).not.toHaveTextContent('Try another tile')
+  await userEvent.click(inEnd(/^Light/))
+  expect(endSpace()).not.toHaveTextContent('Not this one')
 })
 
 test('when the story is right, each space shows a tick', async () => {
@@ -291,4 +296,64 @@ test('finishing shows a clear ending that says what was found', async () => {
   const done = screen.getByTestId('done')
   expect(done).toHaveTextContent('Case closed')
   expect(done).toHaveTextContent('You found out: a higher start means more stored energy.')
+})
+
+// More than one tile in the last space ------------------------------------------------------
+
+test('the last space takes more than one tile, and warming with sound is right', async () => {
+  // The ball's moving energy went into warming and into sound, so a child can show both.
+  await openExplain()
+  await userEvent.click(tray(/^Gravitational/))
+  await userEvent.click(tray(/^Thermal/))
+  expect(endAdd()).toHaveTextContent('Another tile can go here')
+  await userEvent.click(tray(/^Sound/))
+  expect(inEnd(/^Thermal/)).toBeInTheDocument()
+  expect(inEnd(/^Sound/)).toBeInTheDocument()
+  await tap('Check')
+  expect(screen.getByText(STORY_RIGHT)).toBeInTheDocument()
+})
+
+test('tapping a tile in the last space takes it out, and focus stays nearby', async () => {
+  await openExplain()
+  await userEvent.click(tray(/^Gravitational/))
+  await userEvent.click(tray(/^Thermal/))
+  await userEvent.click(tray(/^Sound/))
+  await userEvent.click(inEnd(/^Thermal/))
+  expect(within(endSpace()).queryByRole('button', { name: /^Thermal/ })).not.toBeInTheDocument()
+  expect(tray(/^Thermal/)).toBeEnabled()
+  expect(endSpace()).toContainElement(document.activeElement as HTMLElement)
+})
+
+test('the last space holds three tiles, then says how to make room', async () => {
+  // Without a limit the tiles would push the pictures off the screen.
+  await openExplain()
+  for (const name of [/^Gravitational/, /^Thermal/, /^Sound/, /^Light/]) await userEvent.click(tray(name))
+  expect(endSpace()).toHaveTextContent('Full. Tap a tile to take it out.')
+  expect(within(endSpace()).queryByRole('button', { name: /another tile/i })).not.toBeInTheDocument()
+  expect(tray(/^Chemical/)).toBeDisabled()
+  await userEvent.click(inEnd(/^Light/))
+  expect(tray(/^Chemical/)).toBeEnabled()
+})
+
+test('one wrong tile among right ones is marked on that tile, and the next tile takes its place', async () => {
+  await openExplain()
+  for (const name of [/^Gravitational/, /^Thermal/, /^Light/]) await userEvent.click(tray(name))
+  await tap('Check')
+  expect(screen.getByText('Nothing lit up. Think about what the lens showed on the rough track.')).toBeInTheDocument()
+  expect(inEnd(/^Light/)).toHaveTextContent('Not this one')
+  expect(inEnd(/^Thermal/)).not.toHaveTextContent('Not this one')
+  await userEvent.click(tray(/^Sound/))
+  expect(
+    within(endSpace())
+      .getAllByRole('button')
+      .map((b) => b.textContent?.replace(/\(.*\)/, '')),
+  ).toEqual(['Thermalwarming', 'Soundwhat you hear', 'Another tile can go here'])
+})
+
+test('the small pictures leave out the lamp', async () => {
+  // Cut off at the top of a small picture, it looked like a smudge.
+  const { container } = render(<RampActivity />)
+  expect(container.querySelectorAll('[data-part="lamp"]')).toHaveLength(1)
+  await tap('4 Explain')
+  expect(container.querySelectorAll('[data-part="lamp"]')).toHaveLength(0)
 })

@@ -11,6 +11,9 @@ export type WhyId = 'more-stored' | 'heavier' | 'smoother'
 export type Checked = 'none' | 'wrong' | 'right'
 export type Slot = 'top' | 'end'
 
+/** The last space holds this many tiles at most, so it never pushes the pictures off the screen. */
+export const END_MAX = 3
+
 export interface RampState {
   step: Step
   /** The start picked on Predict. */
@@ -23,7 +26,8 @@ export interface RampState {
   tested: StartId[]
   moment: Moment
   explainPart: 'story' | 'why'
-  story: { top: TileId | null; end: TileId | null; checked: Checked }
+  /** `end` can hold more than one tile: the ball's energy went into warming and into sound. */
+  story: { top: TileId | null; end: TileId[]; checked: Checked }
   why: { answer: WhyId | null; checked: Checked }
   /** Feedback or a clue for the guide to say. Null means the step's usual line. */
   message: string | null
@@ -72,6 +76,7 @@ export type RampAction =
   | { type: 'setMoment'; moment: Moment }
   | { type: 'placeTile'; slot: Slot; tile: TileId }
   | { type: 'clearSlot'; slot: Slot }
+  | { type: 'takeOut'; tile: TileId }
   | { type: 'checkStory' }
   | { type: 'nextPart' }
   | { type: 'chooseWhy'; answer: WhyId }
@@ -95,7 +100,7 @@ export function initialRampState(opts: { tested?: StartId[]; hold?: boolean } = 
     tested,
     moment: 'top',
     explainPart: 'story',
-    story: { top: null, end: null, checked: 'none' },
+    story: { top: null, end: [], checked: 'none' },
     why: { answer: null, checked: 'none' },
     message: null,
     usedClue: false,
@@ -171,19 +176,52 @@ export function rampReducer(state: RampState, action: RampAction): RampState {
       return { ...state, moment: action.moment }
 
     case 'placeTile': {
-      const other: Slot = action.slot === 'top' ? 'end' : 'top'
-      const story = { ...state.story, [action.slot]: action.tile, checked: 'none' as Checked }
-      if (story[other] === action.tile) story[other] = null
+      const { tile } = action
+      const { top, end, checked } = state.story
+      if (action.slot === 'top') {
+        // A tile moves: it leaves the last space if it was there.
+        const story = {
+          top: tile,
+          end: end.filter((t) => t !== tile),
+          checked: 'none' as Checked,
+        }
+        return { ...state, story, message: null }
+      }
+      if (end.includes(tile)) return state
+      // After a wrong Check, the new tile takes the place of the one marked wrong.
+      const marked = checked === 'wrong' ? storyFeedback(top, end) : null
+      const swap = marked?.slot === 'end' ? marked.tile : null
+      if (swap === null && end.length >= END_MAX) return state
+      const next = swap === null ? [...end, tile] : end.map((t) => (t === swap ? tile : t))
+      const story = {
+        top: top === tile ? null : top,
+        end: next,
+        checked: 'none' as Checked,
+      }
       return { ...state, story, message: null }
     }
 
-    case 'clearSlot':
-      return { ...state, story: { ...state.story, [action.slot]: null, checked: 'none' }, message: null }
+    case 'clearSlot': {
+      const story = { ...state.story, checked: 'none' as Checked }
+      if (action.slot === 'top') story.top = null
+      else story.end = []
+      return { ...state, story, message: null }
+    }
+
+    case 'takeOut': {
+      const { top, end } = state.story
+      const story = {
+        top: top === action.tile ? null : top,
+        end: end.filter((t) => t !== action.tile),
+        checked: 'none' as Checked,
+      }
+      return { ...state, story, message: null }
+    }
 
     case 'checkStory': {
       const { top, end } = state.story
       const feedback = storyFeedback(top, end)
-      if (top === null || end === null) return { ...state, message: feedback.text }
+      if (top === null || end.length === 0) return { ...state, message: feedback.text }
       const { wrong } = state.memory
       if (feedback.right) {
         // Right first time and worked out after a mistake are praised differently.

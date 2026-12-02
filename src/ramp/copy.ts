@@ -121,7 +121,15 @@ export const COPY = {
       end: 'The ball stopped on the rough track at the flag',
     },
     emptyTop: 'Tap a tile to put it here',
-    emptyEnd: 'More than one tile fits here',
+    emptyEnd: 'Tap a tile to put it here',
+    // The last space holds more than one tile: warming and sound are both right.
+    emptyEndMore: 'More than one tile fits here',
+    addAnother: 'Another tile can go here',
+    endFull: 'Full. Tap a tile to take it out.',
+    // Read out with a tile in a space, so a screen reader says what tapping it does.
+    takeOut: 'tap to take it out',
+    // On the one tile in the last space that is wrong, when it holds several.
+    notThis: 'Not this one',
     tilesLabel: 'Energy tiles',
     fillBoth: 'Fill both empty spaces first.',
     topStoredWrong: 'That energy is stored, but not because of height. What made energy wait in the ball at the top?',

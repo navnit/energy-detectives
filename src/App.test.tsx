@@ -91,7 +91,8 @@ test('a wrong Check on the way leaves it at "Practising with clues"', async () =
   await userEvent.click(within(screen.getByRole('group', { name: 'Energy tiles' })).getByRole('button', { name: /^Thermal/ }))
   await tap('Check')
   // Empty both spaces, the first one last, so the next tile goes there.
-  await tap(/^Stopped at the flag/)
+  const end = within(screen.getByRole('group', { name: 'Stopped at the flag' }))
+  await userEvent.click(end.getByRole('button', { name: /^Thermal/ }))
   await tap(/^At the top/)
   await explainCleanly()
   await follow('Back to the library')

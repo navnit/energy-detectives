@@ -3,15 +3,16 @@ import { initialRampState, rampReducer } from './state'
 import type { TileId } from './state'
 
 test('gravitational then thermal is right', () => {
-  expect(storyFeedback('gravitational', 'thermal')).toEqual({
+  expect(storyFeedback('gravitational', ['thermal'])).toEqual({
     right: true,
     slot: null,
+    tile: null,
     text: 'That is the story: stored energy at the top, movement on the way down, then warming and a little sound.',
   })
 })
 
 test('gravitational then sound is right', () => {
-  expect(storyFeedback('gravitational', 'sound').right).toBe(true)
+  expect(storyFeedback('gravitational', ['sound']).right).toBe(true)
 })
 
 test.each<[TileId | null, TileId | null, string]>([
@@ -25,11 +26,34 @@ test.each<[TileId | null, TileId | null, string]>([
   ['gravitational', 'elastic', 'Stored energy is waiting. At the end something was happening. What was it?'],
   ['gravitational', 'light', 'Nothing lit up. Think about what the lens showed on the rough track.'],
 ])('story %s / %s', (top, end, text) => {
-  expect(storyFeedback(top, end)).toMatchObject({ right: false, text })
+  expect(storyFeedback(top, end === null ? [] : [end])).toMatchObject({
+    right: false,
+    text,
+  })
+})
+
+test('warming and sound together are right, and either alone is right too', () => {
+  expect(storyFeedback('gravitational', ['thermal', 'sound']).right).toBe(true)
+  expect(storyFeedback('gravitational', ['sound', 'thermal']).right).toBe(true)
+})
+
+test('one wrong tile among right ones is the tile to change', () => {
+  expect(storyFeedback('gravitational', ['thermal', 'light'])).toEqual({
+    right: false,
+    slot: 'end',
+    tile: 'light',
+    text: 'Nothing lit up. Think about what the lens showed on the rough track.',
+  })
+  expect(storyFeedback('chemical', ['thermal'])).toMatchObject({
+    slot: 'top',
+    tile: 'chemical',
+  })
 })
 
 test('a wrong top is reported before a wrong end', () => {
-  expect(storyFeedback('thermal', 'light').text).toBe('At the top the ball is not moving yet. Look for a stored energy.')
+  expect(storyFeedback('thermal', ['light']).text).toBe(
+    'At the top the ball is not moving yet. Look for a stored energy.',
+  )
 })
 
 test.each([
@@ -73,5 +97,5 @@ test.each<[TileId | null, TileId | null, 'top' | 'end' | null]>([
   [null, 'thermal', null],
   ['gravitational', 'sound', null],
 ])('story %s / %s points at the %s space', (top, end, slot) => {
-  expect(storyFeedback(top, end).slot).toBe(slot)
+  expect(storyFeedback(top, end === null ? [] : [end]).slot).toBe(slot)
 })

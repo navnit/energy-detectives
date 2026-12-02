@@ -14,22 +14,22 @@ import { TestOverlay } from './TestPanel'
 function RunPicture({ start, label, caption }: { start: StartId; label: string; caption: readonly [string, string] }) {
   return (
     <figure className="run">
+      <figcaption>
+        <strong>{caption[0]}</strong> {caption[1]}
+      </figcaption>
       <div className="picture">
         <LabScene
           ariaLabel={label}
           labels={false}
           plain
           viewBox={PICTURE_VIEW}
-          width={482}
-          height={178}
+          width={1024}
+          height={316}
           ball={{ centre: stopCentre(start) }}
         >
           <TestOverlay start={start} ended bare />
         </LabScene>
       </div>
-      <figcaption>
-        <strong>{caption[0]}</strong> {caption[1]}
-      </figcaption>
     </figure>
   )
 }
@@ -52,27 +52,31 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
   return (
     <>
       <div className="explain">
-        <div className="runs">
+        {/* One above the other at the same scale, so how much further High went can be seen directly.
+            What happened is written above each, as in part 1; the hint or the ending sits beside them. */}
+        <div className="compare">
           <RunPicture start="medium" label={COPY.why.pictures.medium} caption={COPY.why.medium} />
           <RunPicture start="high" label={COPY.why.pictures.high} caption={COPY.why.high} />
-        </div>
-        {done ? (
-          // A clear ending: the case is closed, and this is what was found.
-          <div className="done" data-testid="done">
-            <span className="done__stamp" aria-hidden="true">
-              <TickIcon />
-            </span>
-            <div>
-              <p className="done__title">{COPY.why.doneTitle}</p>
-              <p className="done__found">{COPY.why.doneFound}</p>
-            </div>
+          <div className="compare__aside">
+            {done ? (
+              // A clear ending: the case is closed, and this is what was found.
+              <div className="done" data-testid="done">
+                <span className="done__stamp" aria-hidden="true">
+                  <TickIcon />
+                </span>
+                <div>
+                  <p className="done__title">{COPY.why.doneTitle}</p>
+                  <p className="done__found">{COPY.why.doneFound}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="explain__hint">
+                {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
+                {both ? COPY.why.hintAfter : COPY.why.hintUntestedAfter}
+              </p>
+            )}
           </div>
-        ) : (
-          <p className="explain__hint">
-            {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
-            {both ? COPY.why.hintAfter : COPY.why.hintUntestedAfter}
-          </p>
-        )}
+        </div>
       </div>
 
       <div className="activity__bottom activity__bottom--tray">

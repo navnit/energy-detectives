@@ -75,7 +75,7 @@ interface LabSceneProps {
   markers?: StartId[]
   /** Show the "Rough track" and "Flag" labels. */
   labels?: boolean
-  /** A small picture: leave out the shelf and the lamp light, and ring the ball so it can be found. */
+  /** A small picture: leave out the shelf and the lamp, and ring the ball so it can be found. */
   plain?: boolean
   viewBox?: string
   width?: number
@@ -140,33 +140,37 @@ export function LabScene({
         </pattern>
       </defs>
 
-      {/* Wall. The wall and bench run past both edges, for the wider view used in demo mode. */}
+      {/* Wall. The wall and bench run well past both edges, for the wider view in demo mode and for small pictures. */}
       {dimmed ? (
-        <rect x="-100" y="0" width="1224" height="508" fill={url('night')} />
+        <rect x="-400" y="0" width="1824" height="508" fill={url('night')} />
       ) : (
-        <rect x="-100" y="0" width="1224" height="400" fill={url('wallshade')} />
+        <rect x="-400" y="0" width="1824" height="400" fill={url('wallshade')} />
       )}
-      <rect x="-100" y="0" width="1224" height="400" fill={url('wall')} />
+      <rect x="-400" y="0" width="1824" height="400" fill={url('wall')} />
 
-      {/* Lamp */}
+      {/* Lamp. A small picture leaves it out: cut off at the top, it looked like a smudge. */}
       {!dimmed && !plain && <path d="M474 94L372 400H628L526 94Z" fill={url('cone')} />}
-      <path d="M500 0V58" stroke={dimmed ? '#2B4066' : INK} strokeWidth="2.5" />
-      <path
-        d="M470 94L484 58H516L530 94Z"
-        fill={dimmed ? '#1D2D4A' : INK}
-        stroke={dimmed ? '#2F4670' : INK}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <ellipse
-        cx="500"
-        cy="95"
-        rx="15"
-        ry="5"
-        fill={dimmed ? '#27395B' : '#FFFFFF'}
-        stroke={dimmed ? 'none' : INK}
-        strokeWidth="2"
-      />
+      {!plain && (
+        <g data-part="lamp">
+          <path d="M500 0V58" stroke={dimmed ? '#2B4066' : INK} strokeWidth="2.5" />
+          <path
+            d="M470 94L484 58H516L530 94Z"
+            fill={dimmed ? '#1D2D4A' : INK}
+            stroke={dimmed ? '#2F4670' : INK}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <ellipse
+            cx="500"
+            cy="95"
+            rx="15"
+            ry="5"
+            fill={dimmed ? '#27395B' : '#FFFFFF'}
+            stroke={dimmed ? 'none' : INK}
+            strokeWidth="2"
+          />
+        </g>
+      )}
 
       {/* Shelf of lab equipment: only with the lights on. It hangs low enough to leave room for "Your tries". */}
       {!dimmed && !plain && (
@@ -187,8 +191,8 @@ export function LabScene({
       )}
 
       {/* Bench */}
-      <rect x="-100" y="400" width="1224" height="22" fill={dimmed ? '#24385A' : '#B4C0D1'} />
-      <rect x="-100" y="422" width="1224" height="86" fill={dimmed ? '#14223C' : '#93A3BA'} />
+      <rect x="-400" y="400" width="1824" height="22" fill={dimmed ? '#24385A' : '#B4C0D1'} />
+      <rect x="-400" y="422" width="1824" height="86" fill={dimmed ? '#14223C' : '#93A3BA'} />
       <rect
         x="40"
         y="438"
