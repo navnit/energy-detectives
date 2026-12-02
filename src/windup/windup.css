@@ -1,0 +1,102 @@
+/* Wind-up Toy: the key and its count, the guess card, the robot's steps, and the Explain questions. */
+
+.wind-key {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.wind-key__count {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.guess-card {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.guess-card__title {
+  margin: 0 0 8px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.guess-card__answers {
+  display: flex;
+  gap: 10px;
+}
+
+/* The legs step in turn while it walks; the walk is under five seconds. */
+@keyframes robot-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.robot-step {
+  animation: robot-step 0.3s ease-in-out 12;
+}
+
+.robot-step--late {
+  animation-delay: 0.15s;
+}
+
+.activity--calm .robot-step {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-step {
+    animation: none;
+  }
+}
+
+.explain--windup {
+  align-items: center;
+}
+
+.windup-tiles,
+.windup-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 940px;
+  margin-top: 18px;
+}
+
+.windup-tiles[data-many='true'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.windup-tiles .tile {
+  flex: 1;
+  min-height: 84px;
+}
+
+.windup-answers .answer {
+  flex: 1;
+}
+
+.windup-missing {
+  margin: 14px 0 0;
+  padding: 6px 14px 4px;
+  border: 2.5px dashed var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.activity--windup .controls--end {
+  margin-left: auto;
+}

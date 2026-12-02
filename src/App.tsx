@@ -12,11 +12,12 @@ import { RampActivity } from './ramp/RampActivity'
 import { ScanActivity } from './scan/ScanActivity'
 import { SortActivity } from './sort/SortActivity'
 import { LauncherActivity } from './launcher/LauncherActivity'
+import { WindupActivity } from './windup/WindupActivity'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3 }
+const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3 }
 const levelOf = (route: Route): number | undefined => LEVEL_OF[route.screen]
 
 export default function App() {
@@ -74,6 +75,8 @@ export default function App() {
         <SortActivity saved={saved} onSave={save} />
       ) : route.screen === 'launcher' ? (
         <LauncherActivity saved={saved} onSave={save} />
+      ) : route.screen === 'windup' ? (
+        <WindupActivity saved={saved} onSave={save} />
       ) : (
         <Library
           level={lastLevel}

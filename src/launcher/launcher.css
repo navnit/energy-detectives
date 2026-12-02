@@ -1,35 +1,4 @@
-/* Elastic Launcher: the tries card, and the Explain questions. */
-
-.tries-card {
-  position: absolute;
-  top: 14px;
-  right: 18px;
-  padding: 10px 16px 8px;
-  border: 3px solid var(--ink);
-  border-radius: 16px;
-  background: var(--paper);
-  font-size: 16px;
-}
-
-.tries-card__title {
-  margin: 0 0 4px;
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.tries-card ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tries-card .tries__done {
-  font-weight: 700;
-}
+/* Elastic Launcher: the Explain questions. */
 
 .explain--launcher {
   align-items: center;

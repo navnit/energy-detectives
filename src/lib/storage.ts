@@ -6,6 +6,8 @@ import type { ApplianceId, RoundId, ThingId } from '../scan/model'
 import { CARD_ORDER, STORED_ORDER } from '../sort/model'
 import { SQUASH_ORDER } from '../launcher/model'
 import type { Squash } from '../launcher/model'
+import { TURN_OPTIONS } from '../windup/model'
+import type { Turns } from '../windup/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -63,6 +65,13 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 3, Wind-up Toy. */
+  windup: {
+    /** Numbers of turns let go with. */
+    tried: Turns[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -91,6 +100,7 @@ export const DEFAULT_SAVED: Saved = {
   scan: { scanned: [], named: [], solved: [], completed: false, clean: false },
   sort: { released: [], sorted: [], completed: false, clean: false },
   launcher: { tried: [], completed: false, clean: false },
+  windup: { tried: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -103,11 +113,12 @@ function freshSaved(): Saved {
     scan: { ...DEFAULT_SAVED.scan, scanned: [], named: [], solved: [] },
     sort: { ...DEFAULT_SAVED.sort, released: [], sorted: [] },
     launcher: { ...DEFAULT_SAVED.launcher, tried: [] },
+    windup: { ...DEFAULT_SAVED.windup, tried: [] },
   }
 }
 
 /** Keeps the known values from a stored list, once each, in the order they were stored. */
-function known<T extends string>(stored: unknown, allowed: readonly T[]): T[] {
+function known<T extends string | number>(stored: unknown, allowed: readonly T[]): T[] {
   if (!Array.isArray(stored)) return []
   return allowed.filter((v) => stored.includes(v)).sort((a, b) => stored.indexOf(a) - stored.indexOf(b))
 }
@@ -176,6 +187,11 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.launcher.completed = parsed.launcher.completed === true
     fresh.launcher.clean = parsed.launcher.clean === true
   }
+  if (isRecord(parsed.windup)) {
+    fresh.windup.tried = known(parsed.windup.tried, TURN_OPTIONS)
+    fresh.windup.completed = parsed.windup.completed === true
+    fresh.windup.clean = parsed.windup.clean === true
+  }
   return fresh
 }
 
@@ -189,16 +205,16 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher']
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
   const started =
     activity === 'ramp'
       ? saved.ramp.tested.length > 0
-      : activity === 'launcher'
-        ? saved.launcher.tried.length > 0
+      : activity === 'launcher' || activity === 'windup'
+        ? saved[activity].tried.length > 0
       : activity === 'scan'
         ? saved.scan.scanned.length + saved.scan.named.length + saved.scan.solved.length > 0
         : activity === 'sort'

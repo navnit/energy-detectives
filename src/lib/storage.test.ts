@@ -73,6 +73,7 @@ test('round trip', () => {
     scan: { scanned: ['lamp', 'battery'], named: ['football'], solved: ['fan'], completed: false, clean: false },
     sort: { released: ['band'], sorted: ['raised-ball'], completed: false, clean: false },
     launcher: { tried: ['lot'], completed: false, clean: false },
+    windup: { tried: [2], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -133,6 +134,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     scan: { scanned: ['apple'], named: ['soup'], solved: [], completed: false, clean: false },
     sort: { released: ['ball'], sorted: [], completed: false, clean: false },
     launcher: { tried: ['more'], completed: true, clean: false },
+    windup: { tried: [1, 3], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -143,6 +145,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     scan: { scanned: [], named: [], solved: [], completed: false, clean: false },
     sort: { released: [], sorted: [], completed: false, clean: false },
     launcher: { tried: [], completed: false, clean: false },
+    windup: { tried: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -271,4 +274,10 @@ test('Elastic Launcher progress keeps only squashes it knows, and counts as star
   expect(loaded.launcher).toEqual({ tried: ['lot'], completed: true, clean: true })
   expect(activityStatus(loaded, 'launcher')).toBe('alone')
   expect(activityStatus(DEFAULT_SAVED, 'launcher')).toBe('not-tried')
+})
+
+test('Wind-up Toy progress keeps only one, two or three turns', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, windup: { tried: [3, 7, '1', 3, 1], completed: false, clean: false } })))
+  expect(loaded.windup).toEqual({ tried: [3, 1], completed: false, clean: false })
+  expect(activityStatus(loaded, 'windup')).toBe('practising')
 })

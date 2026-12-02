@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Six activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), Scan the Town, Level 2 (`src/scan/`), and in Level 3, Waiting or Happening? (`src/sort/`: let four stored things go, then sort cards into waiting and happening now) the Ramp Challenge (`src/ramp/`), and the Elastic Launcher (`src/launcher/`: squash a spring, the car stops short, on the mat or past it; distances 1 : 2 : 3 like the Ramp), plus the activity library (`src/library/`). Within a level, `ACTIVITIES` order is the recommended order: Waiting or Happening? comes before the Ramp because it teaches stored versus in action and the word "potential", which the Ramp's lens relies on. The eight planned levels are being built in order.
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Seven activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), Scan the Town, Level 2 (`src/scan/`), and in Level 3, Waiting or Happening? (`src/sort/`: let four stored things go, then sort cards into waiting and happening now) the Ramp Challenge (`src/ramp/`), and the Elastic Launcher (`src/launcher/`: squash a spring, the car stops short, on the mat or past it; distances 1 : 2 : 3 like the Ramp) and the Wind-up Toy (`src/windup/`: wind a robot one to three turns; Explain has the first multi-tile question and asks where the winding energy came from), plus the activity library (`src/library/`). Within a level, `ACTIVITIES` order is the recommended order: Waiting or Happening? comes before the Ramp because it teaches stored versus in action and the word "potential", which the Ramp's lens relies on. The eight planned levels are being built in order.
 
 ## Commands
 
@@ -55,7 +55,7 @@ The Ramp Challenge in particular:
 
 After adding or rewording any spoken line:
 
-1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for the Level 1 hunts, `allScanLines()` for Scan the Town, `allSortLines()` for Waiting or Happening?, `allLauncherLines()` for the Elastic Launcher), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
+1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for the Level 1 hunts, `allScanLines()` for Scan the Town, `allSortLines()` for Waiting or Happening?, `allLauncherLines()` for the Elastic Launcher, `allWindupLines()` for the Wind-up Toy), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
 2. Record: `sh scripts/voice/record-all.sh --only-missing` (needs an Apple Silicon Mac and `uv`; runs Qwen3-TTS locally through mlx-audio, about 9 GB of models on first use). It records several takes per line, transcribes each back and keeps the calmest take with every word right. Lines it flags need a listen.
 
 Voices are described in words in `scripts/voice/voices.json`; `scripts/voice/design.py <name>` makes a reference recording from a description. `said_as` in that file gives alternative punctuation for lines that came out rushed.
@@ -76,7 +76,7 @@ Science:
 - Level 1 uses no scientific names at all: only what energy can be seen to do (it moved, it lit up, it made a sound, it got warmer, it changed shape).
 - What a thing does is drawn in plain ink until the child has named or found it, and only then takes its colour. Colour is the reward for noticing, never a clue to the answer.
 - A thing at rest is never said to have no energy: "Nothing is happening there right now."
-- In Level 3 (the Ramp and the Elastic Launcher) the lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in that lens. Level 2 is the exception on purpose: its lens teaches the names, and Level 3 makes the child use them.
+- In Level 3 (the Ramp, the Elastic Launcher and the Wind-up Toy) the lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in that lens. Level 2 is the exception on purpose: its lens teaches the names, and Level 3 makes the child use them.
 - A battery is not electrical energy: it stores chemical energy, which a working circuit carries away electrically.
 - The lens shows stored energy only for starts the child has already tested.
 - Cool particles still jiggle, more slowly. Never show them still.

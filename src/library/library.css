@@ -355,7 +355,8 @@
   font-weight: 400;
 }
 
-/* A level with three or more open activities: rows of three smaller cards, "coming soon" below them. */
+/* A level with three or more open activities: compact cards, a small picture beside the words,
+   in rows of three, with what is still to come below. Two rows fit the stage. */
 .library__activities--many {
   flex-direction: column;
   gap: 14px;
@@ -373,20 +374,32 @@
 }
 
 .library__activities--many .card {
-  height: 276px;
+  height: 214px;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 64px auto 1fr auto;
 }
 
 .library__activities--many .card__picture {
-  height: 88px;
+  height: 64px;
+}
+
+.library__activities--many .card__picture svg {
+  height: 56px;
 }
 
 .library__activities--many .card__title {
-  margin-top: 10px;
-  font-size: 21px;
+  margin-top: 8px;
+  font-size: 20px;
 }
 
 .library__activities--many .card__about {
+  margin-top: 4px;
   font-size: 16px;
+}
+
+.library__activities--many .status {
+  margin-bottom: 10px;
 }
 
 .library__activities--many .soon {
@@ -395,7 +408,6 @@
 
 .library__activities--many .soon ul {
   flex-direction: row;
-  display: flex;
   flex-wrap: wrap;
   gap: 4px 20px;
 }

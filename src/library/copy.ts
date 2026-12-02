@@ -42,10 +42,10 @@ export const ACTIVITIES: Activity[] = [
   { id: 'evidence', level: 1, title: 'Evidence Hunt', about: 'Tap, watch and work out what energy can do.', href: '#/evidence', saved: 'evidence' },
   { id: 'kitchen', level: 1, title: 'Kitchen Clues', about: 'Spot the same five clues at home.', href: '#/kitchen', saved: 'kitchen' },
   { id: 'scan', level: 2, title: 'Scan the Town', about: 'Scan things with the lens and learn the names of energy.', href: '#/scan', saved: 'scan' },
-  { id: 'sort', level: 3, title: 'Waiting or Happening?', about: 'Let stored energy go, then sort: waiting or happening?', href: '#/sort', saved: 'sort' },
+  { id: 'sort', level: 3, title: 'Waiting or Happening?', about: 'Let still things go, then sort the cards.', href: '#/sort', saved: 'sort' },
   { id: 'ramp', level: 3, title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp', saved: 'ramp' },
   { id: 'launcher', level: 3, title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.', href: '#/launcher', saved: 'launcher' },
-  { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.' },
+  { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.', href: '#/windup', saved: 'windup' },
   { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.' },
   { id: 'fuel', level: 3, title: 'Fuel for the Detective', about: "Choose food for a detective's run." },
 ]
