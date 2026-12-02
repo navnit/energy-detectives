@@ -232,18 +232,55 @@ test.each([
   ['High', 2, 1],
   ['Medium', 1, 1],
 ] as const)('rolling down from %s, the blocks are shared between stored and moving, and none go missing', async (start, left, moving) => {
-  // The child counted the blocks at the top. Here they can count the same number, some now moving.
-  await lensAfter(start)
-  await tap('Rolling down')
-  const stored = screen.getByTestId('down-stored')
-  expect(stored.querySelectorAll('[data-block="stored"]')).toHaveLength(left)
-  expect(stored.querySelectorAll('[data-block="gone"]')).toHaveLength(moving)
-  expect(screen.getByTestId('down-moving').querySelectorAll('[data-block="moving"]')).toHaveLength(moving)
-})
+    // The child counted the blocks at the top. Here they can count the same number, some now moving.
+    await lensAfter(start)
+    await tap('Rolling down')
+    const stored = screen.getByTestId('down-stored')
+    expect(stored.querySelectorAll('[data-block="stored"]')).toHaveLength(left)
+    expect(stored.querySelectorAll('[data-block="gone"]')).toHaveLength(moving)
+    expect(screen.getByTestId('down-moving').querySelectorAll('[data-block="moving"]')).toHaveLength(moving)
+  },
+)
 
 test('rolling down from Low, its one block is shown half stored and half moving', async () => {
   await lensAfter('Low')
   await tap('Rolling down')
   expect(screen.getByTestId('down-stored').querySelectorAll('[data-block="stored"][data-half]')).toHaveLength(1)
   expect(screen.getByTestId('down-moving').querySelectorAll('[data-block="moving"][data-half]')).toHaveLength(1)
+})
+
+// The same blocks are carried along the track to the stop, so none ever go missing ------------
+
+const count = (testId: string, block: string) =>
+  screen.getByTestId(testId).querySelectorAll(`[data-block="${block}"]`).length
+
+test.each([
+  ['High', 3],
+  ['Medium', 2],
+] as const)('on the rough track from %s, one block of moving has turned into warming', async (start, blocks) => {
+  await lensAfter(start)
+  await tap('On the rough track')
+  expect(count('track-moving', 'moving')).toBe(blocks - 1)
+  expect(count('track-moving', 'gone')).toBe(1)
+  expect(count('track-warming', 'warming')).toBe(1)
+})
+
+test.each([
+  ['High', 3],
+  ['Medium', 2],
+] as const)('stopped after %s, every block is warming and none is missing', async (start, blocks) => {
+  await lensAfter(start)
+  await tap('Stopped')
+  expect(count('stopped-moving', 'moving')).toBe(0)
+  expect(count('stopped-moving', 'gone')).toBe(blocks)
+  expect(count('stopped-warming', 'warming')).toBe(blocks)
+})
+
+test('from Low, its one block is half moving and half warming on the track, and all warming at the stop', async () => {
+  await lensAfter('Low')
+  await tap('On the rough track')
+  expect(screen.getByTestId('track-moving').querySelectorAll('[data-block="moving"][data-half]')).toHaveLength(1)
+  expect(screen.getByTestId('track-warming').querySelectorAll('[data-block="warming"][data-half]')).toHaveLength(1)
+  await tap('Stopped')
+  expect(count('stopped-warming', 'warming')).toBe(1)
 })

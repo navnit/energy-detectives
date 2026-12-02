@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { COPY, START_LABEL, testItToSee } from './copy'
 import { Ball } from './LabScene'
-import { KINK, START_ORDER, STARTS, simulateRun, stopCentre } from './model'
+import { KINK, START_ORDER, STARTS, stopCentre } from './model'
 import type { Point, StartId } from './model'
 import type { Moment } from './state'
 
@@ -29,8 +29,7 @@ const STYLE = {
   plain: { fill: '#1B2C4A', stroke: PALE, round: false },
 }
 
-const labelWidth = ([title, sub]: readonly [string, string]) =>
-  Math.max(sub.length * 7.9, title.length * 10.6) + 40
+const labelWidth = ([title, sub]: readonly [string, string]) => Math.max(sub.length * 7.9, title.length * 10.6) + 40
 
 interface LabelProps {
   x: number
@@ -91,56 +90,74 @@ function alongRamp(from: Point, drop: number): Point {
   return { x: from.x + drop * run, y: from.y + drop }
 }
 
+const BLOCK = { w: 36, h: 24, gap: 8 }
+const BLOCK_COLOUR = { stored: TEAL, moving: GREEN, warming: RED }
+
+interface BlockRowProps {
+  testId: string
+  at: Point
+  kind: keyof typeof BLOCK_COLOUR
+  /** Blocks of this kind now. Low has a single block, so this can be a half. */
+  full: number
+  /** Blocks that were this kind and have turned into something else: dashed outlines. */
+  gone?: number
+}
+
 /**
- * The blocks counted at the top, shared out on the way down: the ones still stored are teal
- * rectangles, the ones turned into moving are green pills, and a dashed outline marks where
- * each moving one used to be. The count stays the same, so nothing goes missing.
+ * A row of energy blocks beside a lens label: the same blocks the child counted at the top.
+ * Stored blocks are rectangles; moving and warming ones are pills. A dashed outline marks a
+ * block that has turned into another kind, so the count never drops and nothing goes missing.
  */
-function SharedBlocks({
-  blocks,
-  turned,
-  storedAt,
-  movingAt,
-}: {
-  blocks: number
-  turned: number
-  storedAt: Point
-  movingAt: Point
-}) {
-  const w = 36
-  const h = 24
-  const gap = 8
-  const half = turned < 1
-  const left = blocks - turned
-  const gone = { fill: 'none', stroke: TEAL, strokeWidth: 2.5, strokeDasharray: '5 4' }
+function BlockRow({ testId, at, kind, full, gone = 0 }: BlockRowProps) {
+  const { w, h, gap } = BLOCK
+  const colour = BLOCK_COLOUR[kind]
+  const rx = kind === 'stored' ? 5 : h / 2
+  const pieces: { size: number; solid: boolean }[] = []
+  const add = (amount: number, solid: boolean) => {
+    for (let i = 0; i < Math.floor(amount); i++) pieces.push({ size: 1, solid })
+    if (amount % 1) pieces.push({ size: amount % 1, solid })
+  }
+  add(full, true)
+  add(gone, false)
+  let x = at.x
   return (
-    <g>
-      <g data-testid="down-stored">
-        {half ? (
-          <>
-            <rect data-block="stored" data-half="" x={storedAt.x} y={storedAt.y} width={w / 2} height={h} rx="5" fill={TEAL} />
-            <rect data-block="gone" data-half="" x={storedAt.x + w / 2 + 1} y={storedAt.y + 1.5} width={w / 2 - 2.5} height={h - 3} rx="4" {...gone} />
-          </>
+    <g data-testid={testId}>
+      {pieces.map(({ size, solid }, i) => {
+        const half = size < 1
+        // A half of a pill is drawn a little wider, so it still reads as a pill and not a dot.
+        const width = half ? w / 2 + (kind === 'stored' ? 0 : 6) : w
+        const left = x
+        x += width + (half && i + 1 < pieces.length && !pieces[i + 1].solid ? 2 : gap)
+        const halfMark = half ? { 'data-half': '' } : {}
+        return solid ? (
+          <rect
+            key={i}
+            data-block={kind}
+            {...halfMark}
+            x={left}
+            y={at.y}
+            width={width}
+            height={h}
+            rx={Math.min(rx, width / 2)}
+            fill={colour}
+          />
         ) : (
-          Array.from({ length: blocks }, (_, i) => {
-            const x = storedAt.x + i * (w + gap)
-            return i < left ? (
-              <rect key={i} data-block="stored" x={x} y={storedAt.y} width={w} height={h} rx="5" fill={TEAL} />
-            ) : (
-              <rect key={i} data-block="gone" x={x + 1.5} y={storedAt.y + 1.5} width={w - 3} height={h - 3} rx="4" {...gone} />
-            )
-          })
-        )}
-      </g>
-      <g data-testid="down-moving">
-        {half ? (
-          <rect data-block="moving" data-half="" x={movingAt.x} y={movingAt.y} width={w / 2 + 6} height={h} rx={h / 2} fill={GREEN} />
-        ) : (
-          Array.from({ length: turned }, (_, i) => (
-            <rect key={i} data-block="moving" x={movingAt.x + i * (w + gap)} y={movingAt.y} width={w} height={h} rx={h / 2} fill={GREEN} />
-          ))
-        )}
-      </g>
+          <rect
+            key={i}
+            data-block="gone"
+            {...halfMark}
+            x={left + 1.5}
+            y={at.y + 1.5}
+            width={width - 3}
+            height={h - 3}
+            rx={Math.min(rx, width / 2) - 1}
+            fill="none"
+            stroke={colour}
+            strokeWidth="2.5"
+            strokeDasharray="5 4"
+          />
+        )
+      })}
     </g>
   )
 }
@@ -207,9 +224,7 @@ function Particles({ cx, warm }: { cx: number; warm: boolean }) {
       {DOTS.map(([dx, dy], i) => {
         const x = cx + dx
         const y = cy + dy
-        const marks = warm
-          ? `M${x + 11} ${y - 8}q5 8 0 16M${x - 11} ${y - 8}q-5 8 0 16`
-          : `M${x + 11} ${y - 4}q3 4 0 8`
+        const marks = warm ? `M${x + 11} ${y - 8}q5 8 0 16M${x - 11} ${y - 8}q-5 8 0 16` : `M${x + 11} ${y - 4}q3 4 0 8`
         return (
           <g key={i}>
             <path d={marks} fill="none" stroke={RED} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.75" />
@@ -360,15 +375,15 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
     )
   }
 
-  const run = simulateRun(lastRun)
   const from = STARTS[lastRun].centre
   const { labels } = COPY.lens
+  // Each stop shows the ball where one block of energy has turned into the next kind. Low has
+  // only one block, so there it is half and half.
+  const { blocks } = STARTS[lastRun]
+  const turned = blocks === 1 ? 0.5 : 1
 
   if (moment === 'down') {
-    // The ball has dropped by one block's worth of height, so one block of stored energy has
-    // turned into moving. Low has only one block, so it drops half of that: half and half.
-    const { blocks } = STARTS[lastRun]
-    const turned = blocks === 1 ? 0.5 : 1
+    // The ball has dropped by one block's worth of height, so one block of stored energy is moving.
     const ball = alongRamp(from, turned * BLOCK_HEIGHT)
     const roll = Math.hypot(ball.x - from.x, ball.y - from.y) / 18
     const storedW = labelWidth(labels.storedLess)
@@ -386,13 +401,22 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
         <Ball centre={ball} roll={roll} dimmed />
         <Label x={560} y={120} lines={labels.storedLess} kind="stored" />
         <Label x={560} y={214} lines={labels.movingFaster} kind="moving" />
-        <SharedBlocks blocks={blocks} turned={turned} storedAt={{ x: 560 + storedW + 14, y: 141 }}
-          movingAt={{ x: 560 + movingW + 14, y: 235 }} />
+        <BlockRow
+          testId="down-stored"
+          kind="stored"
+          at={{ x: 560 + storedW + 14, y: 141 }}
+          full={blocks - turned}
+          gone={turned}
+        />
+        <BlockRow testId="down-moving" kind="moving" at={{ x: 560 + movingW + 14, y: 235 }} full={turned} />
       </g>
     )
   }
 
-  const onTrack = run.centreAt(run.kinkTime + (run.duration - run.kinkTime) / 2)
+  // On the track, one block of moving has turned into warming: each block of energy carries the
+  // ball the same distance along the rough track.
+  const end = stopCentre(lastRun)
+  const onTrack = { x: KINK.x + ((end.x - KINK.x) * turned) / blocks, y: KINK.y }
 
   if (moment === 'particles') {
     // The particles get this stop to themselves: nothing else is labelled, so the eye goes to them.
@@ -435,6 +459,12 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
       <WarmStrip toX={ball.x - (stopped ? 0 : 6)} faint={stopped} ids={ids} />
       <path d={`M${leaderX} 413V435`} stroke={RED} strokeWidth="2.5" strokeLinecap="round" />
       <Label x={476} y={435} lines={below} kind="warming" />
+      <BlockRow
+        testId={stopped ? 'stopped-warming' : 'track-warming'}
+        kind="warming"
+        at={{ x: 476 + labelWidth(below) + 14, y: 456 }}
+        full={stopped ? blocks : turned}
+      />
       {!stopped && <Streaks at={ball} blur={blur} />}
       <ellipse cx={ball.x} cy="401" rx="17" ry="6" fill={RED} fillOpacity={stopped ? 0.6 : 0.9} filter={blur} />
       <Ball centre={ball} dimmed />
@@ -445,6 +475,14 @@ export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOver
         strokeLinecap="round"
       />
       <Label x={aboveX} y={283} lines={above} kind={stopped ? 'plain' : 'moving'} />
+      <BlockRow
+        testId={stopped ? 'stopped-moving' : 'track-moving'}
+        kind="moving"
+        // Once stopped, the label sits near the flag, so the outlines go on its other side.
+        at={{ x: stopped ? aboveX - 14 - blocks * (BLOCK.w + BLOCK.gap) + BLOCK.gap : aboveX + aboveW + 14, y: 304 }}
+        full={stopped ? 0 : blocks - turned}
+        gone={stopped ? blocks : turned}
+      />
     </g>
   )
 }
