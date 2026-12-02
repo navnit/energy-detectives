@@ -223,3 +223,14 @@ test('"New student" clears Evidence Hunt as well', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Clear them' }))
   expect(JSON.parse(window.localStorage.getItem('energy-detectives')!).evidence).toEqual({ tried: [], spotted: [], completed: false, clean: false })
 })
+
+test('Kitchen Clues opens from Level 1 and comes back to it', async () => {
+  render(<App />)
+  await follow(/Kitchen Clues/)
+  expect(await screen.findByRole('heading', { name: 'Kitchen Clues' })).toBeInTheDocument()
+  await userEvent.click(within(screen.getByRole('group', { name: 'Things to try' })).getByRole('button', { name: 'Timer' }))
+  await tap('It made a sound')
+  await follow('Back to the activity library')
+  expect(await screen.findByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Practising with clues')
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Not tried yet')
+})

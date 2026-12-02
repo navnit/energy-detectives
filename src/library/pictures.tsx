@@ -13,6 +13,16 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M118 22v-8" />
     </>
   ),
+  kitchen: (
+    <>
+      <path d="M24 64h152" />
+      <path d="M52 30h44v22q0 6-6 6H58q-6 0-6-6z" fill="#FFFFFF" />
+      <path d="M96 36h22" strokeWidth="4" />
+      <path d="M62 22q5-6 0-12M74 20q5-6 0-12M86 22q5-6 0-12" />
+      <circle cx="146" cy="42" r="16" fill="#FFFFFF" />
+      <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
+    </>
+  ),
   ramp: (
     <>
       <path d="M40 62V18l56 44z" fill="#FFFFFF" />

@@ -1,5 +1,5 @@
-import { KIND_ORDER, OBJECT_ORDER } from '../evidence/model'
-import type { Kind, ObjectId } from '../evidence/model'
+import { KIND_ORDER, SETTINGS } from '../evidence/model'
+import type { Kind, SettingKey } from '../evidence/model'
 import { START_ORDER } from '../ramp/model'
 import type { StartId } from '../ramp/model'
 
@@ -26,16 +26,23 @@ export interface Saved {
     /** The latest completion used no clue and had no wrong Check. */
     clean: boolean
   }
-  /** Level 1, Evidence Hunt. */
-  evidence: {
-    /** Things tried in the first picture whose evidence card was picked correctly. */
-    tried: ObjectId[]
-    /** Kinds of evidence found in the second picture. */
-    spotted: Kind[]
-    completed: boolean
-    clean: boolean
-  }
+  /** Level 1, Evidence Hunt (the playground). */
+  evidence: HuntProgress
+  /** Level 1, Kitchen Clues. */
+  kitchen: HuntProgress
 }
+
+/** How far a child has got with one of the Level 1 hunts. */
+export interface HuntProgress {
+  /** Things tried in the first picture whose evidence card was picked correctly. */
+  tried: string[]
+  /** Kinds of evidence found in the second picture. */
+  spotted: Kind[]
+  completed: boolean
+  clean: boolean
+}
+
+const HUNTS: SettingKey[] = ['evidence', 'kitchen']
 
 const KEY = 'energy-detectives'
 
@@ -47,6 +54,7 @@ export const DEFAULT_SAVED: Saved = {
   motion: 'full',
   ramp: { tested: [], completed: false, clean: false },
   evidence: { tried: [], spotted: [], completed: false, clean: false },
+  kitchen: { tried: [], spotted: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -55,6 +63,7 @@ function freshSaved(): Saved {
     ...DEFAULT_SAVED,
     ramp: { ...DEFAULT_SAVED.ramp, tested: [] },
     evidence: { ...DEFAULT_SAVED.evidence, tried: [], spotted: [] },
+    kitchen: { ...DEFAULT_SAVED.kitchen, tried: [], spotted: [] },
   }
 }
 
@@ -101,11 +110,14 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.ramp.completed = parsed.ramp.completed === true
     fresh.ramp.clean = parsed.ramp.clean === true
   }
-  if (isRecord(parsed.evidence)) {
-    fresh.evidence.tried = known(parsed.evidence.tried, OBJECT_ORDER)
-    fresh.evidence.spotted = known(parsed.evidence.spotted, KIND_ORDER)
-    fresh.evidence.completed = parsed.evidence.completed === true
-    fresh.evidence.clean = parsed.evidence.clean === true
+  for (const hunt of HUNTS) {
+    const stored = parsed[hunt]
+    if (!isRecord(stored)) continue
+    // Each hunt keeps only its own things: a playground thing is not a kitchen thing.
+    fresh[hunt].tried = known(stored.tried, SETTINGS[hunt].objectOrder)
+    fresh[hunt].spotted = known(stored.spotted, KIND_ORDER)
+    fresh[hunt].completed = stored.completed === true
+    fresh[hunt].clean = stored.clean === true
   }
   return fresh
 }
@@ -120,12 +132,12 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'evidence'
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'ramp']
+export type ActivityKey = 'ramp' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'ramp']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
-  const started = activity === 'ramp' ? saved.ramp.tested.length > 0 : saved.evidence.tried.length + saved.evidence.spotted.length > 0
+  const started = activity === 'ramp' ? saved.ramp.tested.length > 0 : saved[activity].tried.length + saved[activity].spotted.length > 0
   if (!started) return 'not-tried'
   const progress = saved[activity]
   return progress.completed && progress.clean ? 'alone' : 'practising'

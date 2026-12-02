@@ -1,7 +1,8 @@
-import { allEvidenceLines, evidenceLine } from './copy'
+import { KITCHEN_COPY, PLAYGROUND_COPY, allEvidenceLines, evidenceLine, settingLines } from './copy'
 import { OBJECT_ORDER } from './model'
 import type { ObjectId } from './model'
-import { evidenceReducer, initialEvidenceState } from './state'
+import { KITCHEN } from './model'
+import { evidenceReducer, initialEvidenceState, makeEvidenceReducer } from './state'
 import type { EvidenceAction, EvidenceState } from './state'
 
 const run = (actions: EvidenceAction[], from: EvidenceState = initialEvidenceState()) => actions.reduce(evidenceReducer, from)
@@ -188,7 +189,7 @@ test('reset forgets everything', () => {
 })
 
 test('every line the guide can say in this activity is in the list that gets recorded', () => {
-  const lines = allEvidenceLines()
+  const lines = settingLines(PLAYGROUND_COPY)
   expect(new Set(lines).size).toBe(lines.length)
   const said = new Set<string>()
   const walk = (state: EvidenceState, actions: EvidenceAction[]) =>
@@ -216,4 +217,53 @@ test('every line the guide can say in this activity is in the list that gets rec
   walk(atSay(), [...answer('does')])
   expect([...said].filter((line) => !lines.includes(line))).toEqual([])
   expect(lines.filter((line) => !said.has(line))).toEqual([])
+})
+
+// The kitchen hunt: the same rules with its own things and wording ----------------------------
+
+const kitchen = makeEvidenceReducer(KITCHEN, KITCHEN_COPY)
+const cook = (actions: EvidenceAction[], from: EvidenceState = initialEvidenceState()) => actions.reduce(kitchen, from)
+const kitchenLine = (state: EvidenceState) => evidenceLine(state, KITCHEN_COPY)
+
+test('the kitchen hunt opens with its own invitation', () => {
+  expect(kitchenLine(initialEvidenceState())).toBe('Tap something in the kitchen and see what happens.')
+})
+
+test.each([
+  ['whisk', 'movement', 'Yes. The whisk moved round and round. Moving is evidence of energy.'],
+  ['tap', 'movement', 'Yes. The water moved. Moving is evidence of energy.'],
+  ['fridge', 'light', 'Yes. The fridge lit up inside. Light is evidence of energy.'],
+  ['timer', 'sound', 'Yes. The timer made a sound. Sound is evidence of energy.'],
+  ['pan', 'warming', 'Yes. The pan got warmer. Warming is evidence of energy.'],
+  ['sponge', 'shape', 'Yes. The sponge changed shape. A change of shape is evidence of energy.'],
+] as const)('in the kitchen the %s shows %s', (object, kind, line) => {
+  const s = cook([{ type: 'act', object }, { type: 'pickCard', kind }])
+  expect(s.tried).toEqual([object])
+  expect(kitchenLine(s)).toBe(line)
+})
+
+test('the kitchen has its own things to find, five doing something and three at rest', () => {
+  const s = cook([
+    { type: 'goStep', step: 'find' },
+    { type: 'tapSpot', spot: 'chair' },
+    ...(['fan', 'lights', 'clock', 'toaster', 'dough'] as const).map((spot) => ({ type: 'tapSpot' as const, spot })),
+  ])
+  expect(s.spotted).toEqual(['movement', 'light', 'sound', 'warming', 'shape'])
+  expect(s.wrongChecks).toBe(1)
+})
+
+test('the kitchen closes with a new case: light with nothing moving', () => {
+  const at = cook([{ type: 'goStep', step: 'say' }])
+  expect(kitchenLine(at)).toBe('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?')
+  const wrong = cook([{ type: 'chooseSay', answer: 'moving' }, { type: 'checkSay' }], at)
+  expect(kitchenLine(wrong)).toBe('Movement is only one kind of evidence. What is the fridge doing?')
+  const right = cook([{ type: 'chooseSay', answer: 'does' }, { type: 'checkSay' }], at)
+  expect(right.completed).toBe(true)
+  expect(kitchenLine(right)).toBe('Yes. Light is evidence of energy, even when nothing moves.')
+})
+
+test('the lines to record cover both hunts with nothing said twice', () => {
+  const all = allEvidenceLines()
+  expect(new Set(all).size).toBe(all.length)
+  for (const line of [...settingLines(PLAYGROUND_COPY), ...settingLines(KITCHEN_COPY)]) expect(all).toContain(line)
 })

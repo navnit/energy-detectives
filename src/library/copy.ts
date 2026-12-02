@@ -25,7 +25,7 @@ export const LEVELS: Level[] = [
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'evidence' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -40,6 +40,7 @@ export interface Activity {
 /** Every activity, built or not, in the order a child is recommended to try them. */
 export const ACTIVITIES: Activity[] = [
   { id: 'evidence', level: 1, title: 'Evidence Hunt', about: 'Tap, watch and work out what energy can do.', href: '#/evidence', saved: 'evidence' },
+  { id: 'kitchen', level: 1, title: 'Kitchen Clues', about: 'Spot the same five clues at home.', href: '#/kitchen', saved: 'kitchen' },
   { id: 'ramp', level: 3, title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp', saved: 'ramp' },
   { id: 'launcher', level: 3, title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.' },
   { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.' },

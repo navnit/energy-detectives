@@ -224,3 +224,21 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+@keyframes stir {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-9deg); }
+  75% { transform: rotate(9deg); }
+}
+
+.go-stir { animation: stir 0.6s ease-in-out 6; }
+
+.activity--calm .go-stir {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-stir {
+    animation: none;
+  }
+}

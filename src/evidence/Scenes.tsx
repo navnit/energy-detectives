@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { EV } from './copy'
-import { SPOT_KIND } from './model'
+import { PLAYGROUND } from './model'
 import type { Kind, ObjectId, SpotId } from './model'
 
 /**
@@ -10,11 +9,11 @@ import type { Kind, ObjectId, SpotId } from './model'
  * so colour is the reward for noticing, never a clue to the answer.
  */
 
-const INK = '#14202E'
-const LIGHT = '#F7F9FC'
-const MID = '#B7C3D4'
-const DARK = '#586D90'
-const DARKER = '#3B4D6C'
+export const INK = '#14202E'
+export const LIGHT = '#F7F9FC'
+export const MID = '#B7C3D4'
+export const DARK = '#586D90'
+export const DARKER = '#3B4D6C'
 
 /** The colour each kind of evidence has once found: the colour its energy has in later levels. */
 export const KIND_COLOUR: Record<Kind, string> = {
@@ -58,7 +57,18 @@ export const SPOT_ACROSS: SpotId[] = ['roundabout', 'ball', 'lamp', 'radio', 'mu
 
 export type ThingState = 'idle' | 'acting' | 'found'
 
-const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+export const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+/** What a picture is given: which thing is acting, what has been found, and its description in words. */
+export interface TrySceneProps {
+  active: string | null
+  tried: string[]
+  label: string
+}
+export interface FindSceneProps {
+  spotted: Kind[]
+  label: string
+}
 
 function Backdrop({ children, label, tree = false }: { children: ReactNode; label: string; tree?: boolean }) {
   return (
@@ -92,7 +102,7 @@ function Backdrop({ children, label, tree = false }: { children: ReactNode; labe
 }
 
 /** One thing in a picture: its state decides whether it is doing something and in what colour. */
-function Thing({ id, state, children }: { id: string; state: ThingState; children: ReactNode }) {
+export function Thing({ id, state, children }: { id: string; state: ThingState; children: ReactNode }) {
   return (
     <g data-thing={id} data-state={state} stroke={INK} strokeWidth="2.5" {...line}>
       {children}
@@ -229,9 +239,9 @@ const TRY: Record<ObjectId, (p: { state: ThingState }) => ReactNode> = {
 }
 
 /** The first picture: six things to try. */
-export function TryScene({ active, tried }: { active: ObjectId | null; tried: ObjectId[] }) {
+export function TryScene({ active, tried, label }: TrySceneProps) {
   return (
-    <Backdrop label={EV.scene.tryIt}>
+    <Backdrop label={label}>
       {(Object.keys(TRY) as ObjectId[]).map((id) => {
         const Draw = TRY[id]
         // A thing shows its colour once found. While it is the one being asked about, it acts in ink.
@@ -243,15 +253,15 @@ export function TryScene({ active, tried }: { active: ObjectId | null; tried: Ob
 }
 
 /** The second picture: five things doing something and three at rest. */
-export function FindScene({ spotted }: { spotted: Kind[] }) {
+export function FindScene({ spotted, label }: FindSceneProps) {
   const fx = (kind: Kind) => (spotted.includes(kind) ? KIND_COLOUR[kind] : INK)
   const state = (id: SpotId): ThingState => {
-    const kind = SPOT_KIND[id]
+    const kind = PLAYGROUND.spotKind[id]
     return kind === null ? 'idle' : spotted.includes(kind) ? 'found' : 'acting'
   }
   const lit = spotted.includes('light')
   return (
-    <Backdrop label={EV.scene.findIt} tree>
+    <Backdrop label={label} tree>
       <Thing id="roundabout" state={state('roundabout')}>
         {/* A playground roundabout: a disc on the ground, a hub, and hooped handrails to hold. */}
         <ellipse cx="140" cy="388" rx="72" ry="11" fill={MID} />

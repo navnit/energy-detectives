@@ -649,6 +649,46 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 8. Level 1, Kitchen Clues: the same hunt in a second setting ----------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await h.link(/Kitchen Clues/).click()
+  check(await h.sees('Tap something in the kitchen and see what happens.'), 'Kitchen Clues opens on "Try it"')
+  await h.targets('kitchen: try it')
+  await h.fits('kitchen: try it')
+  const thing = async (name) => {
+    await h.settle()
+    await page.getByRole('group', { name: 'Things to try' }).getByRole('button', { name }).click()
+  }
+  for (const [name, card] of [[/^Fridge/, 'It lit up'], [/^Tap/, 'It moved'], [/^Whisk/, 'It moved'], [/^Timer/, 'It made a sound'], [/^Pan/, 'It got warmer'], [/^Sponge/, 'It changed shape']]) {
+    await thing(name)
+    await h.tap(card)
+  }
+  check(await h.sees('Evidence found: 5 of 5 kinds'), 'all five kinds of evidence are found in the kitchen')
+  await h.shot('p8-kitchen-try')
+  await h.tap('Next')
+  await h.targets('kitchen: find it')
+  await h.fits('kitchen: find it')
+  for (const name of [/^Fan/, /^Fairy lights/, /^Alarm clock/, /^Toaster/, /^Dough/]) await h.tap(name)
+  check(await h.sees('Found: 5 of 5 kinds'), 'all five kinds are found in the second kitchen picture')
+  await h.shot('p8-kitchen-find')
+  await h.tap('Next')
+  check(await h.sees('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?'), 'the kitchen closes with a new case')
+  await h.textSizes('kitchen: say it')
+  await h.tap('Yes. Light is evidence of energy.')
+  await h.tap('Check')
+  check(await h.sees('Case closed'), 'the right answer closes the kitchen case')
+  await h.link('Back to the library').click()
+  check(await h.sees('Can do alone'), 'a clean run of Kitchen Clues is saved as done alone')
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('energy-detectives')))
+  check(saved.kitchen.completed && saved.evidence.tried.length === 0, 'Kitchen Clues is saved separately from Evidence Hunt')
+  check(h.problems.length === 0, `kitchen run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 await browser.close()
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
 process.exit(failures === 0 ? 0 : 1)

@@ -10,6 +10,7 @@ test.each([
   ['#/evidence', { screen: 'evidence' }],
   ['#/evidence/', { screen: 'evidence' }],
   ['#/evidence/demo', { screen: 'library' }],
+  ['#/kitchen', { screen: 'kitchen' }],
   ['#/nonsense', { screen: 'library' }],
   ['#/ramp/other', { screen: 'library' }],
 ])('parseRoute(%j)', (hash, route) => {

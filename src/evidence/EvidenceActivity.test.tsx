@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EvidenceActivity } from './EvidenceActivity'
+import { KITCHEN_PACK } from './packs'
 
 beforeEach(() => window.localStorage.clear())
 
@@ -276,4 +277,52 @@ test('what the child is looking for stays on screen after a miss', async () => {
   expect(screen.getByText('Looking for: something moving')).toBeInTheDocument()
   await tap(/^Roundabout/)
   expect(screen.getByText('Looking for: something giving out light')).toBeInTheDocument()
+})
+
+// The second hunt runs on the same screen with the kitchen's things ---------------------------
+
+test('Kitchen Clues shows its own six things and saves under its own name', async () => {
+  render(<EvidenceActivity pack={KITCHEN_PACK} />)
+  expect(screen.getByRole('heading', { name: 'Kitchen Clues' })).toBeInTheDocument()
+  expect(screen.getByText('Tap something in the kitchen and see what happens.')).toBeInTheDocument()
+  expect(things().getAllByRole('button').map((b) => b.textContent)).toEqual(['Fridge', 'Tap', 'Whisk', 'Timer', 'Pan', 'Sponge'])
+  await userEvent.click(things().getByRole('button', { name: 'Fridge' }))
+  await userEvent.click(cards().getByRole('button', { name: 'It lit up' }))
+  expect(screen.getByText('Yes. The fridge lit up inside. Light is evidence of energy.')).toBeInTheDocument()
+  expect(stored().kitchen.tried).toEqual(['fridge'])
+  expect(stored().evidence.tried).toEqual([])
+})
+
+test('Kitchen Clues has eight things to search and its own closing question', async () => {
+  render(<EvidenceActivity pack={KITCHEN_PACK} />)
+  await tap('2 Find it')
+  const spots = within(screen.getByRole('group', { name: 'Things in the room' }))
+  expect(spots.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    'Fan',
+    'Chair',
+    'Broom',
+    'Fairy lights',
+    'Alarm clock',
+    'Toaster',
+    'Dough',
+    'Fruit bowl',
+  ])
+  await tap(/^Broom/)
+  expect(screen.getByText('Nothing is happening there right now. That does not mean it has no energy.')).toBeInTheDocument()
+  await tap('3 Say it')
+  expect(screen.getByText('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?')).toBeInTheDocument()
+  await tap('Yes. Light is evidence of energy.')
+  await tap('Check')
+  expect(screen.getByTestId('done')).toHaveTextContent('You found out: energy shows itself in many ways, not only by movement.')
+})
+
+test('the kitchen notebook asks before clearing Kitchen Clues, by name', async () => {
+  render(<EvidenceActivity pack={KITCHEN_PACK} />)
+  await userEvent.click(things().getByRole('button', { name: 'Pan' }))
+  await userEvent.click(cards().getByRole('button', { name: 'It got warmer' }))
+  await tap('Notebook')
+  const notebook = within(screen.getByRole('dialog', { name: 'Detective notebook' }))
+  expect(notebook.getByText('Warming: pan')).toBeInTheDocument()
+  await userEvent.click(notebook.getByRole('button', { name: 'Start this activity again' }))
+  expect(notebook.getByText('Clear the tries and the notebook for Kitchen Clues? This cannot be undone.')).toBeInTheDocument()
 })

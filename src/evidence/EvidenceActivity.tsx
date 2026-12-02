@@ -7,13 +7,15 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
 import { SHARED } from '../ui/shared-copy'
-import { EV, KIND_CARD, KIND_NAME, OBJECT_LABEL, SAY_LABEL, SAY_ORDER, SPOT_LABEL, STEP_LABEL, evidenceLine } from './copy'
+import { HUNT, KIND_CARD, KIND_NAME, STEP_LABEL, evidenceLine } from './copy'
 import './evidence.css'
-import { KIND_ORDER, OBJECT_KIND, OBJECT_ORDER, SPOT_KIND, kindsFound, nextToSpot } from './model'
+import { KIND_ORDER, kindsFound, nextToSpot } from './model'
 import type { Kind } from './model'
-import { FindScene, KIND_COLOUR, KindIcon, OBJECT_ACROSS, OBJECT_BOX, SPOT_ACROSS, SPOT_BOX, TryScene } from './Scenes'
+import { PLAYGROUND_PACK } from './packs'
+import type { HuntPack } from './packs'
+import { KIND_COLOUR, KindIcon } from './Scenes'
 import type { Box } from './Scenes'
-import { evidenceReducer, initialEvidenceState } from './state'
+import { initialEvidenceState } from './state'
 import type { EvidenceAction, Step } from './state'
 
 const STEPS: Step[] = ['try', 'find', 'say']
@@ -38,19 +40,22 @@ function Collection({ found, label }: { found: Kind[]; label: string }) {
 }
 
 interface EvidenceActivityProps {
+  /** Which hunt this is: its things, wording, rules and pictures. The playground unless told otherwise. */
+  pack?: HuntPack
   /** Progress so far. Left out, it is read from the browser's storage. */
   saved?: Saved
   /** Called with new progress as evidence is found and when the hunt is completed. */
   onSave?: (saved: Saved) => void
 }
 
-/** Level 1: tap things to see what energy can do, find the same evidence elsewhere, then say how energy is spotted. */
-export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: EvidenceActivityProps) {
+/** A Level 1 hunt: tap things to see what energy can do, find the same evidence elsewhere, then answer one question. */
+export function EvidenceActivity({ pack = PLAYGROUND_PACK, saved: savedProp, onSave = saveSaved }: EvidenceActivityProps) {
+  const { key, setting, copy } = pack
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(evidenceReducer, undefined, () =>
-    initialEvidenceState({ tried: opened.evidence.tried, spotted: opened.evidence.spotted }),
+  const [state, rawDispatch] = useReducer(pack.reducer, undefined, () =>
+    initialEvidenceState({ tried: opened[key].tried, spotted: opened[key].spotted }),
   )
-  const [completedBefore, setCompletedBefore] = useState(opened.evidence.completed)
+  const [completedBefore, setCompletedBefore] = useState(opened[key].completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
@@ -71,19 +76,19 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
   const latest = useRef(opened)
   useEffect(() => {
     const before = latest.current
-    const evidence = {
+    const progress = {
       tried: state.tried,
       spotted: state.spotted,
-      completed: state.completed || before.evidence.completed,
-      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before.evidence.clean,
+      completed: state.completed || before[key].completed,
+      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before[key].clean,
     }
-    if (JSON.stringify(evidence) === JSON.stringify(before.evidence)) return
-    latest.current = { ...before, evidence }
+    if (JSON.stringify(progress) === JSON.stringify(before[key])) return
+    latest.current = { ...before, [key]: progress }
     onSave(latest.current)
-  }, [onSave, state.tried, state.spotted, state.completed, state.usedClue, state.wrongChecks])
+  }, [key, onSave, state.tried, state.spotted, state.completed, state.usedClue, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'evidence')
+    latest.current = withoutActivityProgress(latest.current, key)
     onSave(latest.current)
     setCompletedBefore(false)
     rawDispatch({ type: 'reset' })
@@ -91,14 +96,14 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
     setRestarts((n) => n + 1)
   }
 
-  const line = evidenceLine(state)
+  const line = evidenceLine(state, copy)
   const voice = useGuideVoice(line, opened.readAloud)
   const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
 
   const { step, active, tried, spotted } = state
-  const found = kindsFound(tried)
+  const found = kindsFound(tried, setting)
   const asking = active !== null && !tried.includes(active)
-  const allTried = tried.length === OBJECT_ORDER.length
+  const allTried = tried.length === setting.objectOrder.length
   const target = nextToSpot(spotted)
   const done = state.say.checked === 'right'
   const wrongSay = state.say.checked === 'wrong' ? state.say.answer : null
@@ -112,7 +117,7 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
   return (
     <div className={`activity${opened.motion === 'calm' ? ' activity--calm' : ''}`}>
       <ActivityHeader
-        title={EV.title}
+        title={copy.title}
         steps={STEPS.map((id) => ({ id, label: STEP_LABEL[id] }))}
         current={step}
         done={doneSteps}
@@ -124,20 +129,20 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
       {step === 'try' && (
         <>
           <div className="activity__scene">
-            <TryScene active={active} tried={tried} />
-            <div role="group" aria-label={EV.try.thingsLabel}>
-              {OBJECT_ACROSS.map((id) => (
+            <pack.TryScene active={active} tried={tried} label={copy.scene.tryIt} />
+            <div role="group" aria-label={HUNT.try.thingsLabel}>
+              {pack.objectAcross.map((id) => (
                 <button
                   key={id}
                   type="button"
                   className={`thing${tried.includes(id) ? ' thing--found' : ''}`}
-                  style={over(OBJECT_BOX[id])}
+                  style={over(pack.objectBox[id])}
                   aria-pressed={active === id}
                   onClick={() => dispatch({ type: 'act', object: id })}
                 >
                   <span className="thing__label">
                     {tried.includes(id) && <TickIcon />}
-                    {OBJECT_LABEL[id]}
+                    {copy.objectLabel[id]}
                     {tried.includes(id) && <span className="visually-hidden">, found</span>}
                   </span>
                 </button>
@@ -147,7 +152,7 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
           <div className="activity__bottom">
             <div className="controls controls--spread">
               {asking ? (
-                <div role="group" aria-label={EV.try.cardsLabel} className="cards5">
+                <div role="group" aria-label={HUNT.try.cardsLabel} className="cards5">
                   {KIND_ORDER.map((kind) => (
                     <button
                       key={kind}
@@ -157,16 +162,16 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
                     >
                       <KindIcon kind={kind} />
                       <span>{KIND_CARD[kind]}</span>
-                      {state.wrongCard === kind && <span className="mark mark--wrong">{EV.try.notThis}</span>}
+                      {state.wrongCard === kind && <span className="mark mark--wrong">{HUNT.try.notThis}</span>}
                     </button>
                   ))}
                 </div>
               ) : (
-                <Collection found={found} label={EV.try.found(found.length)} />
+                <Collection found={found} label={HUNT.try.found(found.length)} />
               )}
               {allTried && !asking && (
                 <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'find' })}>
-                  {EV.try.next}
+                  {HUNT.try.next}
                   <NextIcon />
                 </ChunkyButton>
               )}
@@ -178,10 +183,10 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
       {step === 'find' && (
         <>
           <div className="activity__scene">
-            <FindScene spotted={spotted} />
-            <div role="group" aria-label={EV.find.thingsLabel}>
-              {SPOT_ACROSS.map((id) => {
-                const kind = SPOT_KIND[id]
+            <pack.FindScene spotted={spotted} label={copy.scene.findIt} />
+            <div role="group" aria-label={copy.findThingsLabel}>
+              {pack.spotAcross.map((id) => {
+                const kind = setting.spotKind[id]
                 const isFound = kind !== null && spotted.includes(kind)
                 const missed = state.lastSpot === id && state.spotResult !== 'right'
                 return (
@@ -189,17 +194,17 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
                     key={id}
                     type="button"
                     className={`thing${isFound ? ' thing--found' : ''}`}
-                    style={over(SPOT_BOX[id])}
+                    style={over(pack.spotBox[id])}
                     data-spot={id}
                     data-state={isFound ? 'found' : 'waiting'}
                     onClick={() => dispatch({ type: 'tapSpot', spot: id })}
                   >
                     <span className="thing__label">
                       {isFound && <TickIcon />}
-                      {SPOT_LABEL[id]}
+                      {copy.spotLabel[id]}
                       {isFound && <span className="visually-hidden">, found</span>}
                     </span>
-                    {missed && <span className="mark mark--wrong thing__miss">{EV.try.notThis}</span>}
+                    {missed && <span className="mark mark--wrong thing__miss">{HUNT.try.notThis}</span>}
                   </button>
                 )
               })}
@@ -207,12 +212,12 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
           </div>
           <div className="activity__bottom">
             <div className="controls controls--spread">
-              <Collection found={spotted} label={EV.find.found(spotted.length)} />
+              <Collection found={spotted} label={HUNT.find.found(spotted.length)} />
               {/* The goal stays put while the guide's line changes to feedback. */}
-              {target !== null && <p className="looking-for">{EV.find.lookingFor(target)}</p>}
+              {target !== null && <p className="looking-for">{HUNT.find.lookingFor(target)}</p>}
               {target === null && (
                 <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'say' })}>
-                  {EV.find.next}
+                  {HUNT.find.next}
                   <NextIcon />
                 </ChunkyButton>
               )}
@@ -238,15 +243,15 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
                   <TickIcon />
                 </span>
                 <div>
-                  <p className="done__title">{EV.say.doneTitle}</p>
-                  <p className="done__found">{EV.say.doneFound}</p>
+                  <p className="done__title">{HUNT.say.doneTitle}</p>
+                  <p className="done__found">{copy.say.doneFound}</p>
                 </div>
               </div>
             )}
           </div>
           <div className="activity__bottom activity__bottom--tray">
-            <div role="group" aria-label={EV.say.answersLabel} className="answers">
-              {SAY_ORDER.map((id) => (
+            <div role="group" aria-label={HUNT.say.answersLabel} className="answers">
+              {copy.say.order.map((id) => (
                 <button
                   key={id}
                   type="button"
@@ -256,8 +261,8 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
                   onClick={() => dispatch({ type: 'chooseSay', answer: id })}
                 >
                   {state.say.answer === id && <TickIcon />}
-                  <span>{SAY_LABEL[id]}</span>
-                  {wrongSay === id && <span className="mark mark--wrong">{EV.say.notThis}</span>}
+                  <span>{copy.say.answers[id]}</span>
+                  {wrongSay === id && <span className="mark mark--wrong">{HUNT.say.notThis}</span>}
                 </button>
               ))}
             </div>
@@ -270,7 +275,7 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
               )}
               {done ? (
                 <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-                  {EV.say.backToLibrary}
+                  {HUNT.say.backToLibrary}
                 </ChunkyButton>
               ) : (
                 <ChunkyButton size="big" variant="primary" disabled={state.say.answer === null} onClick={() => dispatch({ type: 'checkSay' })}>
@@ -284,18 +289,18 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
 
       {notebookOpen && (
         <NotebookFrame
-          activity={EV.title}
+          activity={copy.title}
           somethingToClear={tried.length + spotted.length > 0 || completed}
           onClose={() => setNotebookOpen(false)}
           onRestart={restart}
         >
-          <h3 id="evidence-found">{EV.notebook.evidence}</h3>
+          <h3 id="evidence-found">{HUNT.notebook.evidence}</h3>
           <ul aria-labelledby="evidence-found" className="tries__list">
             {KIND_ORDER.map((kind) => {
-              const where = tried.filter((object) => OBJECT_KIND[object] === kind).map((object) => OBJECT_LABEL[object].toLowerCase())
+              const where = tried.filter((object) => setting.objectKind[object] === kind).map((object) => copy.objectLabel[object].toLowerCase())
               return (
                 <li key={kind} className={where.length > 0 ? 'tries__done' : undefined}>
-                  {KIND_NAME[kind]}: {where.length > 0 ? where.join(', ') : EV.notebook.notYet}
+                  {KIND_NAME[kind]}: {where.length > 0 ? where.join(', ') : HUNT.notebook.notYet}
                 </li>
               )
             })}
@@ -303,7 +308,7 @@ export function EvidenceActivity({ saved: savedProp, onSave = saveSaved }: Evide
           {completed && (
             <div className="dialog__section">
               <p>
-                <strong>{EV.notebook.finding}</strong>
+                <strong>{copy.finding}</strong>
               </p>
             </div>
           )}

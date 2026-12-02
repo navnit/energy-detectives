@@ -61,6 +61,11 @@ test('a new child starts at Level 1, with Evidence Hunt to try next', () => {
   expect(card).toHaveAttribute('href', '#/evidence')
   expect(card).toHaveTextContent('Try this next')
   expect(card).toHaveTextContent('Not tried yet')
+  // Level 1 has a second hunt in a new setting. Only the first is marked to try next.
+  const second = screen.getByRole('link', { name: /Kitchen Clues/ })
+  expect(second).toHaveAttribute('href', '#/kitchen')
+  expect(second).toHaveTextContent('Spot the same five clues at home.')
+  expect(second).not.toHaveTextContent('Try this next')
   expect(screen.queryByRole('list', { name: 'Coming soon' })).not.toBeInTheDocument()
 })
 
@@ -85,7 +90,7 @@ test('choosing Level 3 shows its activity and what is still to come there', asyn
 test('nothing in the library looks tappable unless it opens something', () => {
   // Dead ends cost attention: only built levels, their activities and the grown-ups button can be pressed.
   show()
-  expect(screen.getAllByRole('link')).toHaveLength(1)
+  expect(screen.getAllByRole('link')).toHaveLength(2)
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
     'Grown-ups· press and hold',
     '1Find the Evidence',
@@ -100,9 +105,16 @@ test('the library can open on the level the child just came from', () => {
 })
 
 test('only one activity is marked "Try this next": the first one not yet done alone', () => {
-  const done = { tried: ['bell' as const], spotted: ['light' as const], completed: true, clean: true }
+  const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
   show({ ...DEFAULT_SAVED, evidence: done })
-  // Level 1 is finished, so the library opens on Level 3 and points at the Ramp Challenge.
+  // With the first hunt done, the second is the one to try next.
+  expect(screen.getByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Try this next')
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
+})
+
+test('with all of Level 1 done alone, the library opens on Level 3 and points at the Ramp Challenge', () => {
+  const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
+  show({ ...DEFAULT_SAVED, evidence: done, kitchen: { ...done, tried: ['pan'] } })
   expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
   expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Try this next')
   fireEvent.click(level(/Find the Evidence/))

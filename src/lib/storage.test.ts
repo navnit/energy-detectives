@@ -69,6 +69,7 @@ test('round trip', () => {
     motion: 'calm',
     ramp: { tested: ['low', 'high'], completed: true, clean: true },
     evidence: { tried: ['bell', 'torch'], spotted: ['movement'], completed: false, clean: false },
+    kitchen: { tried: ['tap'], spotted: [], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -125,12 +126,14 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     motion: 'calm',
     ramp: { tested: ['medium', 'high'], completed: true, clean: true },
     evidence: { tried: ['football'], spotted: ['movement', 'light'], completed: true, clean: false },
+    kitchen: { tried: ['pan'], spotted: [], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
     ...used,
     ramp: { tested: [], completed: false, clean: false },
     evidence: { tried: [], spotted: [], completed: false, clean: false },
+    kitchen: { tried: [], spotted: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -195,4 +198,29 @@ test('clearing one activity leaves the other alone', () => {
   expect(withoutActivityProgress(used, 'evidence').evidence).toEqual(DEFAULT_SAVED.evidence)
   expect(withoutActivityProgress(used, 'ramp').evidence).toEqual(used.evidence)
   expect(activityStatus(used, 'ramp')).toBe(rampStatus(used))
+})
+
+test('Kitchen Clues progress is saved separately from Evidence Hunt', () => {
+  expect(loadSaved(holding(null)).kitchen).toEqual({ tried: [], spotted: [], completed: false, clean: false })
+  const stored = JSON.stringify({
+    v: 1,
+    evidence: { tried: ['bell'], spotted: [], completed: false, clean: false },
+    kitchen: { tried: ['whisk', 'bell', 'pan'], spotted: ['light', 'sound'], completed: true, clean: true },
+  })
+  const loaded = loadSaved(holding(stored))
+  // A playground thing is not a kitchen thing, so it is dropped from the kitchen's list.
+  expect(loaded.kitchen).toEqual({ tried: ['whisk', 'pan'], spotted: ['light', 'sound'], completed: true, clean: true })
+  expect(activityStatus(loaded, 'kitchen')).toBe('alone')
+  expect(activityStatus(loaded, 'evidence')).toBe('practising')
+})
+
+test('clearing for a new student clears Kitchen Clues too, and clearing one hunt leaves the other', () => {
+  const used: Saved = {
+    ...DEFAULT_SAVED,
+    evidence: { tried: ['bell'], spotted: [], completed: false, clean: false },
+    kitchen: { tried: ['whisk'], spotted: ['movement'], completed: false, clean: false },
+  }
+  expect(withoutProgress(used).kitchen).toEqual(DEFAULT_SAVED.kitchen)
+  expect(withoutActivityProgress(used, 'kitchen').evidence).toEqual(used.evidence)
+  expect(withoutActivityProgress(used, 'evidence').kitchen).toEqual(used.kitchen)
 })

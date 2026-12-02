@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Two activities are built so far: Evidence Hunt, Level 1 (`src/evidence/`), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Three activities are built so far: Evidence Hunt and Kitchen Clues, Level 1 (both in `src/evidence/`: one hunt, two settings), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
 
 ## Commands
 
@@ -28,6 +28,10 @@ Run the play-through for anything touching focus, audio, layout or dialogs. jsdo
 **Logic is separate from drawing.** Everything a test can check without a screen is a pure module; components only draw state and dispatch actions.
 
 **Each activity is a folder with the same parts:** `model.ts` (what is in it), `state.ts` (one reducer for the whole activity, including a `memory` of what the child has done), `copy.ts` (all wording, the function that picks the guide's line, and the list of every line that can be spoken), and an `…Activity.tsx` that wires the reducer to saving, voice, focus and the screens. What every activity shares lives in `src/ui/activity.tsx`: the header with its steps, the guide's row and voice (`useGuideVoice`), focus handling (`useFocusOnGuide`) and the notebook frame with "Start this activity again". Shared wording is in `src/ui/shared-copy.ts`; shared layout styles are in `src/styles/activity.css`.
+
+The two Level 1 hunts share one screen (`EvidenceActivity`) and one set of rules (`makeEvidenceReducer`). Each is a `HuntPack` in `src/evidence/packs.ts`: its things and what each shows (`model.ts`), its wording (`copy.ts`), and its two pictures (`Scenes.tsx`, `KitchenScenes.tsx`). A third setting would be a third pack.
+
+Check new drawings in close-up, not at screen size (a 2x clipped screenshot of each object, idle and acting). Several first drafts did not read as the thing they were meant to be.
 
 To add an activity: add its key and progress shape to `src/lib/storage.ts` (`Saved`, `ActivityKey`, `activityStatus`, validation in `loadSaved`), a route in `src/lib/route.ts` and `App.tsx`, an entry with `href` and `saved` in `ACTIVITIES` in `src/library/copy.ts`, its lines in `allVoiceLines()`, and a section in `scripts/playthrough.mjs`.
 

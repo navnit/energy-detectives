@@ -1,6 +1,6 @@
 # Energy Detectives
 
-A science game about energy for primary school children. Two activities are built so far: Evidence Hunt (Level 1) and the Ramp Challenge (Level 3, with a teacher demo mode), opened from the activity library.
+A science game about energy for primary school children. Three activities are built so far: Evidence Hunt and Kitchen Clues (Level 1) and the Ramp Challenge (Level 3, with a teacher demo mode), opened from the activity library.
 
 - **Run it:** `npm install`, then `npm run dev` and open the address it prints.
 - **Test it:** `npm test` (rules and screens) and `npm run typecheck`.

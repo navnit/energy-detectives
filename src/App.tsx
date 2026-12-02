@@ -7,12 +7,13 @@ import type { Saved } from './lib/storage'
 import { LIBRARY } from './library/copy'
 import { Library } from './library/Library'
 import { EvidenceActivity } from './evidence/EvidenceActivity'
+import { KITCHEN_PACK, PLAYGROUND_PACK } from './evidence/packs'
 import { RampActivity } from './ramp/RampActivity'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const levelOf = (route: Route): number | undefined => (route.screen === 'ramp' ? 3 : route.screen === 'evidence' ? 1 : undefined)
+const levelOf = (route: Route): number | undefined => (route.screen === 'ramp' ? 3 : route.screen === 'library' ? undefined : 1)
 
 export default function App() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
@@ -55,8 +56,14 @@ export default function App() {
       {route.screen === 'ramp' ? (
         // The key gives demo mode and normal play separate, fresh activity state.
         <RampActivity key={route.demo ? 'demo' : 'play'} demo={route.demo} saved={saved} onSave={save} />
-      ) : route.screen === 'evidence' ? (
-        <EvidenceActivity saved={saved} onSave={save} />
+      ) : route.screen === 'evidence' || route.screen === 'kitchen' ? (
+        // The key gives each hunt its own, fresh activity state.
+        <EvidenceActivity
+          key={route.screen}
+          pack={route.screen === 'kitchen' ? KITCHEN_PACK : PLAYGROUND_PACK}
+          saved={saved}
+          onSave={save}
+        />
       ) : (
         <Library
           level={lastLevel}

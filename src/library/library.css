@@ -226,12 +226,18 @@
   gap: 28px;
 }
 
+/* Activity cards sit side by side, so a level with two activities fits on the screen. */
 .cards {
   list-style: none;
   margin: 0;
   padding: 0;
-  width: 320px;
   flex: none;
+  display: flex;
+  gap: 16px;
+}
+
+.cards > li {
+  width: 320px;
 }
 
 /* What is still to come: a plain list, with nothing that looks like a button. */
