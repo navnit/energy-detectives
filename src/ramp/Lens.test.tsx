@@ -31,7 +31,7 @@ async function lensAfter(...starts: ('Low' | 'Medium' | 'High')[]) {
   return view
 }
 
-const MOMENTS = ['At the top', 'Rolling down', 'On the rough track', 'Stopped']
+const MOMENTS = ['At the top', 'Rolling down', 'On the rough track', 'Zoom in', 'Stopped']
 
 test('with nothing tested, all three starts read "test it to see" and no blocks are drawn', async () => {
   await lensAfter()
@@ -97,17 +97,17 @@ test.each([
       'the ball rolls along',
       'Warming',
       'track and ball, just a little',
-      'Zoomed in: a model of the tiny particles',
-      'Warm track',
-      'jiggling faster',
-      'Cool track',
-      'still jiggling, more slowly',
     ],
     'The rough track rubs on the ball. The rubbing slows the ball and warms the track.',
   ],
   [
+    'Zoom in',
+    ['Zoomed in: a model of the tiny particles', 'Warm track', 'jiggling faster', 'Cool track', 'still jiggling, more slowly'],
+    'Zoom in. Everything is made of tiny particles that jiggle. On the warm track they jiggle faster.',
+  ],
+  [
     'Stopped',
-    ['Stopped', 'the ball is not moving now', 'Warmer', 'track, ball and air, just a little', 'Cool track', 'still jiggling, more slowly'],
+    ['Stopped', 'the ball is not moving now', 'Warmer', 'track, ball and air, just a little'],
     'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.',
   ],
 ])('the %s moment shows its labels and guide line', async (moment, labels, guide) => {
@@ -119,18 +119,67 @@ test.each([
   expect(screen.getByText(guide)).toBeInTheDocument()
 })
 
-test('both particle views jiggle on the track and stopped moments, and are absent before', async () => {
-  await lensAfter('Medium')
-  expect(screen.queryByTestId('particles-warm')).not.toBeInTheDocument()
-  await tap('Rolling down')
-  expect(screen.queryByTestId('particles-warm')).not.toBeInTheDocument()
-  for (const moment of ['On the rough track', 'Stopped']) {
+test('the particles have a stop of their own, and nothing jiggles on any other stop', async () => {
+  // Jiggling in the corner of the eye pulls attention away from the line being read.
+  const { container } = await lensAfter('Medium')
+  for (const moment of MOMENTS.filter((m) => m !== 'Zoom in')) {
     await tap(moment)
-    const warm = screen.getByTestId('particles-warm').querySelectorAll('circle.jig-fast')
-    const cool = screen.getByTestId('particles-cool').querySelectorAll('circle.jig-slow')
-    expect(warm.length).toBeGreaterThanOrEqual(5)
-    expect(cool.length).toBe(warm.length)
+    expect(screen.queryByTestId('particles-warm')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('.jig-fast, .jig-slow')).toHaveLength(0)
   }
+  await tap('Zoom in')
+  const warm = screen.getByTestId('particles-warm').querySelectorAll('circle.jig-fast')
+  const cool = screen.getByTestId('particles-cool').querySelectorAll('circle.jig-slow')
+  expect(warm.length).toBeGreaterThanOrEqual(5)
+  expect(cool.length).toBe(warm.length)
+})
+
+test('no stop of the lens shows more than ten labels in the picture', async () => {
+  const { container } = await lensAfter('Medium', 'High')
+  for (const moment of MOMENTS) {
+    await tap(moment)
+    expect(container.querySelectorAll('svg.lab text').length, moment).toBeLessThanOrEqual(10)
+  }
+})
+
+test('one main button walks through the stops in order, and only the last offers the story', async () => {
+  // The biggest button must lead through the science, not past it.
+  await lensAfter('Medium')
+  expect(screen.getByText('1 of 5: At the top')).toBeInTheDocument()
+  for (const [i, moment] of MOMENTS.slice(1).entries()) {
+    expect(screen.queryByRole('button', { name: 'Tell the energy story' })).not.toBeInTheDocument()
+    await tap('Next')
+    expect(screen.getByRole('button', { name: moment })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(`${i + 2} of 5: ${moment}`)).toBeInTheDocument()
+  }
+  expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Tell the energy story' })).toHaveClass('chunky--primary')
+})
+
+test('with nothing tested, the main button sends the child to choose a start', async () => {
+  await lensAfter()
+  expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+  await tap('Choose a start')
+  expect(screen.getByRole('button', { name: '1 Predict' })).toHaveAttribute('aria-current', 'step')
+})
+
+test('the jiggle can be watched again', async () => {
+  // It stops by itself after a few seconds, so there is a way to see it once more.
+  await lensAfter('Medium')
+  expect(screen.queryByRole('button', { name: 'Watch them jiggle again' })).not.toBeInTheDocument()
+  await tap('Zoom in')
+  const before = screen.getByTestId('particles-warm')
+  await tap('Watch them jiggle again')
+  expect(screen.getByTestId('particles-warm')).not.toBe(before)
+})
+
+test('with calm movement nothing in the lens is set to move, and there is no replay button', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, motion: 'calm' }))
+  const { container } = await lensAfter('Medium')
+  expect(container.querySelector('.activity')).toHaveClass('activity--calm')
+  await tap('Zoom in')
+  expect(screen.getByTestId('particles-warm')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Watch them jiggle again' })).not.toBeInTheDocument()
 })
 
 test('the chip "Lens on: this view is a model" is shown on every moment', async () => {
@@ -157,6 +206,7 @@ test('the lens replays the most recent try', async () => {
 
 test('"Tell the energy story" goes to Explain', async () => {
   await lensAfter('Medium')
+  await tap('Stopped')
   await tap('Tell the energy story')
   expect(screen.getByRole('button', { name: '4 Explain' })).toHaveAttribute('aria-current', 'step')
 })

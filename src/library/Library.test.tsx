@@ -13,12 +13,12 @@ const VOICES = [
 const onVoiceChange = vi.fn()
 
 function show(saved: Saved = DEFAULT_SAVED, voices = VOICES) {
-  const onSupportChange = vi.fn()
+  const onSettingsChange = vi.fn()
   onVoiceChange.mockClear()
   render(
-    <Library saved={saved} onSupportChange={onSupportChange} voices={voices} voice="hazel" onVoiceChange={onVoiceChange} />,
+    <Library saved={saved} onSettingsChange={onSettingsChange} voices={voices} voice="hazel" onVoiceChange={onVoiceChange} />,
   )
-  return onSupportChange
+  return onSettingsChange
 }
 
 afterEach(() => vi.useRealTimers())
@@ -126,18 +126,18 @@ test('holding Enter for 1.5 s opens the panel too', () => {
 
 function openPanel(saved?: Saved, voices = VOICES) {
   vi.useFakeTimers()
-  const onSupportChange = show(saved, voices)
+  const onSettingsChange = show(saved, voices)
   fireEvent.pointerDown(grownUps())
   act(() => vi.advanceTimersByTime(1500))
-  return { panel: within(screen.getByRole('dialog', { name: 'Grown-ups' })), onSupportChange }
+  return { panel: within(screen.getByRole('dialog', { name: 'Grown-ups' })), onSettingsChange }
 }
 
 test('the panel shows the current support setting and reports a change', () => {
-  const { panel, onSupportChange } = openPanel()
+  const { panel, onSettingsChange } = openPanel()
   expect(panel.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true')
   expect(panel.getByRole('button', { name: 'Reduced' })).toHaveAttribute('aria-pressed', 'false')
   fireEvent.click(panel.getByRole('button', { name: 'Reduced' }))
-  expect(onSupportChange).toHaveBeenCalledWith('reduced')
+  expect(onSettingsChange).toHaveBeenCalledWith({ support: 'reduced' })
 })
 
 test('the panel links to the teacher demo and can be closed', () => {
@@ -170,4 +170,22 @@ test('choosing a voice reports it', () => {
 test('with only one voice there is nothing to choose', () => {
   const { panel } = openPanel(undefined, VOICES.slice(0, 1))
   expect(panel.queryByRole('group', { name: 'Voice' })).not.toBeInTheDocument()
+})
+
+test('the panel has its own switches for reading aloud and for movement', () => {
+  const { panel, onSettingsChange } = openPanel()
+  const read = within(panel.getByRole('group', { name: 'Read aloud' }))
+  expect(read.getByRole('button', { name: 'Every line' })).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(read.getByRole('button', { name: 'When asked' }))
+  expect(onSettingsChange).toHaveBeenCalledWith({ readAloud: 'ask' })
+  const move = within(panel.getByRole('group', { name: 'Movement' }))
+  expect(move.getByRole('button', { name: 'On' })).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(move.getByRole('button', { name: 'Calm' }))
+  expect(onSettingsChange).toHaveBeenCalledWith({ motion: 'calm' })
+})
+
+test('the panel shows the saved read-aloud and movement choices', () => {
+  const { panel } = openPanel({ ...DEFAULT_SAVED, readAloud: 'ask', motion: 'calm' })
+  expect(panel.getByRole('button', { name: 'When asked' })).toHaveAttribute('aria-pressed', 'true')
+  expect(panel.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true')
 })

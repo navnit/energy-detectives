@@ -89,3 +89,13 @@ test('a roll that ends during the settle time is still recorded', async () => {
   await tap('Let it go')
   expect(screen.getByText('Medium: stopped short')).toBeInTheDocument()
 })
+
+test('a double tap on Next moves one stop along the lens, not two', async () => {
+  render(<RampActivity />)
+  await tap('Medium')
+  await tap('Let it go')
+  await tap('Look closer')
+  await pause()
+  await userEvent.dblClick(button('Next'))
+  expect(button('Rolling down')).toHaveAttribute('aria-pressed', 'true')
+})

@@ -141,7 +141,8 @@ test('the guide speaks in the chosen voice', async () => {
   window.location.hash = '#/ramp'
   const played = listenForClips()
   render(<App />)
-  await screen.findByRole('button', { name: 'Hear this again' })
+  // The first line starts by itself, so the speaker button is offering to stop it.
+  await screen.findByRole('button', { name: 'Stop talking' })
   expect(played[0]).toMatch(/\/voice\/meera\//)
 })
 
@@ -150,6 +151,7 @@ test('with no voice chosen, or one that no longer exists, the guide uses the usu
   window.location.hash = '#/ramp'
   const played = listenForClips()
   render(<App />)
-  await screen.findByRole('button', { name: 'Hear this again' })
+  // The first line starts by itself, so the speaker button is offering to stop it.
+  await screen.findByRole('button', { name: 'Stop talking' })
   expect(played[0]).toMatch(/\/voice\/hazel\//)
 })

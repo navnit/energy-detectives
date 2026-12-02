@@ -196,6 +196,20 @@
     "score": 0.5299999999999998
   },
   {
+    "text": "Zoom in. Everything is made of tiny particles that jiggle. On the warm track they jiggle faster.",
+    "file": "66a1770d0a15.m4a",
+    "seconds": 6.93,
+    "words_per_second": 2.54,
+    "pitch_hz": 180,
+    "pitch_movement": 3.66,
+    "wrong": 0,
+    "heard": "Zoom in. Everything is made of tiny particles that jiggle, on the warm track they jiggle faster.",
+    "take": 1,
+    "off_pitch": 1.0,
+    "good": true,
+    "score": 0.040000000000000036
+  },
+  {
     "text": "The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.",
     "file": "3b8af63e26ba.m4a",
     "seconds": 6.89,

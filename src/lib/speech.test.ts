@@ -1,4 +1,4 @@
-import { setClips, speak, speechAvailable, stopSpeaking } from './speech'
+import { isSpeaking, setClips, speak, speechAvailable, stopSpeaking } from './speech'
 
 function stubSpeech(voices: unknown[] = [{ name: 'Test voice' }]) {
   const calls: string[] = []
@@ -165,4 +165,31 @@ test('a browser that will not play before the first tap does not break the app',
   setClips(CLIPS, './voice/')
   expect(() => speak('Watch the ball.')).not.toThrow()
   await Promise.resolve()
+})
+
+test('speaking is true while a clip plays and false once it ends', () => {
+  const players = stubAudio()
+  setClips(CLIPS, './voice/')
+  expect(isSpeaking()).toBe(false)
+  speak('Watch the ball.')
+  expect(isSpeaking()).toBe(true)
+  players[0].listeners.ended()
+  expect(isSpeaking()).toBe(false)
+})
+
+test('speaking is false after stopSpeaking', () => {
+  stubAudio()
+  setClips(CLIPS, './voice/')
+  speak('Watch the ball.')
+  stopSpeaking()
+  expect(isSpeaking()).toBe(false)
+})
+
+test('an old clip ending does not switch off a newer one', () => {
+  const players = stubAudio()
+  setClips({ ...CLIPS, 'Next line.': 'def456.m4a' }, './voice/')
+  speak('Watch the ball.')
+  speak('Next line.')
+  players[0].listeners.ended?.()
+  expect(isSpeaking()).toBe(true)
 })

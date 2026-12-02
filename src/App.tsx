@@ -47,7 +47,7 @@ export default function App() {
       ) : (
         <Library
           saved={saved}
-          onSupportChange={(support) => save({ ...saved, support })}
+          onSettingsChange={(change) => save({ ...saved, ...change })}
           voices={VOICES}
           voice={voice}
           onVoiceChange={chooseVoice}

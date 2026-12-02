@@ -80,3 +80,15 @@ export const CloseIcon = () => (
     <path d="M6 6l12 12M18 6L6 18" />
   </svg>
 )
+
+export const StopIcon = () => (
+  <svg {...base} width="20" height="20" fill="currentColor" strokeWidth="2">
+    <rect x="6" y="6" width="12" height="12" rx="2" />
+  </svg>
+)
+
+export const NextIcon = () => (
+  <svg {...base} width="24" height="24" strokeWidth="3">
+    <path d="M5 12h13M12 6l6 6-6 6" />
+  </svg>
+)

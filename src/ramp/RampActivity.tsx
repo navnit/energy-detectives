@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { DEFAULT_SAVED, loadSaved, saveSaved } from '../lib/storage'
-import { speak, stopSpeaking, useSpeechAvailable } from '../lib/speech'
+import { speak, stopSpeaking, useSpeaking, useSpeechAvailable } from '../lib/speech'
 import type { Saved, Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Guide } from '../ui/Guide'
 import { useSettling } from '../ui/settle'
 import { StepPills } from '../ui/StepPills'
-import { BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
+import { AgainIcon, BackIcon, LensIcon, NotebookIcon } from '../ui/icons'
 import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel, testGuide } from './copy'
 import { ExplainStory } from './ExplainStory'
 import { ExplainWhy } from './ExplainWhy'
@@ -58,7 +58,11 @@ interface RampActivityProps {
 }
 
 export function RampActivity({ demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
-  const [opened] = useState(() => (demo ? DEFAULT_SAVED : (savedProp ?? loadSaved())))
+  const [opened] = useState(() => {
+    const saved = savedProp ?? loadSaved()
+    // A demo starts with no tries and saves nothing, but keeps how this device likes to read and move.
+    return demo ? { ...DEFAULT_SAVED, readAloud: saved.readAloud, motion: saved.motion } : saved
+  })
   const [state, rawDispatch] = useReducer(rampReducer, undefined, () =>
     initialRampState({ tested: opened.ramp.tested, hold: demo }),
   )
@@ -70,6 +74,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   const screenKey = [
     state.step,
     state.explainPart,
+    state.moment,
     state.running,
     state.story.checked === 'right',
     state.why.checked === 'right',
@@ -113,12 +118,18 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   const subLine = askingClass ? COPY.predict.demoTalk : undefined
   const spoken = subLine ? `${line} ${subLine}` : line
 
-  // With full support each new line is read aloud. With reduced support the child asks for it.
+  // Each new line is read aloud, unless this device is set to read only when asked.
+  // While a line is being read, the speaker button stops it.
   const canSpeak = useSpeechAvailable()
+  const speaking = useSpeaking()
+  const readAloud = opened.readAloud
   useEffect(() => {
-    if (canSpeak && support === 'full') speak(spoken)
-  }, [canSpeak, support, spoken])
+    if (canSpeak && readAloud === 'auto') speak(spoken)
+  }, [canSpeak, readAloud, spoken])
   useEffect(() => stopSpeaking, [])
+
+  const calm = opened.motion === 'calm'
+  const [jiggleRun, setJiggleRun] = useState(0)
 
   // Keep keyboard and screen-reader users in place. Opening another step moves focus to the
   // guide's line; so does a change that removed the button that was pressed.
@@ -143,6 +154,9 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
       badgerLabel={COPY.guideAlt}
       hearLabel={COPY.hearAgain}
       onHear={canSpeak ? () => speak(spoken) : undefined}
+      speaking={speaking}
+      stopLabel={COPY.stopTalking}
+      onStop={stopSpeaking}
     />
   )
 
@@ -153,7 +167,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   if (step === 'lens') {
     scene = (
       <LabScene {...view} dimmed labels={false} ariaLabel={lensSceneLabel(state.moment, tested, lastRun)}>
-        <LensOverlay moment={state.moment} tested={tested} lastRun={lastRun} />
+        <LensOverlay moment={state.moment} tested={tested} lastRun={lastRun} jiggleRun={jiggleRun} />
       </LabScene>
     )
   } else if (step === 'test' && lastRun !== null) {
@@ -184,7 +198,7 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
   }
 
   return (
-    <div className={`activity${step === 'lens' ? ' activity--lens' : ''}`}>
+    <div className={`activity${step === 'lens' ? ' activity--lens' : ''}${calm ? ' activity--calm' : ''}`}>
       {demo && (
         <TeacherBar
           support={support}
@@ -230,6 +244,13 @@ export function RampActivity({ demo = false, saved: savedProp, onSave = saveSave
           <div className="activity__scene">
             {scene}
             {step === 'test' && <TriesPanel tested={tested} />}
+            {step === 'lens' && state.moment === 'particles' && tested.length > 0 && !calm && (
+              // The jiggle stops by itself after a few seconds. This starts it again.
+              <ChunkyButton className="jiggle-again" onClick={() => setJiggleRun((n) => n + 1)}>
+                <AgainIcon />
+                {COPY.lens.jiggleAgain}
+              </ChunkyButton>
+            )}
           </div>
           <div className="activity__bottom">
             {guide}

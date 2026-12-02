@@ -17,6 +17,7 @@ export const MOMENT_LABEL: Record<Moment, string> = {
   top: 'At the top',
   down: 'Rolling down',
   track: 'On the rough track',
+  particles: 'Zoom in',
   stopped: 'Stopped',
 }
 
@@ -46,6 +47,7 @@ export const COPY = {
   stepsLabel: 'Steps',
   notebook: 'Notebook',
   hearAgain: 'Hear this again',
+  stopTalking: 'Stop talking',
   guideAlt: 'The guide, a badger detective holding a magnifying glass',
   scene: { roughTrack: 'Rough track', flag: 'Flag' },
   predict: {
@@ -74,6 +76,9 @@ export const COPY = {
     chip: 'Lens on: this view is a model',
     momentsLabel: 'Moments in the roll',
     tellStory: 'Tell the energy story',
+    next: 'Next',
+    stopOf: (n: number, total: number, name: string) => `${n} of ${total}: ${name}`,
+    jiggleAgain: 'Watch them jiggle again',
     nothingTested: 'Choose a start in step 1 and let the ball go. Then look closer.',
     storedTile: 'Stored energy, waiting',
     storedTileSub: 'More blocks mean more is waiting.',
@@ -86,6 +91,8 @@ export const COPY = {
       // These two lines give the reason the ball stops: the rough track rubs on it, and the
       // rubbing turns its moving energy into warming and sound until none is left.
       track: 'The rough track rubs on the ball. The rubbing slows the ball and warms the track.',
+      // Warm and cool particles both jiggle. Warm ones jiggle faster.
+      particles: 'Zoom in. Everything is made of tiny particles that jiggle. On the warm track they jiggle faster.',
       stopped:
         'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.',
     } satisfies Record<Moment, string>,
@@ -120,6 +127,9 @@ export const COPY = {
     clueEnd: 'Remember the jiggling particles on the track.',
     right: 'That is the story: stored energy at the top, movement on the way down, then warming and a little sound.',
     next: 'Next',
+    // Shown on the space itself, so the child can see which tile to change without reading the hint.
+    tryAnother: 'Try another tile',
+    rightMark: 'Right',
   },
   why: {
     guide: 'Why did the ball from High roll further?',
@@ -141,6 +151,10 @@ export const COPY = {
     clue: 'Count the blocks at the top for High and for Medium.',
     right: 'Yes. A higher start means more stored energy, so the ball can roll further.',
     backToLibrary: 'Back to the library',
+    notThis: 'Not this one',
+    // The ending: shown, not spoken. The guide's own line says the finding aloud.
+    doneTitle: 'Case closed',
+    doneFound: 'You found out: a higher start means more stored energy.',
   },
   clue: 'A clue',
   check: 'Check',
@@ -247,9 +261,11 @@ export function lensSceneLabel(moment: Moment, tested: StartId[], lastRun: Start
     case 'down':
       return `${lab} The ball is rolling down the ramp ${from}. The glow of stored energy around it is smaller, and green movement streaks trail behind it.`
     case 'track':
-      return `${lab} The ball ${from} is rolling along the rough track with green movement streaks behind it. A dashed outline at the start shows where stored energy was waiting. The track behind the ball glows red where it has warmed. ${PARTICLES}`
+      return `${lab} The ball ${from} is rolling along the rough track with green movement streaks behind it. A dashed outline at the start shows where stored energy was waiting. The track behind the ball glows red where it has warmed.`
+    case 'particles':
+      return `${lab} The ball ${from} is on the rough track, and the track behind it glows red where it has warmed. ${PARTICLES}`
     case 'stopped':
-      return `${lab} The ball ${from} has stopped on the rough track. The ball is not moving. The track it crossed glows faint red where it has warmed. ${PARTICLES}`
+      return `${lab} The ball ${from} has stopped on the rough track. The ball is not moving. The track it crossed glows faint red where it has warmed.`
   }
 }
 

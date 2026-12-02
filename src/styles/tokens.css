@@ -155,7 +155,7 @@ a {
 /* Pop-ups. A modal dialog is drawn above the page, outside the stage, so it applies the stage's scale itself. */
 
 .dialog {
-  width: 540px;
+  width: 680px;
   max-width: 90%;
   padding: 22px 26px 26px;
   border: 3px solid var(--ink);
@@ -211,10 +211,29 @@ a {
 
 .support {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
-/* Particles always jiggle: fast when warm, slowly when cool. The glow breathes. */
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 28px;
+}
+
+.setting h3 {
+  margin-top: 12px;
+}
+
+.setting .dialog__note {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* Particles jiggle: fast when warm, slowly when cool. The glow breathes.
+   Each runs for under five seconds and then rests, so nothing on screen moves for ever.
+   The static marks beside each particle still say "jiggling" once it has stopped. */
 
 @keyframes jig {
   0% { transform: translate(0, 0); }
@@ -240,15 +259,15 @@ a {
 }
 
 .jig-fast {
-  animation: jig 0.24s linear infinite;
+  animation: jig 0.24s linear 20;
 }
 
 .jig-slow {
-  animation: jig-small 1.6s ease-in-out infinite;
+  animation: jig-small 1.6s ease-in-out 3;
 }
 
 .warm-pulse {
-  animation: warm 2.6s ease-in-out infinite;
+  animation: warm 2.4s ease-in-out 2;
 }
 
 @media (prefers-reduced-motion: reduce) {

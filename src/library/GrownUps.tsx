@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Support } from '../lib/storage'
+import type { Saved } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Dialog } from '../ui/Dialog'
 import { LockIcon } from '../ui/icons'
@@ -9,17 +9,45 @@ import { LIBRARY } from './copy'
 /** How long the button must be held, so a child's stray tap does not open the settings. */
 export const HOLD_MS = 1500
 
+/** The device settings an adult can change: how much help, reading aloud, and movement. */
+export type Settings = Pick<Saved, 'support' | 'readAloud' | 'motion'>
+
 interface GrownUpsProps {
-  support: Support
-  onSupportChange: (support: Support) => void
+  settings: Settings
+  onSettingsChange: (change: Partial<Settings>) => void
   voices: VoiceInfo[]
   /** The voice in use. */
   voice: string
   onVoiceChange: (voice: string) => void
 }
 
+interface ChoiceProps<T extends string> {
+  label: string
+  options: [value: T, label: string][]
+  value: T
+  onChange: (value: T) => void
+  about?: string
+}
+
+/** One setting: a heading, its options as buttons, and a line saying what the chosen one does. */
+function Choice<T extends string>({ label, options, value, onChange, about }: ChoiceProps<T>) {
+  return (
+    <section className="setting">
+      <h3>{label}</h3>
+      <div role="group" aria-label={label} className="support">
+        {options.map(([option, text]) => (
+          <ChunkyButton key={option} selected={value === option} aria-pressed={value === option} onClick={() => onChange(option)}>
+            {text}
+          </ChunkyButton>
+        ))}
+      </div>
+      {about && <p className="dialog__note">{about}</p>}
+    </section>
+  )
+}
+
 /** The press-and-hold button for adults, and the settings it opens. */
-export function GrownUps({ support, onSupportChange, voices, voice, onVoiceChange }: GrownUpsProps) {
+export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceChange }: GrownUpsProps) {
   const [open, setOpen] = useState(false)
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -65,38 +93,47 @@ export function GrownUps({ support, onSupportChange, voices, voice, onVoiceChang
 
       {open && (
         <Dialog title={copy.title} closeLabel={copy.close} onClose={() => setOpen(false)}>
-          <h3>{copy.support}</h3>
-          <div role="group" aria-label={copy.support} className="support">
-            {(['full', 'reduced'] as Support[]).map((option) => (
-              <ChunkyButton
-                key={option}
-                selected={support === option}
-                aria-pressed={support === option}
-                onClick={() => onSupportChange(option)}
-              >
-                {option === 'full' ? copy.full : copy.reduced}
-              </ChunkyButton>
-            ))}
+          <div className="settings">
+            <Choice
+              label={copy.support}
+              options={[
+                ['full', copy.full],
+                ['reduced', copy.reduced],
+              ]}
+              value={settings.support}
+              onChange={(support) => onSettingsChange({ support })}
+              about={settings.support === 'full' ? copy.fullAbout : copy.reducedAbout}
+            />
+            <Choice
+              label={copy.readAloud}
+              options={[
+                ['auto', copy.everyLine],
+                ['ask', copy.whenAsked],
+              ]}
+              value={settings.readAloud}
+              onChange={(readAloud) => onSettingsChange({ readAloud })}
+              about={copy.readAloudAbout}
+            />
+            <Choice
+              label={copy.motion}
+              options={[
+                ['full', copy.motionOn],
+                ['calm', copy.motionCalm],
+              ]}
+              value={settings.motion}
+              onChange={(motion) => onSettingsChange({ motion })}
+              about={copy.motionAbout}
+            />
+            {voices.length > 1 && (
+              <Choice
+                label={copy.voice}
+                options={voices.map((v) => [v.id, v.label])}
+                value={voice}
+                onChange={onVoiceChange}
+                about={voices.find((v) => v.id === voice)?.about}
+              />
+            )}
           </div>
-          <p className="dialog__note">{support === 'full' ? copy.fullAbout : copy.reducedAbout}</p>
-          {voices.length > 1 && (
-            <>
-              <h3>{copy.voice}</h3>
-              <div role="group" aria-label={copy.voice} className="support">
-                {voices.map((option) => (
-                  <ChunkyButton
-                    key={option.id}
-                    selected={voice === option.id}
-                    aria-pressed={voice === option.id}
-                    onClick={() => onVoiceChange(option.id)}
-                  >
-                    {option.label}
-                  </ChunkyButton>
-                ))}
-              </div>
-              <p className="dialog__note">{voices.find((v) => v.id === voice)?.about}</p>
-            </>
-          )}
           <div className="dialog__section">
             <ChunkyButton variant="primary" href="#/ramp/demo">
               {copy.demo}

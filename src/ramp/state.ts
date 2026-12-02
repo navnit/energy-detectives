@@ -2,7 +2,9 @@ import { clueFor, storyFeedback, whyFeedback } from './explain'
 import type { StartId } from './model'
 
 export type Step = 'predict' | 'test' | 'lens' | 'explain'
-export type Moment = 'top' | 'down' | 'track' | 'stopped'
+export type Moment = 'top' | 'down' | 'track' | 'particles' | 'stopped'
+/** The stops of the lens, in the order the roll happens. The particles get a stop of their own. */
+export const MOMENT_ORDER: Moment[] = ['top', 'down', 'track', 'particles', 'stopped']
 export type TileId = 'gravitational' | 'chemical' | 'elastic' | 'thermal' | 'sound' | 'light'
 export type WhyId = 'more-stored' | 'heavier' | 'smoother'
 export type Checked = 'none' | 'wrong' | 'right'

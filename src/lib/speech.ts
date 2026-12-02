@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 
 /**
  * Reading the guide's lines aloud.
@@ -12,6 +12,27 @@ let clips: Record<string, string> = {}
 let clipFolder = ''
 /** The clip playing now, if any. */
 let playing: HTMLAudioElement | null = null
+
+// Whether a line is being read right now, so the speaker button can offer to stop it.
+let speaking = false
+const speakingListeners = new Set<() => void>()
+function setSpeaking(now: boolean): void {
+  if (speaking === now) return
+  speaking = now
+  speakingListeners.forEach((tell) => tell())
+}
+
+export function isSpeaking(): boolean {
+  return speaking
+}
+
+/** True while a line is being read aloud. */
+export function useSpeaking(): boolean {
+  return useSyncExternalStore((tell) => {
+    speakingListeners.add(tell)
+    return () => speakingListeners.delete(tell)
+  }, isSpeaking)
+}
 
 /** Tells the app which lines have a recorded clip, and where the clip files are served from. */
 export function setClips(byLine: Record<string, string>, folder: string): void {
@@ -49,7 +70,11 @@ function speakWithBrowserVoice(text: string): void {
     const line = new SpeechSynthesisUtterance(text)
     line.lang = 'en-GB'
     line.rate = 0.95
+    const finished = () => !s.speaking && !playing && setSpeaking(false)
+    line.onend = finished
+    line.onerror = finished
     s.speak(line)
+    setSpeaking(true)
   } catch {
     // A browser that refuses to speak must not stop the activity.
   }
@@ -71,12 +96,24 @@ export function speak(text: string): void {
     clip.addEventListener('error', () => {
       if (playing !== clip) return
       playing = null
+      setSpeaking(false)
       speakWithBrowserVoice(text)
     })
+    clip.addEventListener('ended', () => {
+      if (playing !== clip) return
+      playing = null
+      setSpeaking(false)
+    })
+    setSpeaking(true)
     // Browsers refuse to play sound before the first tap. That is not an error worth reporting.
-    clip.play()?.catch(() => {})
+    clip.play()?.catch(() => {
+      if (playing !== clip) return
+      playing = null
+      setSpeaking(false)
+    })
   } catch {
     playing = null
+    setSpeaking(false)
   }
 }
 
@@ -92,6 +129,7 @@ export function stopSpeaking(): void {
   } catch {
     // Nothing to stop.
   }
+  setSpeaking(false)
 }
 
 /** Whether lines can be read aloud. Some browsers load their voices a moment after the page opens. */

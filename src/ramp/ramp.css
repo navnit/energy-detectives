@@ -299,7 +299,7 @@
 .controls--lens {
   flex-direction: column;
   align-items: flex-end;
-  gap: 12px;
+  gap: 9px;
 }
 
 .moments {
@@ -308,10 +308,24 @@
   gap: 8px;
 }
 
+.moments__now {
+  margin: 0;
+  align-self: stretch;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.controls--lens .chunky--big {
+  align-self: stretch;
+  min-height: 60px;
+}
+
 .moment {
-  height: 76px;
-  padding: 0 9px;
-  border-radius: 16px;
+  width: 58px;
+  height: 46px;
+  padding: 0;
+  border-radius: 14px;
   border: 2px solid var(--line-strong);
   box-shadow: 0 4px 0 var(--edge);
   background: var(--paper);
@@ -750,4 +764,133 @@ button.tile:disabled {
 .guide__words:focus-visible {
   outline-offset: 5px;
   border-radius: 6px;
+}
+
+/* Calm movement: nothing in the lens jiggles or pulses. Chosen in the Grown-ups panel. */
+
+.activity--calm .jig-fast,
+.activity--calm .jig-slow,
+.activity--calm .warm-pulse,
+.activity--calm .done {
+  animation: none;
+}
+
+.jiggle-again {
+  position: absolute;
+  left: 20px;
+  bottom: 16px;
+}
+
+/* Feedback shown where the answer is, so it does not depend on reading the guide's line */
+
+.space {
+  position: relative;
+}
+
+.mark {
+  position: absolute;
+  top: -13px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mark--wrong {
+  padding: 6px 12px 4px;
+  border-radius: 999px;
+  border: 2.5px dashed var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mark--right {
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.mark--right svg {
+  width: 20px;
+  height: 20px;
+}
+
+.space--given {
+  position: relative;
+}
+
+.space--wrong .tile {
+  outline: 3px dashed var(--ink);
+  outline-offset: 4px;
+}
+
+.answer {
+  position: relative;
+}
+
+.answer--wrong {
+  border-style: dashed;
+}
+
+/* The ending */
+
+.done {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 22px 12px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--edge-ink);
+  animation: done-pop 0.35s ease-out 1;
+}
+
+@keyframes done-pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.done__stamp {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.done__stamp svg {
+  width: 30px;
+  height: 30px;
+}
+
+.done__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.done__found {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done {
+    animation: none;
+  }
 }

@@ -57,6 +57,8 @@ test('round trip', () => {
     v: 1,
     support: 'reduced',
     voice: 'bramble',
+    readAloud: 'ask',
+    motion: 'calm',
     ramp: { tested: ['low', 'high'], completed: true, clean: true },
   }
   saveSaved(saved, storage)
@@ -91,4 +93,16 @@ test('a chosen voice is kept', () => {
 
 test.each(['42', 'null', '["hazel"]', '""'])('a voice stored as %s is ignored', (junk) => {
   expect(loadSaved(holding(`{"v":1,"voice":${junk}}`)).voice).toBeNull()
+})
+
+test('lines are read aloud and movement is on until someone changes them', () => {
+  expect(loadSaved(holding(null))).toMatchObject({ readAloud: 'auto', motion: 'full' })
+})
+
+test('read-aloud and movement choices are kept', () => {
+  expect(loadSaved(holding('{"v":1,"readAloud":"ask","motion":"calm"}'))).toMatchObject({ readAloud: 'ask', motion: 'calm' })
+})
+
+test('unknown read-aloud and movement values are ignored', () => {
+  expect(loadSaved(holding('{"v":1,"readAloud":"loud","motion":7}'))).toMatchObject({ readAloud: 'auto', motion: 'full' })
 })

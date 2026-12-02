@@ -66,9 +66,9 @@ test('with full support a new guide line is spoken', async () => {
   expect(spoken.at(-1)).toBe('The ball stopped before the flag. Try another start and see what changes.')
 })
 
-test('with reduced support nothing is spoken until "Hear this again" is tapped', async () => {
+test('with read-aloud set to "when asked", nothing is spoken until "Hear this again" is tapped', async () => {
   const { spoken } = stubSpeech()
-  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support: 'reduced' }))
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, readAloud: 'ask' }))
   render(<RampActivity />)
   await tap('Medium')
   expect(spoken).toEqual([])
@@ -176,4 +176,24 @@ test('Exit returns to the library', async () => {
   render(<App />)
   await userEvent.click(await screen.findByRole('link', { name: 'Exit' }))
   expect(await screen.findByRole('heading', { name: 'Energy Detectives' })).toBeInTheDocument()
+})
+
+test('reduced support alone does not switch the voice off', () => {
+  // Reading aloud is its own setting, so a child can have fewer clues and still be read to.
+  const { spoken } = stubSpeech()
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support: 'reduced' }))
+  render(<RampActivity />)
+  expect(spoken).toEqual([PREDICT])
+})
+
+test('while a line is being read the speaker button stops it, then offers to read it again', async () => {
+  const { setClips } = await import('../lib/speech')
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
+  setClips({ [PREDICT]: 'q.m4a' }, './voice/x/')
+  render(<RampActivity />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Stop talking' }))
+  expect(pause).toHaveBeenCalled()
+  expect(screen.getByRole('button', { name: 'Hear this again' })).toBeInTheDocument()
+  await tap('Hear this again')
+  expect(screen.getByRole('button', { name: 'Stop talking' })).toBeInTheDocument()
 })

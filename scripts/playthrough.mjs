@@ -139,6 +139,7 @@ const story = async (h) => {
     ['At the top', 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.'],
     ['Rolling down', 'As the ball rolls down, the waiting energy turns into moving.'],
     ['On the rough track', 'The rough track rubs on the ball. The rubbing slows the ball and warms the track.'],
+    ['Zoom in', 'Zoom in. Everything is made of tiny particles that jiggle. On the warm track they jiggle faster.'],
     ['Stopped', 'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.'],
   ]) {
     await h.tap(moment)
@@ -146,6 +147,11 @@ const story = async (h) => {
     await h.fits(`lens ${moment}`)
   }
   await h.shot('p1-lens')
+  // The big button leads through the stops; only the last one offers the story.
+  await h.tap('At the top')
+  check((await h.button('Tell the energy story').count()) === 0, 'the story button is not offered at the first lens stop')
+  for (let i = 0; i < 4; i++) await h.tap('Next')
+  check((await h.button('Stopped').getAttribute('aria-pressed')) === 'true', 'four taps on Next reach the last lens stop')
   await h.tap('Tell the energy story')
   await h.targets('explain story')
   await h.textSizes('explain story')
@@ -208,7 +214,7 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
     const s = document.querySelector('[data-testid=stage]').getBoundingClientRect()
     return d.width / s.width
   })
-  check(Math.abs(ratio - 540 / 1024) < 0.02, `${w}x${hgt}: the notebook scales with the stage`)
+  check(Math.abs(ratio - 680 / 1024) < 0.02, `${w}x${hgt}: the notebook scales with the stage`)
   await h.close()
 }
 
@@ -298,14 +304,37 @@ for (const reduce of [false, true]) {
   check(Number(b) > Number(a) + 20, `${reduce ? 'reduced motion' : 'normal motion'}: the ball rolls`)
   await h.button('Try another start').waitFor({ timeout: 6000 })
   await h.tap('Look closer')
-  await h.tap('On the rough track')
+  await h.tap('Zoom in')
+  const moving = () => page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)
+  const movingAtStart = await moving()
   const anim = await page.evaluate(() => ({
     fast: getComputedStyle(document.querySelector('.jig-fast')).animationName,
     slow: getComputedStyle(document.querySelector('.jig-slow')).animationName,
     glow: getComputedStyle(document.querySelector('.warm-pulse')).animationName,
   }))
   if (reduce) check(anim.fast === 'none' && anim.slow === 'none' && anim.glow === 'none', 'reduced motion: particles and glow are still')
-  else check(anim.fast === 'jig' && anim.slow === 'jig-small' && anim.glow === 'warm', 'normal motion: warm particles jiggle fast, cool ones slowly, and the glow breathes')
+  else {
+    check(anim.fast === 'jig' && anim.slow === 'jig-small' && anim.glow === 'warm', 'normal motion: warm particles jiggle fast, cool ones slowly, and the glow breathes')
+    check(movingAtStart > 0, 'normal motion: the particles are jiggling when the zoom opens')
+    await page.waitForTimeout(5300)
+    check((await moving()) === 0, 'normal motion: everything has stopped moving by itself within about five seconds')
+    await h.tap('Watch them jiggle again')
+    await page.waitForTimeout(300)
+    check((await moving()) > 0, 'normal motion: "Watch them jiggle again" starts the jiggle again')
+    // Calm, chosen in the app, switches the movement off without touching the device's settings.
+    await page.evaluate(() => {
+      const saved = JSON.parse(localStorage.getItem('energy-detectives') ?? '{"v":1}')
+      localStorage.setItem('energy-detectives', JSON.stringify({ ...saved, v: 1, motion: 'calm' }))
+    })
+    await page.goto(base)
+    await page.reload()
+    await h.link(/Ramp Challenge/).click()
+    await h.tap('3 Look closer')
+    await h.tap('Zoom in')
+    await page.waitForTimeout(300)
+    check((await moving()) === 0, 'calm movement: nothing in the lens moves')
+    check((await h.button('Watch them jiggle again').count()) === 0, 'calm movement: no replay button')
+  }
   await h.close()
 }
 
@@ -423,6 +452,10 @@ for (const reduce of [false, true]) {
   const question = `${voice.default}/${voice.clips['Where should the ball start so it rolls all the way to the flag?']}`
   const played = (file) => page.evaluate((f) => window.__played.filter((p) => p.file === f && p.started).length, file)
   check((await played(question)) === 1, 'opening Predict plays the recorded question')
+  // While the line is being read the speaker button is a stop button.
+  check((await h.button('Stop talking').count()) === 1, 'the speaker button offers to stop the line while it is being read')
+  await h.tap('Stop talking')
+  check((await page.evaluate(() => [...document.querySelectorAll('audio')].length)) === 0 && (await h.button('Hear this again').count()) === 1, '"Stop talking" stops the line and the button offers to read it again')
   await h.tap('Hear this again')
   await page.waitForTimeout(400)
   check((await played(question)) === 2, '"Hear this again" plays the clip again')

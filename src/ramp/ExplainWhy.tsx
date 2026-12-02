@@ -49,6 +49,7 @@ export function ExplainWhy({ state, dispatch, support, guide, isSettling }: Expl
   const both = testedBothCompared(state.tested)
   const done = why.checked === 'right'
   const showClue = !done && (support === 'full' || state.wrongChecks > 0)
+  const wrong = why.checked === 'wrong' ? why.answer : null
   return (
     <>
       <div className="explain">
@@ -57,10 +58,23 @@ export function ExplainWhy({ state, dispatch, support, guide, isSettling }: Expl
           <RunPicture start="medium" label={COPY.why.pictures.medium} caption={COPY.why.medium} />
           <RunPicture start="high" label={COPY.why.pictures.high} caption={COPY.why.high} />
         </div>
-        <p className="explain__hint">
-          {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
-          {both ? COPY.why.hintAfter : COPY.why.hintUntestedAfter}
-        </p>
+        {done ? (
+          // A clear ending: the case is closed, and this is what was found.
+          <div className="done" data-testid="done">
+            <span className="done__stamp" aria-hidden="true">
+              <TickIcon />
+            </span>
+            <div>
+              <p className="done__title">{COPY.why.doneTitle}</p>
+              <p className="done__found">{COPY.why.doneFound}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="explain__hint">
+            {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
+            {both ? COPY.why.hintAfter : COPY.why.hintUntestedAfter}
+          </p>
+        )}
       </div>
 
       <div className="activity__bottom">
@@ -69,13 +83,14 @@ export function ExplainWhy({ state, dispatch, support, guide, isSettling }: Expl
             <button
               key={id}
               type="button"
-              className="answer"
+              className={`answer${wrong === id ? ' answer--wrong' : ''}`}
               aria-pressed={why.answer === id}
               disabled={done}
               onClick={() => dispatch({ type: 'chooseWhy', answer: id })}
             >
               {why.answer === id && <TickIcon />}
               <span>{WHY_LABEL[id]}</span>
+              {wrong === id && <span className="mark mark--wrong">{COPY.why.notThis}</span>}
             </button>
           ))}
         </div>

@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { Badger } from './Badger'
 import { ChunkyButton } from './ChunkyButton'
-import { SpeakerIcon } from './icons'
+import { SpeakerIcon, StopIcon } from './icons'
 
 interface GuideProps {
   text: string
@@ -17,6 +17,10 @@ interface GuideProps {
   hearLabel: string
   /** Reads the line aloud. Leave out when there is no voice to read with. */
   onHear?: () => void
+  /** While the line is being read, the same button stops it. */
+  speaking?: boolean
+  stopLabel?: string
+  onStop?: () => void
   /** The line itself, so that focus can be moved to it when the screen changes. */
   wordsRef?: Ref<HTMLDivElement>
 }
@@ -31,6 +35,9 @@ export function Guide({
   badgerLabel,
   hearLabel,
   onHear,
+  speaking = false,
+  stopLabel,
+  onStop,
   wordsRef,
 }: GuideProps) {
   const classes = ['guide', large && 'guide--large', compact && 'guide--compact', strong && 'guide--strong']
@@ -45,11 +52,16 @@ export function Guide({
           <p className="guide__text">{text}</p>
           {sub && <p className="guide__sub">{sub}</p>}
         </div>
-        {onHear && (
-          <ChunkyButton size="icon" aria-label={hearLabel} onClick={onHear}>
-            <SpeakerIcon />
-          </ChunkyButton>
-        )}
+        {onHear &&
+          (speaking && onStop ? (
+            <ChunkyButton size="icon" variant="primary" aria-label={stopLabel} onClick={onStop}>
+              <StopIcon />
+            </ChunkyButton>
+          ) : (
+            <ChunkyButton size="icon" aria-label={hearLabel} onClick={onHear}>
+              <SpeakerIcon />
+            </ChunkyButton>
+          ))}
       </div>
     </div>
   )

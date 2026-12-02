@@ -4,8 +4,9 @@ import type { Support } from '../lib/storage'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import type { TileInfo } from '../ui/EnergyTile'
-import { ArrowIcon, BulbIcon } from '../ui/icons'
+import { ArrowIcon, BulbIcon, TickIcon } from '../ui/icons'
 import { COPY, TILE, TILE_ORDER } from './copy'
+import { storyFeedback } from './explain'
 import { LabScene } from './LabScene'
 import { STARTS, simulateRun, stopCentre } from './model'
 import type { Point } from './model'
@@ -53,11 +54,23 @@ interface SpaceProps {
   caption: boolean
   armed: boolean
   disabled: boolean
+  /** After a Check: this is the tile to change, or the whole story is right. */
+  mark: 'wrong' | 'right' | null
   onClick: () => void
 }
 
+/** A tick on a space once the story is right. */
+function RightMark() {
+  return (
+    <span className="mark mark--right" data-testid="right-mark">
+      <TickIcon />
+      <span className="visually-hidden">{COPY.story.rightMark}</span>
+    </span>
+  )
+}
+
 /** An empty space in the story, or the tile that has been put there. */
-function Space({ label, placeholder, tile, caption, armed, disabled, onClick }: SpaceProps) {
+function Space({ label, placeholder, tile, caption, armed, disabled, mark, onClick }: SpaceProps) {
   const labelId = useId()
   const contentId = useId()
   return (
@@ -67,13 +80,15 @@ function Space({ label, placeholder, tile, caption, armed, disabled, onClick }: 
       </p>
       <button
         type="button"
-        className={`space${tile ? ' space--filled' : ''}${armed ? ' space--armed' : ''}`}
+        className={`space${tile ? ' space--filled' : ''}${armed ? ' space--armed' : ''}${mark === 'wrong' ? ' space--wrong' : ''}`}
         aria-labelledby={`${labelId} ${contentId}`}
         disabled={disabled}
         onClick={onClick}
       >
         <span id={contentId} className="space__content">
           {tile ? <EnergyTile info={info(tile)} caption={caption} /> : placeholder}
+          {mark === 'wrong' && <span className="mark mark--wrong">{COPY.story.tryAnother}</span>}
+          {mark === 'right' && <RightMark />}
         </span>
       </button>
     </>
@@ -95,6 +110,9 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
   const done = story.checked === 'right'
   const caption = support === 'full'
   const showClue = !done && (support === 'full' || state.wrongChecks > 0)
+  // After a wrong Check, point at the space whose tile needs changing.
+  const wrongSlot = story.checked === 'wrong' ? storyFeedback(story.top, story.end).slot : null
+  const markFor = (slot: Slot) => (done ? 'right' : wrongSlot === slot ? 'wrong' : null)
 
   const tapSpace = (slot: Slot) => {
     if (picked) {
@@ -119,6 +137,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
               caption={caption}
               armed={picked !== null}
               disabled={done}
+              mark={markFor('top')}
               onClick={() => tapSpace('top')}
             />
           </div>
@@ -130,6 +149,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
             <p className="story__label">{COPY.story.panels.down}</p>
             <div className="space space--given">
               <EnergyTile info={info('kinetic')} caption={caption} testId="given-tile" />
+              {done && <RightMark />}
             </div>
           </div>
           <div className="story__arrow" aria-hidden="true">
@@ -144,6 +164,7 @@ export function ExplainStory({ state, dispatch, support, guide }: ExplainProps) 
               caption={caption}
               armed={picked !== null}
               disabled={done}
+              mark={markFor('end')}
               onClick={() => tapSpace('end')}
             />
           </div>

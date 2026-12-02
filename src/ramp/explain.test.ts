@@ -5,6 +5,7 @@ import type { TileId } from './state'
 test('gravitational then thermal is right', () => {
   expect(storyFeedback('gravitational', 'thermal')).toEqual({
     right: true,
+    slot: null,
     text: 'That is the story: stored energy at the top, movement on the way down, then warming and a little sound.',
   })
 })
@@ -24,7 +25,7 @@ test.each<[TileId | null, TileId | null, string]>([
   ['gravitational', 'elastic', 'Stored energy is waiting. At the end something was happening. What was it?'],
   ['gravitational', 'light', 'Nothing lit up. Think about what the lens showed on the rough track.'],
 ])('story %s / %s', (top, end, text) => {
-  expect(storyFeedback(top, end)).toEqual({ right: false, text })
+  expect(storyFeedback(top, end)).toMatchObject({ right: false, text })
 })
 
 test('a wrong top is reported before a wrong end', () => {
@@ -62,4 +63,15 @@ test('the part 2 clue sends a child who has not tested both starts to test them 
   const text = 'Test the Medium start and the High start first. Then look closer and count their blocks.'
   expect(clueFor(cold)).toBe(text)
   expect(clueFor({ ...cold, tested: ['low', 'high'] })).toBe(text)
+})
+
+test.each<[TileId | null, TileId | null, 'top' | 'end' | null]>([
+  ['chemical', 'thermal', 'top'],
+  ['light', 'chemical', 'top'],
+  ['gravitational', 'light', 'end'],
+  ['gravitational', 'elastic', 'end'],
+  [null, 'thermal', null],
+  ['gravitational', 'sound', null],
+])('story %s / %s points at the %s space', (top, end, slot) => {
+  expect(storyFeedback(top, end).slot).toBe(slot)
 })

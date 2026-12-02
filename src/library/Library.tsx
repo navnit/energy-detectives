@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { rampStatus } from '../lib/storage'
-import type { RampStatus, Saved, Support } from '../lib/storage'
+import type { RampStatus, Saved } from '../lib/storage'
 import type { VoiceInfo } from '../voice/voices'
 import { LEVELS, LEVEL_3_ACTIVITIES, LIBRARY, STATUS_LABEL } from './copy'
 import { GrownUps } from './GrownUps'
+import type { Settings } from './GrownUps'
 import './library.css'
 import { ActivityPicture } from './pictures'
 
 interface LibraryProps {
   saved: Saved
-  onSupportChange: (support: Support) => void
+  /** Called with the setting that was changed: support, reading aloud or movement. */
+  onSettingsChange: (change: Partial<Settings>) => void
   /** The recorded voices to choose from, the one in use, and what to do when another is picked. */
   voices?: VoiceInfo[]
   voice?: string
@@ -26,7 +28,7 @@ function Status({ status }: { status: RampStatus }) {
 }
 
 /** The front page: every level and activity, with nothing locked. */
-export function Library({ saved, onSupportChange, voices = [], voice = '', onVoiceChange = () => {} }: LibraryProps) {
+export function Library({ saved, onSettingsChange, voices = [], voice = '', onVoiceChange = () => {} }: LibraryProps) {
   const [levelNumber, setLevelNumber] = useState(3)
   const level = LEVELS.find((l) => l.number === levelNumber)!
   const status = rampStatus(saved)
@@ -37,8 +39,8 @@ export function Library({ saved, onSupportChange, voices = [], voice = '', onVoi
         <h1>{LIBRARY.title}</h1>
         <p className="library__tab">{LIBRARY.heading}</p>
         <GrownUps
-          support={saved.support}
-          onSupportChange={onSupportChange}
+          settings={saved}
+          onSettingsChange={onSettingsChange}
           voices={voices}
           voice={voice}
           onVoiceChange={onVoiceChange}

@@ -230,3 +230,42 @@ test('once Medium and High are both tested, the part 2 hint points back at the l
   await tap('Next')
   expect(screen.getByText(/^Not sure\?/)).toHaveTextContent('Not sure? Tap 3 Look closer to see the lens again.')
 })
+
+test('a wrong tile is marked in its own space, and the right one is left alone', async () => {
+  await openExplain()
+  await tellStory(/^Gravitational/, /^Light/)
+  expect(endSpace()).toHaveTextContent('Try another tile')
+  expect(topSpace()).not.toHaveTextContent('Try another tile')
+  await userEvent.click(endSpace())
+  expect(endSpace()).not.toHaveTextContent('Try another tile')
+})
+
+test('when the story is right, each space shows a tick', async () => {
+  await openExplain()
+  expect(screen.queryAllByTestId('right-mark')).toHaveLength(0)
+  await tellStory(/^Gravitational/, /^Thermal/)
+  expect(screen.getAllByTestId('right-mark')).toHaveLength(3)
+})
+
+test('a wrong answer in part 2 is marked on the answer itself', async () => {
+  await openExplain()
+  await tellStory(/^Gravitational/, /^Thermal/)
+  await tap('Next')
+  await tap('The track was smoother.')
+  await tap('Check')
+  expect(button(/^The track was smoother\./)).toHaveTextContent('Not this one')
+  await tap('The ball was heavier.')
+  expect(screen.queryByText('Not this one')).not.toBeInTheDocument()
+})
+
+test('finishing shows a clear ending that says what was found', async () => {
+  await openExplain()
+  await tellStory(/^Gravitational/, /^Thermal/)
+  await tap('Next')
+  expect(screen.queryByText('Case closed')).not.toBeInTheDocument()
+  await tap('It had more stored energy at the start.')
+  await tap('Check')
+  const done = screen.getByTestId('done')
+  expect(done).toHaveTextContent('Case closed')
+  expect(done).toHaveTextContent('You found out: a higher start means more stored energy.')
+})

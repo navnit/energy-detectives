@@ -6,15 +6,20 @@ export interface Feedback {
   text: string
 }
 
+export interface StoryFeedback extends Feedback {
+  /** The space holding the tile to change, so it can be marked. Null when nothing is wrong yet. */
+  slot: 'top' | 'end' | null
+}
+
 /** Checks the energy story. A wrong first space is reported before a wrong last space. */
-export function storyFeedback(top: TileId | null, end: TileId | null): Feedback {
-  const wrong = (text: string): Feedback => ({ right: false, text })
-  if (top === null || end === null) return wrong(COPY.story.fillBoth)
+export function storyFeedback(top: TileId | null, end: TileId | null): StoryFeedback {
+  const wrong = (text: string, slot: StoryFeedback['slot']): StoryFeedback => ({ right: false, text, slot })
+  if (top === null || end === null) return wrong(COPY.story.fillBoth, null)
   if (top !== 'gravitational') {
-    return wrong(TILE[top].kind === 'stored' ? COPY.story.topStoredWrong : COPY.story.topInAction)
+    return wrong(TILE[top].kind === 'stored' ? COPY.story.topStoredWrong : COPY.story.topInAction, 'top')
   }
-  if (end === 'thermal' || end === 'sound') return { right: true, text: COPY.story.right }
-  return wrong(TILE[end].kind === 'stored' ? COPY.story.endStored : COPY.story.endLight)
+  if (end === 'thermal' || end === 'sound') return { right: true, text: COPY.story.right, slot: null }
+  return wrong(TILE[end].kind === 'stored' ? COPY.story.endStored : COPY.story.endLight, 'end')
 }
 
 export function whyFeedback(answer: WhyId | null): Feedback {

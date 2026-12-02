@@ -165,8 +165,8 @@ function Particles({ cx, warm }: { cx: number; warm: boolean }) {
   )
 }
 
-/** The warmed stretch of track from the foot of the ramp to `toX`, with both particle views. */
-function WarmTrack({ toX, faint, ids }: { toX: number; faint: boolean; ids: { warm: string; blur: string } }) {
+/** The warmed stretch of track from the foot of the ramp to `toX`. */
+function WarmStrip({ toX, faint, ids }: { toX: number; faint: boolean; ids: { warm: string; blur: string } }) {
   const from = KINK.x
   return (
     <g>
@@ -176,14 +176,6 @@ function WarmTrack({ toX, faint, ids }: { toX: number; faint: boolean; ids: { wa
           <stop offset="1" stopColor={RED} stopOpacity={faint ? 0.6 : 1} />
         </linearGradient>
       </defs>
-      <text x="760" y="36" fontSize="17" fontWeight="700" fill={WHITE} textAnchor="middle">
-        {COPY.lens.zoom}
-      </text>
-      <path d="M500 397L611 206" fill="none" stroke={RED} strokeWidth="2.5" strokeDasharray="4 7" strokeLinecap="round" />
-      <path d="M980 397L902 209" fill="none" stroke="#8FA6C8" strokeWidth="2.5" strokeDasharray="4 7" strokeLinecap="round" />
-      <circle cx="980" cy="404" r="7" fill="none" stroke="#8FA6C8" strokeWidth="2.5" />
-      <Particles cx={640} warm />
-      <Particles cx={880} warm={false} />
       <rect
         className="warm-pulse"
         x={from}
@@ -195,7 +187,23 @@ function WarmTrack({ toX, faint, ids }: { toX: number; faint: boolean; ids: { wa
         filter={`url(#${ids.blur})`}
       />
       <rect x={from} y="400" width={toX - from} height="8" rx="2" fill={`url(#${ids.warm})`} />
+    </g>
+  )
+}
+
+/** Two zoomed-in circles, one over the warm track and one over the cool track, and where they point. */
+function ParticleViews() {
+  return (
+    <g>
+      <text x="760" y="36" fontSize="17" fontWeight="700" fill={WHITE} textAnchor="middle">
+        {COPY.lens.zoom}
+      </text>
+      <path d="M500 397L611 206" fill="none" stroke={RED} strokeWidth="2.5" strokeDasharray="4 7" strokeLinecap="round" />
+      <path d="M980 397L902 209" fill="none" stroke="#8FA6C8" strokeWidth="2.5" strokeDasharray="4 7" strokeLinecap="round" />
+      <circle cx="980" cy="404" r="7" fill="none" stroke="#8FA6C8" strokeWidth="2.5" />
       <circle cx="500" cy="404" r="7" fill="none" stroke={WHITE} strokeOpacity="0.8" strokeWidth="2.5" />
+      <Particles cx={640} warm />
+      <Particles cx={880} warm={false} />
     </g>
   )
 }
@@ -204,11 +212,13 @@ interface LensOverlayProps {
   moment: Moment
   /** Starts whose roll has finished. Only these have their stored energy shown. */
   tested: StartId[]
-  /** The try that the last three moments replay. */
+  /** The try that the later stops replay. */
   lastRun: StartId | null
+  /** Changes when the child asks to watch the particles jiggle again. */
+  jiggleRun?: number
 }
 
-export function LensOverlay({ moment, tested, lastRun }: LensOverlayProps) {
+export function LensOverlay({ moment, tested, lastRun, jiggleRun = 0 }: LensOverlayProps) {
   const uid = useId()
   const ids = { warm: `${uid}-warm`, blur: `${uid}-blur` }
   const blur = `url(#${ids.blur})`
@@ -311,8 +321,27 @@ export function LensOverlay({ moment, tested, lastRun }: LensOverlayProps) {
     )
   }
 
+  const onTrack = run.centreAt(run.kinkTime + (run.duration - run.kinkTime) / 2)
+
+  if (moment === 'particles') {
+    // The particles get this stop to themselves: nothing else is labelled, so the eye goes to them.
+    return (
+      <g>
+        {defs}
+        <Chip />
+        <WarmStrip toX={onTrack.x - 6} faint={false} ids={ids} />
+        <ellipse cx={onTrack.x} cy="401" rx="17" ry="6" fill={RED} fillOpacity="0.9" filter={blur} />
+        <Ball centre={onTrack} dimmed />
+        {/* A new key starts the jiggle again. */}
+        <g key={jiggleRun}>
+          <ParticleViews />
+        </g>
+      </g>
+    )
+  }
+
   const stopped = moment === 'stopped'
-  const ball = stopped ? stopCentre(lastRun) : run.centreAt(run.kinkTime + (run.duration - run.kinkTime) / 2)
+  const ball = stopped ? stopCentre(lastRun) : onTrack
   const above = stopped ? labels.stopped : labels.movingAlong
   const aboveW = labelWidth(above)
   const aboveX = Math.min(ball.x - aboveW / 2, 848 - aboveW)
@@ -332,7 +361,7 @@ export function LensOverlay({ moment, tested, lastRun }: LensOverlayProps) {
           <Label x={pastX} y={pastY} lines={labels.storedWas} kind="stored" past />
         </>
       )}
-      <WarmTrack toX={ball.x - (stopped ? 0 : 6)} faint={stopped} ids={ids} />
+      <WarmStrip toX={ball.x - (stopped ? 0 : 6)} faint={stopped} ids={ids} />
       <path d={`M${leaderX} 413V435`} stroke={RED} strokeWidth="2.5" strokeLinecap="round" />
       <Label x={476} y={435} lines={below} kind="warming" />
       {!stopped && <Streaks at={ball} blur={blur} />}
