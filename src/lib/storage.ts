@@ -8,6 +8,8 @@ import { SQUASH_ORDER } from '../launcher/model'
 import type { Squash } from '../launcher/model'
 import { TURN_OPTIONS } from '../windup/model'
 import type { Turns } from '../windup/model'
+import { BATTERY_ORDER } from '../torch/model'
+import type { BatteryId } from '../torch/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -72,6 +74,13 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 3, Battery and Torch. */
+  torch: {
+    /** Batteries put in and switched on, or found too big. */
+    tried: BatteryId[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -101,6 +110,7 @@ export const DEFAULT_SAVED: Saved = {
   sort: { released: [], sorted: [], completed: false, clean: false },
   launcher: { tried: [], completed: false, clean: false },
   windup: { tried: [], completed: false, clean: false },
+  torch: { tried: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -114,6 +124,7 @@ function freshSaved(): Saved {
     sort: { ...DEFAULT_SAVED.sort, released: [], sorted: [] },
     launcher: { ...DEFAULT_SAVED.launcher, tried: [] },
     windup: { ...DEFAULT_SAVED.windup, tried: [] },
+    torch: { ...DEFAULT_SAVED.torch, tried: [] },
   }
 }
 
@@ -192,6 +203,11 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.windup.completed = parsed.windup.completed === true
     fresh.windup.clean = parsed.windup.clean === true
   }
+  if (isRecord(parsed.torch)) {
+    fresh.torch.tried = known(parsed.torch.tried, BATTERY_ORDER)
+    fresh.torch.completed = parsed.torch.completed === true
+    fresh.torch.clean = parsed.torch.clean === true
+  }
   return fresh
 }
 
@@ -205,15 +221,15 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup']
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
   const started =
     activity === 'ramp'
       ? saved.ramp.tested.length > 0
-      : activity === 'launcher' || activity === 'windup'
+      : activity === 'launcher' || activity === 'windup' || activity === 'torch'
         ? saved[activity].tried.length > 0
       : activity === 'scan'
         ? saved.scan.scanned.length + saved.scan.named.length + saved.scan.solved.length > 0

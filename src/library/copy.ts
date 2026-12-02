@@ -46,7 +46,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'ramp', level: 3, title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp', saved: 'ramp' },
   { id: 'launcher', level: 3, title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.', href: '#/launcher', saved: 'launcher' },
   { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.', href: '#/windup', saved: 'windup' },
-  { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.' },
+  { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.', href: '#/torch', saved: 'torch' },
   { id: 'fuel', level: 3, title: 'Fuel for the Detective', about: "Choose food for a detective's run." },
 ]
 

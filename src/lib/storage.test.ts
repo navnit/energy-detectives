@@ -74,6 +74,7 @@ test('round trip', () => {
     sort: { released: ['band'], sorted: ['raised-ball'], completed: false, clean: false },
     launcher: { tried: ['lot'], completed: false, clean: false },
     windup: { tried: [2], completed: false, clean: false },
+    torch: { tried: ['big', 'medium'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -135,6 +136,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     sort: { released: ['ball'], sorted: [], completed: false, clean: false },
     launcher: { tried: ['more'], completed: true, clean: false },
     windup: { tried: [1, 3], completed: false, clean: false },
+    torch: { tried: ['tiny'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -146,6 +148,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     sort: { released: [], sorted: [], completed: false, clean: false },
     launcher: { tried: [], completed: false, clean: false },
     windup: { tried: [], completed: false, clean: false },
+    torch: { tried: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -280,4 +283,10 @@ test('Wind-up Toy progress keeps only one, two or three turns', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, windup: { tried: [3, 7, '1', 3, 1], completed: false, clean: false } })))
   expect(loaded.windup).toEqual({ tried: [3, 1], completed: false, clean: false })
   expect(activityStatus(loaded, 'windup')).toBe('practising')
+})
+
+test('Battery and Torch progress keeps only the three batteries', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, torch: { tried: ['huge', 'medium', 'medium'], completed: true, clean: false } })))
+  expect(loaded.torch).toEqual({ tried: ['medium'], completed: true, clean: false })
+  expect(activityStatus(loaded, 'torch')).toBe('practising')
 })

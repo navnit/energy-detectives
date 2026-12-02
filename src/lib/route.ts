@@ -1,4 +1,4 @@
-export type Route = { screen: 'library' } | { screen: 'ramp'; demo: boolean } | { screen: 'evidence' } | { screen: 'kitchen' } | { screen: 'scan' } | { screen: 'sort' } | { screen: 'launcher' } | { screen: 'windup' }
+export type Route = { screen: 'library' } | { screen: 'ramp'; demo: boolean } | { screen: 'evidence' } | { screen: 'kitchen' } | { screen: 'scan' } | { screen: 'sort' } | { screen: 'launcher' } | { screen: 'windup' } | { screen: 'torch' }
 
 /** Reads the address after the #. Anything unknown is the library, so no link is ever a dead end. */
 export function parseRoute(hash: string): Route {
@@ -7,6 +7,6 @@ export function parseRoute(hash: string): Route {
     if (parts.length === 1) return { screen: 'ramp', demo: false }
     if (parts.length === 2 && parts[1] === 'demo') return { screen: 'ramp', demo: true }
   }
-  if (parts.length === 1 && (parts[0] === 'evidence' || parts[0] === 'kitchen' || parts[0] === 'scan' || parts[0] === 'sort' || parts[0] === 'launcher' || parts[0] === 'windup')) return { screen: parts[0] }
+  if (parts.length === 1 && (parts[0] === 'evidence' || parts[0] === 'kitchen' || parts[0] === 'scan' || parts[0] === 'sort' || parts[0] === 'launcher' || parts[0] === 'windup' || parts[0] === 'torch')) return { screen: parts[0] }
   return { screen: 'library' }
 }
