@@ -184,7 +184,7 @@ test('the second clue for the last space names the two things that fit', () => {
   const top = rampReducer(atExplain(), { type: 'placeTile', slot: 'top', tile: 'gravitational' })
   const once = rampReducer(top, { type: 'clue' })
   expect(say(once)).toBe('Remember the jiggling particles on the track.')
-  expect(say(rampReducer(once, { type: 'clue' }))).toBe('The track got warmer and the ball made a sound. Pick one of those.')
+  expect(say(rampReducer(once, { type: 'clue' }))).toBe('The track got warmer and the ball made a sound. Put one or both of those there.')
 })
 
 test('the second "why" clue gives the block counts, but only to a child who has tested both starts', () => {

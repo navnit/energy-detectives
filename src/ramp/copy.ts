@@ -140,7 +140,7 @@ export const COPY = {
     clueEnd: 'Remember the jiggling particles on the track.',
     // A second clue in the same place says more than the first.
     clueTopMore: 'The energy stored because of height is called gravitational potential.',
-    clueEndMore: 'The track got warmer and the ball made a sound. Pick one of those.',
+    clueEndMore: 'The track got warmer and the ball made a sound. Put one or both of those there.',
     // A second wrong tile in the same space gets a stronger hint.
     topAgain: 'Not that one either. The ball waited high up. Which energy is stored because of height?',
     endAgain: 'Not that one either. Think of the warm track and the sound of the ball rolling.',

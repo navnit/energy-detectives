@@ -1260,18 +1260,18 @@
     "score": 0.16000000000000006
   },
   {
-    "text": "The track got warmer and the ball made a sound. Pick one of those.",
-    "file": "a28646588e5c.m4a",
-    "seconds": 5.16,
-    "words_per_second": 2.84,
-    "pitch_hz": 196,
-    "pitch_movement": 3.81,
+    "text": "The track got warmer and the ball made a sound. Put one or both of those there.",
+    "file": "a9d1ee9f0345.m4a",
+    "seconds": 5.72,
+    "words_per_second": 3.1,
+    "pitch_hz": 197,
+    "pitch_movement": 3.69,
     "wrong": 0,
-    "heard": "The track got warmer, and the ball made a sound. Pick one of those.",
+    "heard": "The track got warmer, and the ball made a sound. Put one or both of those there.",
     "take": 6,
-    "off_pitch": 0.4,
+    "off_pitch": 0.5,
     "good": true,
-    "score": 0.33999999999999986
+    "score": 0.6000000000000001
   },
   {
     "text": "Not that one either. The ball waited high up. Which energy is stored because of height?",
