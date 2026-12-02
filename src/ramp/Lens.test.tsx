@@ -103,12 +103,12 @@ test.each([
       'Cool track',
       'still jiggling, more slowly',
     ],
-    'The ball is moving and the track is warming. Both are energy in action.',
+    'The rough track rubs on the ball. The rubbing slows the ball and warms the track.',
   ],
   [
     'Stopped',
     ['Stopped', 'the ball is not moving now', 'Warmer', 'track, ball and air, just a little', 'Cool track', 'still jiggling, more slowly'],
-    'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.',
+    'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.',
   ],
 ])('the %s moment shows its labels and guide line', async (moment, labels, guide) => {
   const { container } = await lensAfter('Medium')
@@ -164,4 +164,15 @@ test('"Tell the energy story" goes to Explain', async () => {
 test('every control in the lens has an accessible name', async () => {
   await lensAfter('Medium')
   ;[...screen.getAllByRole('button'), ...screen.getAllByRole('link')].forEach((c) => expect(c).toHaveAccessibleName())
+})
+
+test('the lens says why the ball slows and stops: the rough track rubs on it', async () => {
+  // Without this a child can finish thinking the ball simply ran out of energy.
+  await lensAfter('Medium')
+  await tap('On the rough track')
+  expect(screen.getByText(/The rubbing slows the ball and warms the track\./)).toBeInTheDocument()
+  await tap('Stopped')
+  const stopped = screen.getByText(/^The ball stopped when/)
+  expect(stopped).toHaveTextContent('all its moving energy had turned into warming and sound')
+  expect(stopped).toHaveTextContent('The energy has not vanished.')
 })

@@ -83,9 +83,11 @@ export const COPY = {
     guide: {
       top: 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.',
       down: 'As the ball rolls down, the waiting energy turns into moving.',
-      track: 'The ball is moving and the track is warming. Both are energy in action.',
+      // These two lines give the reason the ball stops: the rough track rubs on it, and the
+      // rubbing turns its moving energy into warming and sound until none is left.
+      track: 'The rough track rubs on the ball. The rubbing slows the ball and warms the track.',
       stopped:
-        'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.',
+        'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.',
     } satisfies Record<Moment, string>,
     labels: {
       storedLess: ['Stored energy', 'less is waiting now'],

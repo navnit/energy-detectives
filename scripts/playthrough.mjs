@@ -138,8 +138,8 @@ const story = async (h) => {
   for (const [moment, line] of [
     ['At the top', 'The glow is energy waiting in the ball. Compare your starts, then follow the roll.'],
     ['Rolling down', 'As the ball rolls down, the waiting energy turns into moving.'],
-    ['On the rough track', 'The ball is moving and the track is warming. Both are energy in action.'],
-    ['Stopped', 'The ball has stopped, but the energy has not vanished. It warmed the track, the ball and the air a little. Some went into the sound of the ball rolling.'],
+    ['On the rough track', 'The rough track rubs on the ball. The rubbing slows the ball and warms the track.'],
+    ['Stopped', 'The ball stopped when all its moving energy had turned into warming and sound. The energy has not vanished.'],
   ]) {
     await h.tap(moment)
     check(await h.sees(line), `lens "${moment}" shows its line`)
