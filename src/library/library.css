@@ -110,15 +110,29 @@
 }
 
 .level {
+  width: 100%;
   min-height: 46px;
   padding: 6px 12px;
+  border: 0;
   border-radius: 14px;
+  background: transparent;
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 12px;
+  text-align: left;
+  font-family: var(--font-text);
   font-size: 17px;
   line-height: 1.2;
+}
+
+/* A level that is built is a button: outlined, in ink, and the chosen one is filled. */
+.level--open {
+  border: 2px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .level__title {

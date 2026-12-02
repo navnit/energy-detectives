@@ -1,0 +1,289 @@
+import type { ReactNode } from 'react'
+import { EV } from './copy'
+import { SPOT_KIND } from './model'
+import type { Kind, ObjectId, SpotId } from './model'
+
+/**
+ * The two playground pictures of Evidence Hunt, drawn in the same blue-greys and ink
+ * as the lab. What a thing does (the swing swinging, the torch shining) is drawn in
+ * plain ink until the child has named or found it. Only then does it take its colour,
+ * so colour is the reward for noticing, never a clue to the answer.
+ */
+
+const INK = '#14202E'
+const LIGHT = '#F7F9FC'
+const MID = '#B7C3D4'
+const DARK = '#586D90'
+const DARKER = '#3B4D6C'
+
+/** The colour each kind of evidence has once found: the colour its energy has in later levels. */
+export const KIND_COLOUR: Record<Kind, string> = {
+  movement: '#23914B',
+  light: '#C79200',
+  sound: '#7447C2',
+  warming: '#CC3B33',
+  shape: '#CF4687',
+}
+
+/** Where each thing sits in the picture, in scene units. The tappable area matches it. */
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export const OBJECT_BOX: Record<ObjectId, Box> = {
+  swing: { x: 60, y: 150, w: 180, h: 250 },
+  football: { x: 270, y: 320, w: 150, h: 80 },
+  bell: { x: 440, y: 230, w: 120, h: 170 },
+  torch: { x: 578, y: 280, w: 170, h: 120 },
+  band: { x: 765, y: 270, w: 140, h: 130 },
+  hands: { x: 915, y: 280, w: 100, h: 120 },
+}
+/** Left to right, as they stand in the picture: the order the keyboard visits them. */
+export const OBJECT_ACROSS: ObjectId[] = ['swing', 'football', 'bell', 'torch', 'band', 'hands']
+
+export const SPOT_BOX: Record<SpotId, Box> = {
+  roundabout: { x: 55, y: 318, w: 170, h: 82 },
+  ball: { x: 243, y: 334, w: 74, h: 66 },
+  lamp: { x: 322, y: 160, w: 86, h: 240 },
+  radio: { x: 438, y: 248, w: 108, h: 82 },
+  mug: { x: 552, y: 260, w: 80, h: 70 },
+  kite: { x: 652, y: 334, w: 86, h: 66 },
+  trampoline: { x: 740, y: 320, w: 140, h: 80 },
+  bicycle: { x: 893, y: 296, w: 124, h: 104 },
+}
+export const SPOT_ACROSS: SpotId[] = ['roundabout', 'ball', 'lamp', 'radio', 'mug', 'kite', 'trampoline', 'bicycle']
+
+export type ThingState = 'idle' | 'acting' | 'found'
+
+const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+function Backdrop({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
+      <defs>
+        <linearGradient id="ev-sky" x1="0" y1="0" x2="0" y2="400" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#EDF1F6" />
+          <stop offset="1" stopColor="#DCE3EC" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="1024" height="400" fill="url(#ev-sky)" />
+      {/* Clouds and a far fence, kept pale so they stay in the background */}
+      <g {...line} stroke="#C3CCD9" strokeWidth="3">
+        <path d="M120 86q6-22 30-18 12-22 36-8 22-6 26 16 18 2 16 16H112q-8-4 8-6z" fill="#F7F9FC" />
+        <path d="M700 60q6-20 28-16 14-18 34-4 20-4 22 14 14 2 12 14H694q-6-4 6-8z" fill="#F7F9FC" />
+        <path d="M0 330H1024M0 356H1024" />
+        <path d="M1000 330V250M1000 250q-40-10-36-52 4-34 36-38 32 4 36 38 4 42-36 52z" fill="#F7F9FC" />
+        <path d="M30 316V400M110 316V400M250 316V400M430 316V400M570 316V400M760 316V400M910 316V400M1000 316V400" />
+      </g>
+      <rect x="0" y="400" width="1024" height="22" fill="#B4C0D1" />
+      <rect x="0" y="422" width="1024" height="86" fill="#93A3BA" />
+      <path d="M0 400H1024" stroke={INK} strokeWidth="2.5" />
+      {children}
+    </svg>
+  )
+}
+
+/** One thing in a picture: its state decides whether it is doing something and in what colour. */
+function Thing({ id, state, children }: { id: string; state: ThingState; children: ReactNode }) {
+  return (
+    <g data-thing={id} data-state={state} stroke={INK} strokeWidth="2.5" {...line}>
+      {children}
+    </g>
+  )
+}
+
+function Swing({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const c = state === 'found' ? KIND_COLOUR.movement : INK
+  return (
+    <Thing id="swing" state={state}>
+      <path d="M82 400L150 170L218 400" strokeWidth="5" />
+      <circle cx="150" cy="170" r="6" fill={INK} />
+      <g className={on ? 'go-swing' : undefined} style={{ transformOrigin: '150px 170px', transform: on ? 'rotate(18deg)' : 'none' }}>
+        <path d="M138 172V318M162 172V318" />
+        <rect x="124" y="318" width="52" height="11" rx="3" fill={DARK} />
+      </g>
+      {on && <path d="M70 300q-8-26 4-48M232 304q10-26-2-50" stroke={c} strokeWidth="5" />}
+    </Thing>
+  )
+}
+
+function Football({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const c = state === 'found' ? KIND_COLOUR.movement : INK
+  return (
+    <Thing id="football" state={state}>
+      {on && <path d="M286 366h34M278 378h40M286 390h34" stroke={c} strokeWidth="5" />}
+      <g className={on ? 'go-roll' : undefined} style={{ transform: on ? 'translateX(64px)' : 'none' }}>
+        <circle cx="318" cy="378" r="21" fill={LIGHT} />
+        <path d="M318 366l10 8-4 12h-12l-4-12zM318 357v9M328 374l9-4M324 386l6 8M312 386l-6 8M308 374l-9-4" strokeWidth="2" />
+      </g>
+    </Thing>
+  )
+}
+
+function Bell({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const c = state === 'found' ? KIND_COLOUR.sound : INK
+  return (
+    <Thing id="bell" state={state}>
+      <path d="M468 400V246H506" strokeWidth="5" />
+      <g className={on ? 'go-ring' : undefined} style={{ transformOrigin: '506px 248px', transform: on ? 'rotate(9deg)' : 'none' }}>
+        <path d="M506 250c-17 0-23 15-23 32v10h46v-10c0-17-6-32-23-32z" fill={MID} />
+        <circle cx="506" cy="299" r="5" fill={INK} />
+      </g>
+      {on && <path d="M476 266q-9 14 0 30M464 258q-15 22 0 46M538 266q9 14 0 30M550 258q15 22 0 46" stroke={c} strokeWidth="4" />}
+    </Thing>
+  )
+}
+
+function Torch({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const found = state === 'found'
+  const c = found ? KIND_COLOUR.light : INK
+  return (
+    <Thing id="torch" state={state}>
+      <rect x="585" y="352" width="160" height="12" rx="3" fill={MID} />
+      <path d="M602 364V400M728 364V400" strokeWidth="5" />
+      {on && <path d="M688 328L748 300V378L688 350Z" fill={found ? c : '#FFFFFF'} fillOpacity={found ? 0.3 : 0.85} stroke="none" />}
+      <rect x="608" y="328" width="58" height="24" rx="6" fill={DARKER} />
+      <path d="M666 322h20v36h-20z" fill={MID} />
+      {on && <path d="M694 339h50M692 328l48-20M692 350l48 20" stroke={c} strokeWidth="4" />}
+    </Thing>
+  )
+}
+
+function Band({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const c = state === 'found' ? KIND_COLOUR.shape : INK
+  const peg = on ? 876 : 846
+  return (
+    <Thing id="band" state={state}>
+      <path d="M835 400V352" strokeWidth="5" />
+      <rect x="770" y="292" width="130" height="60" rx="8" fill={LIGHT} />
+      <ellipse cx={(796 + peg) / 2} cy="322" rx={(peg - 796) / 2 + 10} ry={on ? 7 : 14} stroke={c} strokeWidth="4.5" />
+      <circle cx="796" cy="322" r="6" fill={INK} />
+      <circle cx={peg} cy="322" r="6" fill={INK} />
+      {on && <path d="M884 322h16m-6-6l6 6-6 6" stroke={c} strokeWidth="4" />}
+    </Thing>
+  )
+}
+
+function Hands({ state }: { state: ThingState }) {
+  const on = state !== 'idle'
+  const c = state === 'found' ? KIND_COLOUR.warming : INK
+  return (
+    <Thing id="hands" state={state}>
+      <rect x="930" y="322" width="38" height="58" rx="17" fill={LIGHT} transform="rotate(-16 949 351)" />
+      <g className={on ? 'go-rub' : undefined}>
+        <rect x="958" y="318" width="38" height="58" rx="17" fill={LIGHT} transform="rotate(16 977 347)" />
+      </g>
+      <path d="M934 384l-6 16M990 378l8 22" strokeWidth="5" />
+      {on && <path d="M940 304q7-9 0-18M963 298q7-9 0-18M986 304q7-9 0-18" stroke={c} strokeWidth="4" />}
+    </Thing>
+  )
+}
+
+const TRY: Record<ObjectId, (p: { state: ThingState }) => ReactNode> = {
+  swing: Swing,
+  football: Football,
+  bell: Bell,
+  torch: Torch,
+  band: Band,
+  hands: Hands,
+}
+
+/** The first picture: six things to try. */
+export function TryScene({ active, tried }: { active: ObjectId | null; tried: ObjectId[] }) {
+  return (
+    <Backdrop label={EV.scene.tryIt}>
+      {(Object.keys(TRY) as ObjectId[]).map((id) => {
+        const Draw = TRY[id]
+        // A thing shows its colour once found. While it is the one being asked about, it acts in ink.
+        const state: ThingState = tried.includes(id) ? 'found' : active === id ? 'acting' : 'idle'
+        return <Draw key={id} state={state} />
+      })}
+    </Backdrop>
+  )
+}
+
+/** The second picture: five things doing something and three at rest. */
+export function FindScene({ spotted }: { spotted: Kind[] }) {
+  const fx = (kind: Kind) => (spotted.includes(kind) ? KIND_COLOUR[kind] : INK)
+  const state = (id: SpotId): ThingState => {
+    const kind = SPOT_KIND[id]
+    return kind === null ? 'idle' : spotted.includes(kind) ? 'found' : 'acting'
+  }
+  const lit = spotted.includes('light')
+  return (
+    <Backdrop label={EV.scene.findIt}>
+      <Thing id="roundabout" state={state('roundabout')}>
+        <path d="M140 388V334" strokeWidth="5" />
+        <ellipse cx="140" cy="388" rx="72" ry="11" fill={MID} />
+        <path d="M86 384V352h108v32" />
+        <path className="go-pulse" d="M76 338q64-26 128 0M196 328l8 10-13 3" stroke={fx('movement')} strokeWidth="5" />
+      </Thing>
+      <Thing id="ball" state="idle">
+        <circle cx="280" cy="379" r="20" fill={LIGHT} />
+        <path d="M266 372q14 8 28 0" strokeWidth="2" />
+      </Thing>
+      <Thing id="lamp" state={state('lamp')}>
+        <path d="M365 400V196" strokeWidth="5" />
+        <path d="M343 196h44l-7-28h-30z" fill={INK} />
+        <ellipse cx="365" cy="198" rx="17" ry="6" fill={lit ? KIND_COLOUR.light : '#FFFFFF'} />
+        <path d="M365 212v18M344 208l-11 14M386 208l11 14" stroke={fx('light')} strokeWidth="4" />
+      </Thing>
+      <g stroke={INK} strokeWidth="2.5" {...line}>
+        <rect x="430" y="330" width="212" height="12" rx="3" fill={MID} />
+        <path d="M446 342V400M626 342V400" strokeWidth="5" />
+      </g>
+      <Thing id="radio" state={state('radio')}>
+        <path d="M512 286l16-28" />
+        <rect x="448" y="286" width="82" height="44" rx="7" fill={DARK} />
+        <circle cx="472" cy="308" r="12" fill={MID} />
+        <path d="M494 300h26M494 310h26M494 320h16" stroke={LIGHT} strokeWidth="2" />
+        <path className="go-pulse" d="M540 276q9 12 0 26M552 268q15 20 0 42" stroke={fx('sound')} strokeWidth="4" />
+      </Thing>
+      <Thing id="mug" state={state('mug')}>
+        <path d="M570 300h38v24q0 6-6 6h-26q-6 0-6-6z" fill={LIGHT} />
+        <path d="M608 306q13 0 13 9t-13 9" />
+        <path className="go-pulse" d="M579 292q7-9 0-18M591 292q7-9 0-18M603 292q7-9 0-18" stroke={fx('warming')} strokeWidth="4" />
+      </Thing>
+      <Thing id="kite" state="idle">
+        <path d="M662 392l32-16 36 12-32 14z" fill={LIGHT} />
+        <path d="M662 392l68-4M694 376l4 26M730 388q14 8 4 12" strokeWidth="2" />
+      </Thing>
+      <Thing id="trampoline" state={state('trampoline')}>
+        <path d="M752 400V364M868 400V364M744 364H876" strokeWidth="5" />
+        <path d="M750 366Q810 402 870 366" stroke={fx('shape')} strokeWidth="5" />
+        <circle cx="810" cy="364" r="17" fill={LIGHT} />
+        <path d="M810 328v12m-5-5l5 5 5-5" stroke={fx('shape')} strokeWidth="3.5" />
+      </Thing>
+      <Thing id="bicycle" state="idle">
+        <circle cx="924" cy="372" r="26" fill="none" />
+        <circle cx="986" cy="372" r="26" fill="none" />
+        <path d="M924 372l22-40h32l8 40M946 332l-6-14h-12M978 332l10-18h12M946 332l18 40h-40" />
+      </Thing>
+    </Backdrop>
+  )
+}
+
+/** A small picture for each kind of evidence, for the cards and the collection. */
+export function KindIcon({ kind, colour = 'currentColor' }: { kind: Kind; colour?: string }) {
+  const paths: Record<Kind, string> = {
+    movement: 'M3 9h9M2 14h11M3 19h9M20 14m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+    light: 'M14 14m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M14 3v3M14 22v3M3 14h3M22 14h3M6 6l2 2M20 20l2 2M22 6l-2 2M6 22l2-2',
+    sound: 'M5 11v6h4l6 5V6l-6 5zM19 10q4 4 0 8M22 7q7 7 0 14',
+    warming: 'M8 23q-5-6 0-9t0-9M14 23q-5-6 0-9t0-9M20 23q-5-6 0-9t0-9',
+    shape: 'M5 9v10M23 9v10M5 14h18M9 11l-4 3 4 3M19 11l4 3-4 3',
+  }
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" fill="none" stroke={colour} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      <path d={paths[kind]} />
+    </svg>
+  )
+}
+

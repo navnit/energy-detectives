@@ -61,6 +61,15 @@ const FIND: Record<Kind, string> = {
   shape: 'Find something that is changing shape.',
 }
 
+/** The same asks, short, for the reminder that stays on screen while the child looks. */
+const LOOKING: Record<Kind, string> = {
+  movement: 'something moving',
+  light: 'something giving out light',
+  sound: 'something making a sound',
+  warming: 'something giving out warmth',
+  shape: 'something changing shape',
+}
+
 export const SAY_LABEL: Record<SayId, string> = {
   does: 'By what it does: things move, light up, make sound, warm up or change shape.',
   moving: 'Only by movement. If nothing moves, there is no energy.',
@@ -92,6 +101,7 @@ export const EV = {
     other: 'Something is happening there, but it is not what we are looking for. Look again.',
     resting: 'Nothing is happening there right now. That does not mean it has no energy.',
     thingsLabel: 'Things in the playground',
+    lookingFor: (kind: Kind) => `Looking for: ${LOOKING[kind]}`,
     found: (n: number) => `Found: ${n} of 5 kinds`,
     next: 'Next',
   },

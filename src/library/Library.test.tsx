@@ -31,12 +31,14 @@ function show(saved: Saved = DEFAULT_SAVED, voices = VOICES) {
 
 afterEach(() => vi.useRealTimers())
 
-test('the library shows the level that is built and marks the others as coming soon', () => {
+const level = (name: RegExp) => screen.getByRole('button', { name })
+
+test('the library lists eight levels: the built ones can be opened, the others are marked as coming soon', () => {
   show()
   expect(screen.getByRole('heading', { level: 1, name: 'Energy Detectives' })).toBeInTheDocument()
   const levels = within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('listitem')
   expect(levels.map((li) => li.textContent)).toEqual([
-    '1Find the Evidencesoon',
+    '1Find the Evidence',
     '2Scan the Townsoon',
     '3Unlock Hidden Energy',
     '4Follow the Energysoon',
@@ -45,21 +47,30 @@ test('the library shows the level that is built and marks the others as coming s
     '7The Missing Energy Mysterysoon',
     '8Power the Townsoon',
   ])
-  expect(levels[2]).toHaveAttribute('aria-current', 'true')
-  expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
-  expect(screen.getByRole('heading', { name: 'Unlock Hidden Energy' })).toBeInTheDocument()
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(2)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
-test('nothing in the library looks tappable unless it opens something', () => {
-  // Dead ends cost attention: only Ramp Challenge and the grown-ups button can be pressed.
+test('a new child starts at Level 1, with Evidence Hunt to try next', () => {
   show()
-  expect(screen.getAllByRole('link')).toHaveLength(1)
-  expect(screen.getAllByRole('button')).toHaveLength(1)
+  expect(level(/Find the Evidence/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Level 1 · Playground')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Find the Evidence' })).toBeInTheDocument()
+  expect(screen.getByText('Discover what energy can do.')).toBeInTheDocument()
+  const card = screen.getByRole('link', { name: /Evidence Hunt/ })
+  expect(card).toHaveAttribute('href', '#/evidence')
+  expect(card).toHaveTextContent('Try this next')
+  expect(card).toHaveTextContent('Not tried yet')
+  expect(screen.queryByRole('list', { name: 'Coming soon' })).not.toBeInTheDocument()
+})
+
+test('choosing Level 3 shows its activity and what is still to come there', async () => {
+  show()
+  fireEvent.click(level(/Unlock Hidden Energy/))
+  expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Level 3 · Science laboratory')).toBeInTheDocument()
   const open = within(screen.getByRole('list', { name: 'Activities' }))
-  expect(open.getAllByRole('listitem')).toHaveLength(1)
   expect(open.getByRole('link')).toHaveAttribute('href', '#/ramp')
-  expect(open.getByRole('link')).toHaveTextContent('Ramp Challenge')
   expect(open.getByRole('link')).toHaveTextContent('Pick where the ball starts. Will it reach the flag?')
   const soon = within(screen.getByRole('list', { name: 'Coming soon' })).getAllByRole('listitem')
   expect(soon.map((li) => li.textContent)).toEqual([
@@ -71,22 +82,47 @@ test('nothing in the library looks tappable unless it opens something', () => {
   ])
 })
 
+test('nothing in the library looks tappable unless it opens something', () => {
+  // Dead ends cost attention: only built levels, their activities and the grown-ups button can be pressed.
+  show()
+  expect(screen.getAllByRole('link')).toHaveLength(1)
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    'Grown-ups· press and hold',
+    '1Find the Evidence',
+    '3Unlock Hidden Energy',
+  ])
+})
+
+test('the library can open on the level the child just came from', () => {
+  const onSettingsChange = vi.fn()
+  render(<Library saved={DEFAULT_SAVED} onSettingsChange={onSettingsChange} level={3} />)
+  expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
+})
+
+test('only one activity is marked "Try this next": the first one not yet done alone', () => {
+  const done = { tried: ['bell' as const], spotted: ['light' as const], completed: true, clean: true }
+  show({ ...DEFAULT_SAVED, evidence: done })
+  // Level 1 is finished, so the library opens on Level 3 and points at the Ramp Challenge.
+  expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Try this next')
+  fireEvent.click(level(/Find the Evidence/))
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Can do alone')
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
+})
+
 test.each([
   [{ tested: [] }, 'Not tried yet'],
   [{ tested: ['low'] }, 'Practising with clues'],
   [{ tested: ['low', 'high'], completed: true, clean: true }, 'Can do alone'],
-] as [Partial<Saved['ramp']>, string][])('progress %j reads %s', (ramp, label) => {
+] as [Partial<Saved['ramp']>, string][])('Ramp Challenge progress %j reads %s', (ramp, label) => {
   show(savedWith(ramp))
+  fireEvent.click(level(/Unlock Hidden Energy/))
   expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent(label)
 })
 
-test('"Try this next" marks Ramp Challenge until it can be done alone', () => {
+test('Ramp Challenge is not marked "Try this next" while Level 1 is still to do', () => {
   show()
-  expect(screen.getByText('Try this next')).toBeInTheDocument()
-})
-
-test('"Try this next" goes once Ramp Challenge can be done alone', () => {
-  show(savedWith({ tested: ['high'], completed: true, clean: true }))
+  fireEvent.click(level(/Unlock Hidden Energy/))
   expect(screen.queryByText('Try this next')).not.toBeInTheDocument()
 })
 

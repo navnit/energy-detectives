@@ -1,4 +1,4 @@
-import type { RampStatus } from '../lib/storage'
+import type { ActivityKey, ActivityStatus } from '../lib/storage'
 
 /** Every piece of text in the activity library. */
 
@@ -10,7 +10,7 @@ export interface Level {
 }
 
 export const LEVELS: Level[] = [
-  { number: 1, title: 'Find the Evidence' },
+  { number: 1, title: 'Find the Evidence', place: 'Playground', about: 'Discover what energy can do.' },
   { number: 2, title: 'Scan the Town' },
   {
     number: 3,
@@ -25,18 +25,30 @@ export const LEVELS: Level[] = [
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
-export const LEVEL_3_ACTIVITIES: { id: ActivityId; title: string; about: string; href?: string }[] = [
-  { id: 'ramp', title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp' },
-  { id: 'launcher', title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.' },
-  { id: 'windup', title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.' },
-  { id: 'torch', title: 'Battery and Torch', about: 'Put the battery in and switch on.' },
-  { id: 'fuel', title: 'Fuel for the Detective', about: "Choose food for a detective's run." },
-  { id: 'sort', title: 'Waiting or Happening?', about: 'Sort cards: stored or in action.' },
+export interface Activity {
+  id: ActivityId
+  level: number
+  title: string
+  about: string
+  /** Set once the activity is built: where it opens, and where its progress is saved. */
+  href?: string
+  saved?: ActivityKey
+}
+
+/** Every activity, built or not, in the order a child is recommended to try them. */
+export const ACTIVITIES: Activity[] = [
+  { id: 'evidence', level: 1, title: 'Evidence Hunt', about: 'Tap, watch and work out what energy can do.', href: '#/evidence', saved: 'evidence' },
+  { id: 'ramp', level: 3, title: 'Ramp Challenge', about: 'Pick where the ball starts. Will it reach the flag?', href: '#/ramp', saved: 'ramp' },
+  { id: 'launcher', level: 3, title: 'Elastic Launcher', about: 'Squash a spring to launch a toy car.' },
+  { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.' },
+  { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.' },
+  { id: 'fuel', level: 3, title: 'Fuel for the Detective', about: "Choose food for a detective's run." },
+  { id: 'sort', level: 3, title: 'Waiting or Happening?', about: 'Sort cards: stored or in action.' },
 ]
 
-export const STATUS_LABEL: Record<RampStatus, string> = {
+export const STATUS_LABEL: Record<ActivityStatus, string> = {
   'not-tried': 'Not tried yet',
   practising: 'Practising with clues',
   alone: 'Can do alone',

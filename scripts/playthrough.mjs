@@ -32,6 +32,11 @@ async function open(options = {}) {
       return { click: () => h.settle().then(() => found.click()) }
     },
     settle: () => page.waitForTimeout(430),
+    /** In the library, opens Level 3, where the Ramp Challenge lives. A new child's library opens on Level 1. */
+    level3: async () => {
+      await page.getByRole('button', { name: /Unlock Hidden Energy/ }).click()
+      await page.waitForTimeout(150)
+    },
     tap: (name) => h.settle().then(() => h.button(name).click()),
     shot: (name) => (out ? page.screenshot({ path: `${out}/${name}.png` }) : null),
     tile: (name) =>
@@ -102,10 +107,12 @@ const story = async (h) => {
   const { page } = h
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await h.level3()
   check(await h.sees('Not tried yet'), 'library opens with Ramp Challenge not tried')
   await h.targets('library')
   await h.textSizes('library')
   await h.fits('library')
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.targets('predict')
   await h.textSizes('predict')
@@ -179,9 +186,12 @@ const story = async (h) => {
     'closing the notebook hands focus back to the Notebook button',
   )
   await h.link('Back to the library').click()
+  await h.level3()
   check(await h.sees('Can do alone'), 'library shows "Can do alone" after a clean run')
   await page.reload()
+  await h.level3()
   check(await h.sees('Can do alone'), 'status is remembered after a reload')
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   check(await h.sees('Welcome back, detective. You closed this case before. Can you do it again?'), 'after a reload the guide welcomes the child back and remembers the case was closed')
   await h.tap('Notebook')
@@ -198,6 +208,7 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
   const h = await open({ viewport: { width: w, height: hgt } })
   const { page } = h
   await h.fits(`${w}x${hgt} library`)
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('High')
   await h.tap('Let it go')
@@ -255,7 +266,8 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
     return (await focusTo(pattern)) && page.keyboard.press(key)
   }
 
-  await press(/^Try this next/)
+  await press(/^3Unlock Hidden Energy/)
+  await press(/^Ramp Challenge/)
   await press(/^Medium$/, 'Space')
   await press(/^Let it go$/)
   await h.button('Try another start').waitFor({ timeout: 6000 })
@@ -277,6 +289,7 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
   check((await page.getByRole('dialog').count()) === 1, 'keyboard opens the notebook')
   await page.keyboard.press('Escape')
   await press(/^Back to the library$/)
+  await h.level3()
   check(await h.sees('Can do alone'), 'keyboard returns to the library')
   await focusTo(/^Grown-ups/)
   // A held key repeats. The repeats that arrive after the panel opens must not close it.
@@ -295,6 +308,7 @@ for (const [w, hgt] of [[1920, 1080], [1366, 650], [820, 1180]]) {
 for (const reduce of [false, true]) {
   const h = await open({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
   const { page } = h
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('Medium')
   await h.tap('Let it go')
@@ -330,6 +344,7 @@ for (const reduce of [false, true]) {
     })
     await page.goto(base)
     await page.reload()
+    await h.level3()
     await h.link(/Ramp Challenge/).click()
     await h.tap('3 Look closer')
     await h.tap('Zoom in')
@@ -346,6 +361,7 @@ for (const reduce of [false, true]) {
   const { page } = h
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('Low')
   await h.tap('Let it go')
@@ -394,6 +410,7 @@ for (const reduce of [false, true]) {
   const after = await page.evaluate(() => localStorage.getItem('energy-detectives'))
   check(before === after, 'the demo saved nothing')
   await page.reload()
+  await h.level3()
   check(await h.sees('Practising with clues'), "the child's own progress is untouched by the demo")
 
   // The next student: an adult clears the tries and the notebook, and the settings stay.
@@ -416,6 +433,7 @@ for (const reduce of [false, true]) {
   await h.shot('p5-new-student-ask')
   await h.tap('Keep them')
   await page.keyboard.press('Escape')
+  await h.level3()
   check(await h.sees('Practising with clues'), '"Keep them" leaves the progress alone')
   await holdGrownUps()
   await h.tap('Clear tries and notebook')
@@ -423,11 +441,14 @@ for (const reduce of [false, true]) {
   check(await h.sees('Cleared. Ready for a new student.'), 'the panel says the work was cleared')
   await h.shot('p5-new-student-done')
   await page.keyboard.press('Escape')
+  await h.level3()
   check(await h.sees('Not tried yet'), 'the library is back to "Not tried yet" for the next student')
   await page.reload()
+  await h.level3()
   check(await h.sees('Not tried yet'), 'it is still cleared after a reload')
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('energy-detectives')))
   check(kept.voice === 'meera' && kept.motion === 'calm', 'the voice and movement settings were kept')
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('2 Test')
   check(await h.sees('Low: not tried'), 'the next student starts with no tries')
@@ -438,7 +459,9 @@ for (const reduce of [false, true]) {
   await h.tap('Let it go')
   await h.button('Try another start').waitFor({ timeout: 6000 })
   await h.link('Back to the activity library').click()
+  await h.level3()
   check(await h.sees('Practising with clues'), 'a new try is saved before starting again')
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('Notebook')
   await h.tap('Start this activity again')
@@ -451,6 +474,7 @@ for (const reduce of [false, true]) {
   const restarted = await page.evaluate(() => JSON.parse(localStorage.getItem('energy-detectives')))
   check(restarted.ramp.tested.length === 0 && restarted.voice === 'meera', 'the activity is cleared and the settings are kept')
   await h.link('Back to the activity library').click()
+  await h.level3()
   check(await h.sees('Not tried yet'), 'the library shows the activity as not tried')
   check(h.problems.length === 0, `demo run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
@@ -506,6 +530,7 @@ for (const reduce of [false, true]) {
   await page.reload()
   const asked = []
   page.on('response', (r) => r.url().includes('/voice/') && asked.push(`${r.status()} ${r.url().split('/').pop()}`))
+  await h.level3()
   await h.link(/Ramp Challenge/).click()
   await page.waitForTimeout(600)
   const question = `${voice.default}/${voice.clips['Where should the ball start so it rolls all the way to the flag?']}`
@@ -548,6 +573,7 @@ for (const reduce of [false, true]) {
       `${label} is shown as the voice in use`,
     )
     await page.reload()
+    await h.level3()
     await h.link(/Ramp Challenge/).click()
     await page.waitForTimeout(600)
     // This child has a try saved from before the reload, so the guide welcomes them back.
@@ -557,6 +583,69 @@ for (const reduce of [false, true]) {
   check((await page.evaluate(() => window.__browserVoiceLines.length)) === 0, 'the browser voice is still never used')
   check(asked.every((a) => /^20[06]/.test(a)), `every clip request succeeded${asked.some((a) => !/^20[06]/.test(a)) ? ' — ' + asked.join(', ') : ''}`)
   check(h.problems.length === 0, `voice run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 7. Level 1, Evidence Hunt -----------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  check((await h.button(/Find the Evidence/).getAttribute('aria-current')) === 'true', 'a new child\'s library opens on Level 1')
+  await h.targets('library, level 1')
+  await h.link(/Evidence Hunt/).click()
+  check(await h.sees('Tap something in the playground and see what happens.'), 'Evidence Hunt opens on "Try it"')
+  await h.targets('evidence: try it')
+  await h.textSizes('evidence: try it')
+  await h.fits('evidence: try it')
+  const thing = async (name) => {
+    await h.settle()
+    await page.getByRole('group', { name: 'Things to try' }).getByRole('button', { name }).click()
+  }
+  await thing(/^Torch/)
+  check(await h.sees('What changed? Pick a card.'), 'tapping a thing asks what changed')
+  await h.targets('evidence: cards')
+  const inkBefore = await page.evaluate(() => document.querySelector('[data-thing=torch]').getAttribute('data-state'))
+  await h.tap('It made a sound')
+  check(await h.sees('Look again. Tap it once more and watch what it does.'), 'a wrong card gets "look again"')
+  await h.tap('It lit up')
+  const after = await page.evaluate(() => document.querySelector('[data-thing=torch]').getAttribute('data-state'))
+  check(inkBefore === 'acting' && after === 'found', 'the torch shines in ink until its evidence is named, then in colour')
+  for (const [name, card] of [[/^Swing/, 'It moved'], [/^Football/, 'It moved'], [/^Bell/, 'It made a sound'], [/^Hands/, 'It got warmer'], [/^Rubber band/, 'It changed shape']]) {
+    await thing(name)
+    await h.tap(card)
+  }
+  check(await h.sees('Evidence found: 5 of 5 kinds'), 'all five kinds of evidence are collected')
+  await h.shot('p7-try-done')
+  await page.waitForTimeout(5200)
+  check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'nothing in the playground is still moving after five seconds')
+  await h.tap('Next')
+  check(await h.sees('Find something that is moving.'), '"Find it" asks for something moving')
+  await h.targets('evidence: find it')
+  await h.fits('evidence: find it')
+  await h.tap(/^Bicycle/)
+  check(await h.sees('Nothing is happening there right now. That does not mean it has no energy.'), 'a thing at rest is not said to have no energy')
+  check(await h.sees('Looking for: something moving'), 'the goal stays on screen after a miss')
+  for (const name of [/^Roundabout/, /^Lamp/, /^Radio/, /^Hot drink/, /^Trampoline/]) await h.tap(name)
+  check(await h.sees('Found: 5 of 5 kinds'), 'all five kinds are found in the second picture')
+  await h.shot('p7-find-done')
+  await h.tap('Next')
+  await h.targets('evidence: say it')
+  await h.textSizes('evidence: say it')
+  await h.tap(/^By what it does/)
+  await h.settle()
+  await h.button('Check').dblclick()
+  check(await h.sees('Case closed'), 'the right answer closes the case, and a double tap does not leave the page')
+  await h.fits('evidence: done')
+  await h.shot('p7-done')
+  await h.tap('Notebook')
+  check(await h.sees('Movement: swing, football'), 'the notebook lists where each kind of evidence was found')
+  await page.keyboard.press('Escape')
+  await h.link('Back to the library').click()
+  check(await h.sees('Practising with clues'), 'the library shows Evidence Hunt as practised (one wrong card and one miss)')
+  check((await h.button(/Find the Evidence/).getAttribute('aria-current')) === 'true', 'the library opens on Level 1 after coming back from it')
+  check(h.problems.length === 0, `evidence run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
 

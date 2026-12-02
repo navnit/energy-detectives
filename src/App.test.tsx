@@ -35,10 +35,14 @@ function listenForClips() {
 
 const tap = async (name: string | RegExp) => userEvent.click(await screen.findByRole('button', { name }))
 const follow = async (name: string | RegExp) => userEvent.click(await screen.findByRole('link', { name }))
-const rampCard = () => screen.findByRole('link', { name: /Ramp Challenge/ })
+/** The Ramp Challenge card. It is in Level 3, which a new child's library does not open on. */
+const rampCard = async () => {
+  await userEvent.click(await screen.findByRole('button', { name: /Unlock Hidden Energy/ }))
+  return screen.findByRole('link', { name: /Ramp Challenge/ })
+}
 
 async function runMedium() {
-  await follow(/Ramp Challenge/)
+  await userEvent.click(await rampCard())
   await tap('Medium')
   await tap('Let it go')
 }
@@ -98,7 +102,7 @@ test('reopening the activity shows earlier tries in "Your tries"', async () => {
   render(<App />)
   await runMedium()
   await follow('Back to the activity library')
-  await follow(/Ramp Challenge/)
+  await userEvent.click(await rampCard())
   await tap('2 Test')
   expect(screen.getByText('Medium: stopped short')).toBeInTheDocument()
 })
@@ -166,6 +170,7 @@ test('clearing for a new student resets the library and the notebook but keeps t
   )
   vi.useFakeTimers()
   render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /Unlock Hidden Energy/ }))
   expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Can do alone')
   fireEvent.pointerDown(screen.getByRole('button', { name: /^Grown-ups/ }))
   act(() => vi.advanceTimersByTime(1500))
@@ -180,9 +185,41 @@ test('clearing for a new student resets the library and the notebook but keeps t
   expect(stored).toMatchObject({ support: 'reduced', voice: 'bramble', motion: 'calm' })
 
   // The next student opens a notebook with nothing in it.
-  await follow(/Ramp Challenge/)
+  await userEvent.click(await rampCard())
   await tap('Notebook')
   const notebook = within(screen.getByRole('dialog', { name: 'Detective notebook' }))
   expect(notebook.getByText('Medium: not tried')).toBeInTheDocument()
   expect(notebook.queryByText('A higher start means more stored energy.')).not.toBeInTheDocument()
+})
+
+test('Evidence Hunt opens from Level 1, saves what is found, and the library shows it on return', async () => {
+  render(<App />)
+  await follow(/Evidence Hunt/)
+  await userEvent.click(within(screen.getByRole('group', { name: 'Things to try' })).getByRole('button', { name: 'Bell' }))
+  await tap('It made a sound')
+  await follow('Back to the activity library')
+  const card = await screen.findByRole('link', { name: /Evidence Hunt/ })
+  expect(card).toHaveTextContent('Practising with clues')
+  expect(screen.getByRole('button', { name: /Find the Evidence/ })).toHaveAttribute('aria-current', 'true')
+})
+
+test('coming back from the Ramp Challenge opens the library on Level 3, where it lives', async () => {
+  render(<App />)
+  await userEvent.click(await rampCard())
+  await follow('Back to the activity library')
+  expect(await screen.findByRole('button', { name: /Unlock Hidden Energy/ })).toHaveAttribute('aria-current', 'true')
+})
+
+test('"New student" clears Evidence Hunt as well', () => {
+  window.localStorage.setItem(
+    'energy-detectives',
+    JSON.stringify({ v: 1, evidence: { tried: ['bell'], spotted: ['movement'], completed: false, clean: false } }),
+  )
+  vi.useFakeTimers()
+  render(<App />)
+  fireEvent.pointerDown(screen.getByRole('button', { name: /^Grown-ups/ }))
+  act(() => vi.advanceTimersByTime(1500))
+  fireEvent.click(screen.getByRole('button', { name: 'Clear tries and notebook' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Clear them' }))
+  expect(JSON.parse(window.localStorage.getItem('energy-detectives')!).evidence).toEqual({ tried: [], spotted: [], completed: false, clean: false })
 })

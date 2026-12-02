@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseRoute } from './lib/route'
+import type { Route } from './lib/route'
 import { speak } from './lib/speech'
 import { loadSaved, saveSaved, withoutProgress } from './lib/storage'
 import type { Saved } from './lib/storage'
 import { LIBRARY } from './library/copy'
 import { Library } from './library/Library'
+import { EvidenceActivity } from './evidence/EvidenceActivity'
 import { RampActivity } from './ramp/RampActivity'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
+
+/** The level an activity belongs to, so the library can open where the child just was. */
+const levelOf = (route: Route): number | undefined => (route.screen === 'ramp' ? 3 : route.screen === 'evidence' ? 1 : undefined)
 
 export default function App() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
@@ -15,8 +20,14 @@ export default function App() {
   // so the library stays up to date even where storage is blocked.
   const [saved, setSaved] = useState(loadSaved)
 
+  const [lastLevel, setLastLevel] = useState(() => levelOf(parseRoute(window.location.hash)))
+
   useEffect(() => {
-    const onHashChange = () => setRoute(parseRoute(window.location.hash))
+    const onHashChange = () => {
+      const next = parseRoute(window.location.hash)
+      setRoute(next)
+      setLastLevel((level) => levelOf(next) ?? level)
+    }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -44,8 +55,11 @@ export default function App() {
       {route.screen === 'ramp' ? (
         // The key gives demo mode and normal play separate, fresh activity state.
         <RampActivity key={route.demo ? 'demo' : 'play'} demo={route.demo} saved={saved} onSave={save} />
+      ) : route.screen === 'evidence' ? (
+        <EvidenceActivity saved={saved} onSave={save} />
       ) : (
         <Library
+          level={lastLevel}
           saved={saved}
           onSettingsChange={(change) => save({ ...saved, ...change })}
           voices={VOICES}

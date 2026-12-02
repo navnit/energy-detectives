@@ -16,7 +16,7 @@ const shot = (name) => page.screenshot({ path: `${out}/${name}.png` })
 // The app ignores taps for 400 ms after the screen changes, so wait a little before each one.
 const tap = async (name) => {
   await page.waitForTimeout(430)
-  await page.getByRole('button', { name, exact: true }).click()
+  await page.getByRole('button', { name, exact: typeof name === 'string' }).click()
 }
 const settle = (ms = 300) => page.waitForTimeout(ms)
 

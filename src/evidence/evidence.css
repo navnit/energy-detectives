@@ -1,0 +1,226 @@
+/* Evidence Hunt: tappable things in the playground, evidence cards and the collection. */
+
+/* A tappable area over a thing in the picture, with its name on the ground beneath it. */
+.thing {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* The thing being asked about is ringed. The ring sits outside it, so the drawing stays clear. */
+.thing[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+.thing:hover {
+  box-shadow: 0 0 0 2px var(--line-strong);
+}
+
+.thing__label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 5px 12px 3px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.thing__label svg {
+  width: 16px;
+  height: 16px;
+}
+
+.thing--found .thing__label {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.thing__miss {
+  top: -14px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* The five evidence cards. They are plain on purpose: these are not energy tiles yet. */
+.cards5 {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.evidence-card {
+  position: relative;
+  min-height: 68px;
+  padding: 3px 10px 0;
+  border-radius: 16px;
+  border: 2px solid var(--line-strong);
+  box-shadow: 0 4px 0 var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.evidence-card svg {
+  flex: none;
+}
+
+.evidence-card--wrong {
+  border-style: dashed;
+}
+
+/* What has been found so far: five badges that take their colour as each kind is found. */
+.collection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.collection__count {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.collection__badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px dashed var(--line-strong);
+  color: var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge--found {
+  border: 3px solid var(--kind);
+  background: color-mix(in srgb, var(--kind) 16%, white);
+  color: var(--kind);
+}
+
+/* Say it: the five kinds of evidence, laid out to look back on. */
+.recap {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.recap li {
+  min-height: 96px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  border: 3px solid var(--kind);
+  background: color-mix(in srgb, var(--kind) 14%, white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.recap svg {
+  width: 36px;
+  height: 36px;
+}
+
+/* What things do. Each runs for under five seconds and then rests in its "doing" pose. */
+
+@keyframes swing {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+  80% { transform: rotate(22deg); }
+  100% { transform: rotate(18deg); }
+}
+
+@keyframes roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(64px); }
+}
+
+@keyframes ring {
+  0%, 100% { transform: rotate(9deg); }
+  50% { transform: rotate(-9deg); }
+}
+
+@keyframes rub {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.go-swing { animation: swing 2.4s ease-in-out 1; }
+.go-roll { animation: roll 0.9s ease-out 1; }
+.go-ring { animation: ring 0.45s ease-in-out 6; }
+.go-rub { animation: rub 0.4s ease-in-out 8; }
+.go-pulse { animation: warm 1.2s ease-in-out 3; }
+
+.activity--calm .go-swing,
+.activity--calm .go-roll,
+.activity--calm .go-ring,
+.activity--calm .go-rub,
+.activity--calm .go-pulse {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .go-swing,
+  .go-roll,
+  .go-ring,
+  .go-rub,
+  .go-pulse {
+    animation: none;
+  }
+}
+
+.looking-for {
+  margin: 0;
+  padding: 10px 18px 8px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}

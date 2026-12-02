@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. One activity is built so far, the Ramp Challenge (`src/ramp/`), plus the activity library (`src/library/`).
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. Two activities are built so far: Evidence Hunt, Level 1 (`src/evidence/`), and the Ramp Challenge, Level 3 (`src/ramp/`), plus the activity library (`src/library/`). The eight planned levels are being built in order.
 
 ## Commands
 
@@ -27,8 +27,14 @@ Run the play-through for anything touching focus, audio, layout or dialogs. jsdo
 
 **Logic is separate from drawing.** Everything a test can check without a screen is a pure module; components only draw state and dispatch actions.
 
+**Each activity is a folder with the same parts:** `model.ts` (what is in it), `state.ts` (one reducer for the whole activity, including a `memory` of what the child has done), `copy.ts` (all wording, the function that picks the guide's line, and the list of every line that can be spoken), and an `…Activity.tsx` that wires the reducer to saving, voice, focus and the screens. What every activity shares lives in `src/ui/activity.tsx`: the header with its steps, the guide's row and voice (`useGuideVoice`), focus handling (`useFocusOnGuide`) and the notebook frame with "Start this activity again". Shared wording is in `src/ui/shared-copy.ts`; shared layout styles are in `src/styles/activity.css`.
+
+To add an activity: add its key and progress shape to `src/lib/storage.ts` (`Saved`, `ActivityKey`, `activityStatus`, validation in `loadSaved`), a route in `src/lib/route.ts` and `App.tsx`, an entry with `href` and `saved` in `ACTIVITIES` in `src/library/copy.ts`, its lines in `allVoiceLines()`, and a section in `scripts/playthrough.mjs`.
+
+The Ramp Challenge in particular:
+
 - `src/ramp/model.ts`: scene geometry and ball motion. Start heights are in the ratio 1 : 2 : 3, matching the 1, 2 and 3 blocks of stored energy, and stop distance is proportional to blocks. All positions are in the lab scene's SVG units (`viewBox 0 0 1024 508`).
-- `src/ramp/state.ts`: `rampReducer`, the whole activity as one reducer. `state.memory` is what the guide remembers (returning visit, repeated rolls, wrong Checks and clues counted per place).
+- `src/ramp/state.ts`: `rampReducer`. `state.memory` is what the guide remembers (returning visit, repeated rolls, wrong Checks and clues counted per place).
 - `src/ramp/dialogue.ts`: `guideLine(state, …)` picks what the guide says from that state. `src/ramp/explain.ts` checks answers and picks clues.
 - `src/lib/storage.ts`: saved progress and device settings in `localStorage`, tolerant of missing, blocked or junk storage.
 - `src/ramp/RampActivity.tsx` wires it together: reducer, the rolling animation (`useRun`), saving, speech, focus, and the per-step panels.
@@ -37,13 +43,13 @@ Run the play-through for anything touching focus, audio, layout or dialogs. jsdo
 
 **The stage.** `src/ui/Stage.tsx` draws everything at a fixed 1024×768 and scales it to fit the window. Modal dialogs (`src/ui/Dialog.tsx`, native `<dialog>`) render outside that transform, so they apply `--stage-scale` themselves.
 
-**Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. `RampActivity` takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library.
+**Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. Each activity takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). The library opens on the level the child just came from, otherwise on the first level with an activity not yet done alone. Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library.
 
 **Voice.** Every line the guide can say has a recorded clip per voice in `public/voice/<voice>/`, named by a hash of the line's text, listed in `src/voice/manifest.json`. `src/lib/speech.ts` plays the clip and falls back to the browser's `speechSynthesis` for a line with no clip. Because lines are recorded, `guideLine` must only ever return a line from the fixed set in `allSpokenLines()` (`src/ramp/copy.ts`): nothing is generated at run time.
 
 After adding or rewording any spoken line:
 
-1. Add it to `allSpokenLines()` (or `allVoiceLines()` in `src/voice/lines.ts`). `scripts/voice/clips.test.ts` fails until every voice has every line.
+1. Add it to the activity's list of lines (`allSpokenLines()` for the ramp, `allEvidenceLines()` for Evidence Hunt), which `allVoiceLines()` in `src/voice/lines.ts` gathers. `scripts/voice/clips.test.ts` fails until every voice has every line.
 2. Record: `sh scripts/voice/record-all.sh --only-missing` (needs an Apple Silicon Mac and `uv`; runs Qwen3-TTS locally through mlx-audio, about 9 GB of models on first use). It records several takes per line, transcribes each back and keeps the calmest take with every word right. Lines it flags need a listen.
 
 Voices are described in words in `scripts/voice/voices.json`; `scripts/voice/design.py <name>` makes a reference recording from a description. `said_as` in that file gives alternative punctuation for lines that came out rushed.
@@ -61,6 +67,9 @@ Science:
 
 - Colour means energy and nothing else. With the lens off the app is ink, white and blue-greys. Energy colours appear only in the lens and on energy tiles.
 - Stored energy is drawn as a rectangle, energy in action as a pill.
+- Level 1 uses no scientific names at all: only what energy can be seen to do (it moved, it lit up, it made a sound, it got warmer, it changed shape).
+- What a thing does is drawn in plain ink until the child has named or found it, and only then takes its colour. Colour is the reward for noticing, never a clue to the answer.
+- A thing at rest is never said to have no energy: "Nothing is happening there right now."
 - The lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in the lens.
 - The lens shows stored energy only for starts the child has already tested.
 - Cool particles still jiggle, more slowly. Never show them still.
@@ -69,7 +78,7 @@ Science:
 Attention and accessibility (the user requires the design to work for children with ADHD):
 
 - Nothing is locked: every step can be opened at any time.
-- One clear next action per screen, bottom right. Buttons never change places within a step; only the highlight may move.
+- One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback. Buttons never change places within a step; only the highlight may move.
 - The guide and its line sit in one row under the header on every step.
 - No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
 - The child can stop the voice. Reading aloud, movement, support level and voice are separate settings in the Grown-ups panel.

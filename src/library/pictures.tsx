@@ -3,6 +3,16 @@ import type { ActivityId } from './copy'
 
 /** A small line drawing for each activity card. Decorative: the card's title says what it is. */
 const DRAWINGS: Record<ActivityId, ReactNode> = {
+  evidence: (
+    <>
+      <path d="M24 64h152" />
+      <circle cx="52" cy="50" r="12" fill="#FFFFFF" />
+      <path d="M74 44h12M78 52h10M74 60h12" />
+      <path d="M118 30q14 0 14 16v12h-28V46q0-16 14-16zM110 58h16M118 62v4" fill="#FFFFFF" />
+      <path d="M142 34q6 8 0 16M150 28q10 14 0 28" />
+      <path d="M118 22v-8" />
+    </>
+  ),
   ramp: (
     <>
       <path d="M40 62V18l56 44z" fill="#FFFFFF" />
