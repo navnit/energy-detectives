@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Hand } from '../evidence/Scenes'
 import type { EnergyForm } from '../ui/shared-copy'
@@ -44,8 +45,8 @@ export interface Box {
 /** Where each still thing stands on the bench, in scene units (stage pixels). */
 export const STORED_BOX: Record<StoredId, Box> = {
   ball: { x: 30, y: 196, w: 230, h: 204 },
-  band: { x: 240, y: 286, w: 250, h: 114 },
-  battery: { x: 600, y: 226, w: 176, h: 174 },
+  band: { x: 240, y: 256, w: 260, h: 144 },
+  battery: { x: 510, y: 320, w: 270, h: 80 },
   banana: { x: 792, y: 262, w: 226, h: 138 },
 }
 
@@ -99,25 +100,89 @@ function BallOnSlope({ done, moving }: { done: boolean; moving: boolean }) {
   )
 }
 
+/**
+ * A banana lying on its side, drawn in a 200 by 100 box: fat in the middle and curved, with a
+ * stalk at one end, a dark tip at the other, and a ridge running along it.
+ */
+export function Banana({ x, y, scale = 1, stroke = INK, fill = PALE }: { x: number; y: number; scale?: number; stroke?: string; fill?: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} data-part="banana">
+      <path
+        d={BANANA_D}
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={5 / scale}
+        strokeLinejoin="round"
+      />
+      <path d="M22 44C58 78 140 82 182 44" {...line} stroke={stroke} strokeWidth={3 / scale} opacity="0.55" />
+      <ellipse cx="11" cy="33" rx="6" ry="5" fill={INK} />
+      <path d="M192 22l7 4" {...line} stroke={INK} strokeWidth={7 / scale} />
+    </g>
+  )
+}
+
+const BANANA_D = 'M10 32C28 98 162 104 188 46L200 26L190 21L178 36C150 50 62 46 10 32Z'
+/** Where a bite has cut the banana: a scalloped edge, three teeth marks deep. */
+const BITE_EDGE = 'M56 110L56 96A13 13 0 0 0 56 72A13 13 0 0 0 56 48A13 13 0 0 0 56 24L56 0'
+
+/** The banana once the detective has eaten some: its tip end bitten off, with a scalloped edge. */
+function Bitten({ x, y, scale, colour }: { x: number; y: number; scale: number; colour: string }) {
+  const id = useId()
+  return (
+    <g data-part="bitten" transform={`translate(${x} ${y}) scale(${scale})`}>
+      <defs>
+        <clipPath id={`${id}-left`}>
+          <path d={`${BITE_EDGE}H220V110Z`} />
+        </clipPath>
+        <clipPath id={`${id}-banana`}>
+          <path d={BANANA_D} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}-left)`}>
+        <path d={BANANA_D} fill={`color-mix(in srgb, ${colour} 30%, white)`} stroke={colour} strokeWidth={5 / scale} strokeLinejoin="round" />
+        <path d="M22 44C58 78 140 82 182 44" {...line} stroke={colour} strokeWidth={3 / scale} opacity="0.55" />
+      </g>
+      <path d={BITE_EDGE} {...line} stroke={colour} strokeWidth={4 / scale} clipPath={`url(#${id}-banana)`} />
+    </g>
+  )
+}
+
+/**
+ * A catapult: a Y-shaped frame on a little stand, its rubber band pulled back to a pouch
+ * holding a soft ball. Let go, the band snaps straight and flings the ball forward.
+ */
+function Catapult({ cx, base, done, moving, pullX, pullY, land, band }: { cx: number; base: number; done: boolean; moving: boolean; pullX: number; pullY: number; land: { x: number; y: number }; band: string }) {
+  const fork = base - 50
+  const tips = { l: { x: cx - 22, y: base - 92 }, r: { x: cx + 22, y: base - 92 } }
+  return (
+    <g>
+      {/* The frame: a handle on a stand, forking into two arms */}
+      <rect x={cx - 18} y={base - 10} width="36" height="10" rx="3" fill={MID} stroke={INK} strokeWidth="4" />
+      <path d={`M${cx} ${base - 10}V${fork}L${tips.l.x} ${tips.l.y}M${cx} ${fork}L${tips.r.x} ${tips.r.y}`} {...line} stroke={INK} strokeWidth="14" />
+      <path d={`M${cx} ${base - 10}V${fork}L${tips.l.x} ${tips.l.y}M${cx} ${fork}L${tips.r.x} ${tips.r.y}`} {...line} stroke={MID} strokeWidth="6" />
+      {done ? (
+        <>
+          <path d={`M${tips.l.x} ${tips.l.y}L${tips.r.x} ${tips.r.y}`} {...line} stroke={band} strokeWidth="5" />
+          <g className={moving ? 'go-from' : undefined} style={from(pullX - land.x, pullY - land.y)}>
+            <circle cx={land.x} cy={land.y} r="13" fill={PALE} stroke={INK} strokeWidth="4" />
+          </g>
+        </>
+      ) : (
+        <>
+          {/* The band, stretched back from both arms to the pouch */}
+          <path d={`M${tips.l.x} ${tips.l.y}L${pullX + 8} ${pullY}L${tips.r.x} ${tips.r.y}`} {...line} stroke={band} strokeWidth="5" />
+          <circle cx={pullX} cy={pullY} r="13" fill={PALE} stroke={INK} strokeWidth="4" />
+          <path d={`M${pullX + 6} ${pullY - 14}q10 14 0 28`} {...line} stroke={DARK} strokeWidth="5" />
+        </>
+      )}
+    </g>
+  )
+}
+
 function BandAndCar({ done, moving }: { done: boolean; moving: boolean }) {
-  const band = tint('elastic', done)
   return (
     <g data-stored="band" data-done={done}>
-      {/* Two posts, one behind the other, with a rubber band between them */}
-      <path d="M408 400V328M424 400V336" {...line} stroke={INK} strokeWidth="7" />
-      {done ? (
-        <path d="M408 340L424 346" {...line} stroke={band} strokeWidth="5" />
-      ) : (
-        <path d="M408 340L360 366L424 346" {...line} stroke={band} strokeWidth="5" />
-      )}
-      {/* The toy car: pressed back into the band, or flung forward past the posts */}
-      <g className={done && moving ? 'go-from' : undefined} style={done ? from(-150, 0) : undefined}>
-        <g transform={done ? 'translate(150 0)' : undefined}>
-          <path d="M290 392v-18q0-5 5-5h12l10-14h30l10 14h4q4 0 4 5v18z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-          <circle cx="306" cy="392" r="9" fill={DARK} stroke={INK} strokeWidth="4" />
-          <circle cx="346" cy="392" r="9" fill={DARK} stroke={INK} strokeWidth="4" />
-        </g>
-      </g>
+      <Catapult cx={360} base={400} done={done} moving={moving} pullX={308} pullY={326} land={{ x: 450, y: 387 }} band={tint('elastic', done)} />
     </g>
   )
 }
@@ -125,24 +190,26 @@ function BandAndCar({ done, moving }: { done: boolean; moving: boolean }) {
 function BatteryAndTorch({ done, moving }: { done: boolean; moving: boolean }) {
   return (
     <g data-stored="battery" data-done={done}>
-      {/* A torch standing on its end, pointing up */}
-      <rect x="652" y="296" width="44" height="104" rx="8" fill={PALE} stroke={INK} strokeWidth="5" />
-      <path d="M644 296h60l-8-26h-44z" fill={MID} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      <rect x="664" y="320" width="20" height="14" rx="3" fill={INK} />
+      {/* A hand torch lying on the bench: a grip with a switch, a flared head and a round lens */}
+      <rect x="600" y="362" width="84" height="30" rx="10" fill={PALE} stroke={INK} strokeWidth="5" />
+      <rect x="630" y="354" width="22" height="9" rx="3" fill={MID} stroke={INK} strokeWidth="3" />
+      <path d="M684 366l30-14v50l-30-14z" fill={MID} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <ellipse cx="716" cy="377" rx="5" ry="25" fill={done ? '#FFFFFF' : PALE} stroke={INK} strokeWidth="4" />
       {done ? (
         <>
-          {/* The battery is inside now, seen through a window in the torch */}
-          <rect x="660" y="344" width="28" height="48" rx="4" fill={wash('chemical', true)} stroke={tint('chemical', true)} strokeWidth="4" />
-          <g className={moving ? 'go-fade' : undefined} {...line} stroke={FORM_COLOUR.light} strokeWidth="6">
-            <path d="M674 256V214M650 258l-20-34M698 258l20-34" />
+          {/* The battery is inside the grip now */}
+          <rect x="608" y="369" width="56" height="16" rx="4" fill={wash('chemical', true)} stroke={tint('chemical', true)} strokeWidth="3" />
+          <g className={moving ? 'go-fade' : undefined}>
+            <path d="M724 360L764 340V414L724 394Z" fill={FORM_COLOUR.light} opacity="0.25" />
+            <path d="M728 377h34M726 364l34-17M726 390l34 17" {...line} stroke={FORM_COLOUR.light} strokeWidth="5" />
           </g>
         </>
       ) : (
         <g>
-          {/* Waiting beside the torch, on the side away from the car */}
-          <rect x="706" y="372" width="52" height="28" rx="6" fill={PALE} stroke={INK} strokeWidth="5" />
-          <rect x="758" y="380" width="7" height="12" rx="2" fill={INK} />
-          <path d="M716 386h9M720.5 381.5v9M740 386h9" {...line} stroke={INK} strokeWidth="3.5" />
+          {/* The battery, waiting beside the torch */}
+          <rect x="540" y="372" width="48" height="26" rx="6" fill={PALE} stroke={INK} strokeWidth="5" />
+          <rect x="588" y="379" width="6" height="12" rx="2" fill={INK} />
+          <path d="M549 385h8M553 381v8M570 385h8" {...line} stroke={INK} strokeWidth="3.5" />
         </g>
       )}
     </g>
@@ -152,21 +219,15 @@ function BatteryAndTorch({ done, moving }: { done: boolean; moving: boolean }) {
 function BananaAndDetective({ done, moving }: { done: boolean; moving: boolean }) {
   return (
     <g data-stored="banana" data-done={done}>
-      {done ? (
-        // Only the peel is left; the detective runs, with movement lines behind.
-        <path d="M808 396q22-24 28-2 6-22 28 2" {...line} stroke={tint('chemical', true)} strokeWidth="6" />
-      ) : (
-        <g>
-          <path d="M800 360q40 40 80-6q-2 40-42 40t-38-34z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-          <path d="M880 354l7-10" {...line} stroke={INK} strokeWidth="6" />
-        </g>
-      )}
+      <g transform="rotate(-12 852 365)">
+        {done ? <Bitten x={790} y={334} scale={0.62} colour={tint('chemical', true)} /> : <Banana x={790} y={334} scale={0.62} />}
+      </g>
       <g className={done && moving ? 'go-from' : undefined} style={done ? from(-60, 0) : undefined}>
-        <svg x={done ? 926 : 908} y="282" width="96" height="114" viewBox="0 0 104 112" aria-hidden="true">
+        <svg x={done ? 934 : 920} y="296" width="84" height="100" viewBox="0 0 104 112" aria-hidden="true">
           <Badger label="" size={104} />
         </svg>
       </g>
-      {done && <path d="M914 320h-18M908 342h-24M914 364h-18" {...line} stroke={FORM_COLOUR.kinetic} strokeWidth="5" />}
+      {done && <path d="M930 300h-16M924 316h-22M930 332h-16" {...line} stroke={FORM_COLOUR.kinetic} strokeWidth="5" />}
     </g>
   )
 }
@@ -253,7 +314,9 @@ const CARD_DRAWING: Record<CardId, (on: boolean, form: EnergyForm, calm: boolean
     </>
   ),
   banana: (on, form) => (
-    <path d="M70 92q80 70 160-6q-16 54-80 54t-80-48z" fill={wash(form, on)} stroke={tint(form, on)} strokeWidth="6" strokeLinejoin="round" />
+    <g transform="rotate(-12 150 105)">
+      <Banana x={50} y={50} stroke={tint(form, on)} fill={wash(form, on)} />
+    </g>
   ),
   'warm-cup': (on, form) => (
     <>
@@ -268,11 +331,8 @@ const CARD_DRAWING: Record<CardId, (on: boolean, form: EnergyForm, calm: boolean
   ),
   band: (on, form) => (
     <>
-      {/* Two fingers holding a rubber band stretched long and thin between them */}
-      <rect x="52" y="60" width="26" height="90" rx="13" fill={PALE} stroke={INK} strokeWidth="5" />
-      <rect x="222" y="60" width="26" height="90" rx="13" fill={PALE} stroke={INK} strokeWidth="5" />
-      <rect x="66" y="92" width="168" height="22" rx="11" fill="none" stroke={tint(form, on)} strokeWidth="6" />
-      <path d="M34 104h-16M266 104h16" {...line} stroke={INK} strokeWidth="4" />
+      {floor}
+      <Catapult cx={190} base={180} done={false} moving={false} pullX={110} pullY={104} land={{ x: 0, y: 0 }} band={tint(form, on)} />
     </>
   ),
   bell: (on, form) => (

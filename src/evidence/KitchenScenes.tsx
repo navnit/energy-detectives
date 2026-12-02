@@ -261,9 +261,13 @@ export function KitchenFindScene({ spotted, label }: FindSceneProps) {
         <path d="M706 232v20m-7-7l7 7 7-7" stroke={fx('shape')} strokeWidth="4" />
       </Thing>
       <Thing id="fruit" state="idle">
-        <circle cx="846" cy="270" r="13" fill={LIGHT} />
-        <circle cx="870" cy="266" r="13" fill={LIGHT} />
-        <path d="M858 252q2-8 8-9" strokeWidth="2" />
+        {/* An orange, an apple with its stalk and leaf, and a banana over the rim of the bowl */}
+        <circle cx="844" cy="264" r="15" fill={LIGHT} />
+        <path d="M838 256l2 2M848 262l2 2M840 270l2 2" strokeWidth="2" />
+        <path d="M876 254q-4-4-10-4-12 0-12 14 0 18 13 18 4 0 9-3 5 3 9 3 13 0 13-18 0-14-12-14-6 0-10 4z" fill={LIGHT} />
+        <path d="M876 254q0-8 4-12" strokeWidth="2.5" />
+        <path d="M880 246q8-6 13-1-6 6-13 1z" fill={MID} strokeWidth="2" />
+        <path d="M826 262C834 288 884 290 902 262L908 254L902 251L896 258C882 274 846 274 826 262Z" fill={LIGHT} />
         <path d="M822 276h78q0 24-39 24t-39-24z" fill={MID} />
       </Thing>
     </Room>

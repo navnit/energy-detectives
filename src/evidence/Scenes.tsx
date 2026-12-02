@@ -179,21 +179,22 @@ function Torch({ state }: { state: ThingState }) {
 function Band({ state }: { state: ThingState }) {
   const on = state !== 'idle'
   const c = state === 'found' ? KIND_COLOUR.shape : INK
-  // Two upright pegs on a plank, seen from the side. The band hangs slack between them
-  // until the right-hand peg is pulled away, which stretches it long and thin.
-  const peg = on ? 876 : 846
+  // A rubber band looped round two thin pegs on a plank, seen from the front. Slack, it sags
+  // in a loose loop; when the right peg is pulled away it stretches long and thin.
+  const right = on ? 884 : 846
   return (
     <Thing id="band" state={state}>
       <path d="M835 400V356" strokeWidth="5" />
       <rect x="772" y="344" width="128" height="12" rx="3" fill={MID} />
+      <path d={`M796 344V316M${right} 344V316`} strokeWidth="5" />
       {on ? (
-        <rect x="788" y="315" width={peg - 788 + 12} height="12" rx="6" stroke={c} strokeWidth="4.5" />
+        <path d={`M790 314H${right + 6}Q${right + 12} 322 ${right + 6} 330H790Q784 322 790 314Z`} stroke={c} strokeWidth="5" />
       ) : (
-        <path d={`M791 318Q${(791 + peg + 9) / 2} 310 ${peg + 9} 318Q${(791 + peg + 9) / 2} 352 791 318Z`} stroke={c} strokeWidth="4.5" />
+        <path d={`M790 316Q821 308 852 316Q860 326 852 334Q821 348 790 334Q782 326 790 316Z`} stroke={c} strokeWidth="5" />
       )}
-      <rect x="790" y="308" width="10" height="36" rx="3" fill={DARKER} />
-      <rect x={peg} y="308" width="10" height="36" rx="3" fill={DARKER} />
-      {on && <path d="M896 321h14m-6-6l6 6-6 6" stroke={c} strokeWidth="4" />}
+      <circle cx="796" cy="313" r="5" fill={DARKER} />
+      <circle cx={right} cy="313" r="5" fill={DARKER} />
+      {on && <path d="M856 296h22m-6-6l6 6-6 6" stroke={c} strokeWidth="4" />}
     </Thing>
   )
 }

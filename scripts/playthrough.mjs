@@ -855,7 +855,7 @@ for (const reduce of [false, true]) {
   check((await page.evaluate(() => document.querySelector('[data-stored=ball]').getAttribute('data-done'))) === 'true', 'the ball takes its colour once let go')
   await h.fits('sort: stored energy card')
   const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().right)))
-  for (const [name, guess] of [[/^Stretched band/, 'Push the car forward'], [/^Battery/, 'Light up the torch'], [/^Banana/, 'Help the detective run']]) {
+  for (const [name, guess] of [[/^Stretched band/, 'Fling the ball forward'], [/^Battery/, 'Light up the torch'], [/^Banana/, 'Help the detective run']]) {
     await thing(name)
     await h.tap(guess)
     const before = await places()

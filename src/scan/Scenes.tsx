@@ -135,6 +135,7 @@ function Water({ found }: { found: boolean }) {
       <g {...line} stroke={c} strokeWidth="4">
         <path d="M352 262q-6-8 0-16t0-16M370 262q-6-8 0-16t0-16" />
       </g>
+      <path d="M392 282q18 0 18 16t-20 16" {...line} stroke={INK} strokeWidth="5" />
       <path d="M338 270h56l-6 56h-44z" fill={wash('thermal', found)} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <path d="M342 284h48" stroke={DARK} strokeWidth="3" />
     </g>
@@ -158,9 +159,14 @@ function Charger({ found }: { found: boolean }) {
       <rect x="448" y="248" width="44" height="44" rx="6" fill={PALE} stroke={INK} strokeWidth="4" />
       <rect x="456" y="258" width="28" height="24" rx="4" fill={MID} stroke={INK} strokeWidth="4" />
       {/* The wire, carrying energy to the phone */}
-      <path d="M470 282q0 40 40 42t52-6" {...line} stroke={c} strokeWidth={found ? 7 : 5} />
-      {/* The phone lying on the sideboard */}
-      <rect x="558" y="312" width="38" height="16" rx="4" fill="#3B4D6C" stroke={INK} strokeWidth="4" />
+      <path d="M470 282q0 44 44 44h42" {...line} stroke={c} strokeWidth={found ? 7 : 5} />
+      {/* A phone standing on the sideboard, charging: a screen with a battery picture on it */}
+      <rect x="556" y="264" width="34" height="64" rx="7" fill={PALE} stroke={INK} strokeWidth="4.5" />
+      <rect x="562" y="274" width="22" height="42" rx="3" fill={MID} />
+      <path d="M568 270h10" {...line} stroke={INK} strokeWidth="2.5" />
+      <rect x="566" y="288" width="14" height="20" rx="2" fill={PALE} stroke={INK} strokeWidth="2.5" />
+      <rect x="570" y="285" width="6" height="3" rx="1" fill={INK} />
+      <rect x="568" y="298" width="10" height="8" fill={INK} />
     </g>
   )
 }
@@ -291,11 +297,22 @@ const ROUND_DRAWING: Record<RoundId, (found: boolean) => ReactNode> = {
   soup: (found) => (
     <>
       <g {...line} stroke={tint('thermal', found)} strokeWidth="6">
-        <path d="M246 110q-10-14 0-28t0-28M280 110q-10-14 0-28t0-28M314 110q-10-14 0-28t0-28" />
+        <path d="M236 104q-10-14 0-28t0-28M276 100q-10-14 0-28t0-28M316 104q-10-14 0-28t0-28" />
       </g>
-      <path d="M170 130h220q0 90-110 90t-110-90z" fill={wash('thermal', found)} stroke={INK} strokeWidth="6" strokeLinejoin="round" />
-      <path d="M230 220h100" {...line} stroke={INK} strokeWidth="8" />
-      <path d="M392 136l60-46" {...line} stroke={INK} strokeWidth="8" />
+      {/* A spoon standing in the soup */}
+      <path d="M318 146L388 70" {...line} stroke={INK} strokeWidth="14" />
+      <path d="M318 146L388 70" {...line} stroke={MID} strokeWidth="6" />
+      {/* The bowl from the side, its top showing the soup with bits in it */}
+      <path d="M166 140h228q0 82-114 82t-114-82z" fill={PALE} stroke={INK} strokeWidth="6" strokeLinejoin="round" />
+      <ellipse cx="280" cy="140" rx="114" ry="20" fill={wash('thermal', found)} stroke={INK} strokeWidth="6" />
+      <g fill={MID} stroke={INK} strokeWidth="2.5">
+        <circle cx="236" cy="138" r="7" />
+        <rect x="262" y="130" width="13" height="11" rx="2" />
+        <circle cx="300" cy="144" r="6" />
+        <circle cx="216" cy="146" r="5" />
+      </g>
+      <path d="M318 140l-6 6" {...line} stroke={INK} strokeWidth="6" />
+      <path d="M236 222h88" {...line} stroke={INK} strokeWidth="8" />
     </>
   ),
   circuit: (found) => {
@@ -316,19 +333,31 @@ const ROUND_DRAWING: Record<RoundId, (found: boolean) => ReactNode> = {
       </>
     )
   },
-  sandwich: (found) => {
-    const crust = tint('chemical', found)
-    return (
-      <>
-        <ellipse cx="280" cy="222" rx="180" ry="26" fill={PALE} stroke={INK} strokeWidth="6" />
-        {/* Seen from the side: bread, filling, bread */}
-        <rect x="160" y="178" width="240" height="30" rx="10" fill={wash('chemical', found)} stroke={crust} strokeWidth="6" />
-        <rect x="168" y="162" width="224" height="16" rx="4" fill={MID} stroke={INK} strokeWidth="4" />
-        <path d="M154 162q14-12 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0 28 0" {...line} stroke={DARK} strokeWidth="6" />
-        <rect x="160" y="124" width="240" height="32" rx="10" fill={wash('chemical', found)} stroke={crust} strokeWidth="6" />
-      </>
-    )
-  },
+  sandwich: (found) => <Sandwich found={found} />,
+}
+
+/**
+ * A sandwich half lying on a plate, seen from the front and a little above: the triangle of
+ * bread on top, and along the front the cut, showing bread, lettuce, ham and bread in layers.
+ */
+function Sandwich({ found }: { found: boolean }) {
+  const crust = tint('chemical', found)
+  const bread = wash('chemical', found)
+  const top = 'M150 140L410 140L330 66Z'
+  return (
+    <>
+      <ellipse cx="280" cy="208" rx="176" ry="26" fill={PALE} stroke={INK} strokeWidth="6" />
+      {/* The cut face: layers stacked from the plate up */}
+      <rect x="150" y="172" width="260" height="22" fill={bread} />
+      <rect x="150" y="160" width="260" height="12" fill={DARK} opacity="0.6" />
+      <path d="M150 158q10-10 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" {...line} stroke={DARK} strokeWidth="7" />
+      <rect x="150" y="140" width="260" height="14" fill={bread} />
+      <rect x="150" y="140" width="260" height="54" rx="4" fill="none" stroke={crust} strokeWidth="6" />
+      {/* The top slice: a triangle of bread with its crust */}
+      <path d={top} fill={bread} stroke={crust} strokeWidth="8" strokeLinejoin="round" />
+      <path d="M186 132L382 132L326 82Z" fill="none" stroke={found ? crust : DARK} strokeWidth="2" strokeDasharray="2 8" strokeLinecap="round" />
+    </>
+  )
 }
 
 /** Step 3: a working fan or TV, 480 by 330 units, with its plug and wire. */

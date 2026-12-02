@@ -53,12 +53,14 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
   ),
   windup: (
     <>
-      <path d="M30 64h140" />
-      <circle cx="92" cy="38" r="22" fill="#FFFFFF" />
-      <circle cx="85" cy="33" r="2.5" fill="currentColor" />
-      <circle cx="99" cy="33" r="2.5" fill="currentColor" />
-      <path d="M114 38h14" />
-      <circle cx="136" cy="38" r="8" fill="#FFFFFF" />
+      <path d="M30 70h140" />
+      {/* A little robot with a key in its back, walking right */}
+      <rect x="84" y="36" width="34" height="26" rx="4" fill="#FFFFFF" />
+      <rect x="90" y="16" width="22" height="18" rx="4" fill="#FFFFFF" />
+      <circle cx="97" cy="25" r="2" fill="currentColor" />
+      <circle cx="105" cy="25" r="2" fill="currentColor" />
+      <path d="M92 62v8M110 62v8M84 48h-8M70 40v16" />
+      <path d="M128 42q6 6 0 12M136 38q10 10 0 20" />
     </>
   ),
   torch: (

@@ -25,7 +25,7 @@ const ASK: Record<StoredId, string> = {
 /** The two predictions for each thing, in the order they are shown. */
 export const PREDICTION: Record<StoredId, Record<Prediction, string>> = {
   ball: { could: 'Roll down the slope', stays: 'Stay still for ever' },
-  band: { could: 'Push the car forward', stays: 'Nothing at all' },
+  band: { could: 'Fling the ball forward', stays: 'Nothing at all' },
   battery: { could: 'Light up the torch', stays: 'Nothing, it is not moving' },
   banana: { could: 'Help the detective run', stays: 'Nothing, it is just food' },
 }
@@ -43,8 +43,8 @@ const RELEASED: Record<StoredId, Record<Prediction, string>> = {
     stays: 'It did not stay still. Up high, the ball was storing energy. Let go, it rolled down.',
   },
   band: {
-    could: 'Yes. The stretched band was storing energy. Let go, it pushed the car.',
-    stays: 'Something did happen. The stretched band was storing energy. Let go, it pushed the car.',
+    could: 'Yes. The stretched band was storing energy. Let go, it flung the ball.',
+    stays: 'Something did happen. The stretched band was storing energy. Let go, it flung the ball.',
   },
   battery: {
     could: 'Yes. The battery was storing energy. In the torch, it made the bulb light up.',
@@ -63,7 +63,7 @@ export const CARD_LABEL: Record<CardId, string> = {
   lamp: 'A lamp that is switched on',
   banana: 'A banana',
   'warm-cup': 'A cup of warm water, with its particles shown jiggling fast',
-  band: 'A rubber band stretched between two fingers',
+  band: 'A catapult with its rubber band pulled back',
   bell: 'A bell that is ringing',
   fan: 'A fan that is spinning',
   'cold-drink': 'A cold drink, with its particles shown jiggling slowly',
@@ -78,7 +78,7 @@ export const CARD_SHORT: Record<CardId, string> = {
   lamp: 'Lamp, on',
   banana: 'Banana',
   'warm-cup': 'Warm water',
-  band: 'Stretched band',
+  band: 'Pulled-back band',
   bell: 'Ringing bell',
   fan: 'Spinning fan',
   'cold-drink': 'Cold drink',
@@ -128,7 +128,7 @@ export const COPY = {
     already: 'You let this one go already. Tap Again to watch it, or try another.',
     thingsLabel: 'Things to let go',
     predictLabel: 'What could it do?',
-    sceneLabel: 'A lab bench with a ball at the top of a slope, a rubber band stretched behind a toy car, a battery beside a torch, and a banana beside the detective',
+    sceneLabel: 'A lab bench with a ball at the top of a slope, a catapult with its band pulled back, a battery beside a torch, and a banana beside the detective',
     letItGo: 'Let it go',
     again: 'Again',
     stored: 'Stored energy',
