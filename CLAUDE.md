@@ -1,0 +1,89 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Energy Detectives: a science game about energy for primary school children (ages 7 to about 11), used by a child alone and by a teacher at a classroom projector. It is a static single-page app (Vite, React, TypeScript) with no server, no accounts and no network requests after load. One activity is built so far, the Ramp Challenge (`src/ramp/`), plus the activity library (`src/library/`).
+
+## Commands
+
+```bash
+npm run dev                                   # dev server, http://localhost:5173
+npm test                                      # all tests (vitest run)
+npx vitest run src/ramp/state.test.ts         # one file
+npx vitest run src/ramp -t "double tap"       # tests matching a name
+npm run typecheck                             # tsc -b (plain `tsc --noEmit` checks nothing: the tsconfig uses project references)
+npm run lint                                  # oxlint
+npm run build && npm run preview -- --port 4173 --strictPort
+npm run playthrough                           # real-Chrome checks against the preview on :4173
+```
+
+`npm run playthrough` drives installed Chrome (playwright-core, `channel: 'chrome'`) through the whole app: three window sizes, keyboard only, reduced motion, demo mode, voices, resets. It prints `ok`/`FAIL` lines and exits non-zero on failure. Pass a folder as the second argument to keep screenshots: `node scripts/playthrough.mjs http://localhost:4173/ /tmp/shots`. `scripts/shots.mjs <out-dir> <base-url> <steps-file>` takes ad-hoc screenshots.
+
+Run the play-through for anything touching focus, audio, layout or dialogs. jsdom has passed tests for behaviour that was broken in a real browser (lost focus after a modal closed, a held key closing a dialog).
+
+## Architecture
+
+**Logic is separate from drawing.** Everything a test can check without a screen is a pure module; components only draw state and dispatch actions.
+
+- `src/ramp/model.ts`: scene geometry and ball motion. Start heights are in the ratio 1 : 2 : 3, matching the 1, 2 and 3 blocks of stored energy, and stop distance is proportional to blocks. All positions are in the lab scene's SVG units (`viewBox 0 0 1024 508`).
+- `src/ramp/state.ts`: `rampReducer`, the whole activity as one reducer. `state.memory` is what the guide remembers (returning visit, repeated rolls, wrong Checks and clues counted per place).
+- `src/ramp/dialogue.ts`: `guideLine(state, …)` picks what the guide says from that state. `src/ramp/explain.ts` checks answers and picks clues.
+- `src/lib/storage.ts`: saved progress and device settings in `localStorage`, tolerant of missing, blocked or junk storage.
+- `src/ramp/RampActivity.tsx` wires it together: reducer, the rolling animation (`useRun`), saving, speech, focus, and the per-step panels.
+
+**All wording lives in `src/ramp/copy.ts` and `src/library/copy.ts`**, never inline in components.
+
+**The stage.** `src/ui/Stage.tsx` draws everything at a fixed 1024×768 and scales it to fit the window. Modal dialogs (`src/ui/Dialog.tsx`, native `<dialog>`) render outside that transform, so they apply `--stage-scale` themselves.
+
+**Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. `RampActivity` takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library.
+
+**Voice.** Every line the guide can say has a recorded clip per voice in `public/voice/<voice>/`, named by a hash of the line's text, listed in `src/voice/manifest.json`. `src/lib/speech.ts` plays the clip and falls back to the browser's `speechSynthesis` for a line with no clip. Because lines are recorded, `guideLine` must only ever return a line from the fixed set in `allSpokenLines()` (`src/ramp/copy.ts`): nothing is generated at run time.
+
+After adding or rewording any spoken line:
+
+1. Add it to `allSpokenLines()` (or `allVoiceLines()` in `src/voice/lines.ts`). `scripts/voice/clips.test.ts` fails until every voice has every line.
+2. Record: `sh scripts/voice/record-all.sh --only-missing` (needs an Apple Silicon Mac and `uv`; runs Qwen3-TTS locally through mlx-audio, about 9 GB of models on first use). It records several takes per line, transcribes each back and keeps the calmest take with every word right. Lines it flags need a listen.
+
+Voices are described in words in `scripts/voice/voices.json`; `scripts/voice/design.py <name>` makes a reference recording from a description. `said_as` in that file gives alternative punctuation for lines that came out rushed.
+
+## Testing conventions
+
+- Tests sit beside the file they test. Work is done test-first; watch the test fail before implementing.
+- Component tests mock `./useRun` so a roll ends at once; the animation itself is covered in `useRun.test.ts` with fake timers.
+- `src/test-setup.ts` sets `settle.ms = 0` (the pause that ignores taps just after a screen change), clears recorded clips and stubs media playback. Tests that care set these themselves (`Settle.test.tsx`, `Demo.test.tsx`).
+- Tests assert on roles and visible text, with a comment saying why the behaviour matters to a child or teacher.
+
+## Rules of the design (these are requirements, not style)
+
+Science:
+
+- Colour means energy and nothing else. With the lens off the app is ink, white and blue-greys. Energy colours appear only in the lens and on energy tiles.
+- Stored energy is drawn as a rectangle, energy in action as a pill.
+- The lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in the lens.
+- The lens shows stored energy only for starts the child has already tested.
+- Cool particles still jiggle, more slowly. Never show them still.
+- Never say energy is "used up", "lost" or "gone". The ball stops because the rough track rubs on it; the energy went into warming and sound.
+
+Attention and accessibility (the user requires the design to work for children with ADHD):
+
+- Nothing is locked: every step can be opened at any time.
+- One clear next action per screen, bottom right. Buttons never change places within a step; only the highlight may move.
+- The guide and its line sit in one row under the header on every step.
+- No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
+- The child can stop the voice. Reading aloud, movement, support level and voice are separate settings in the Grown-ups panel.
+- Feedback is shown where the answer is, not only in the guide's line.
+- Nothing looks tappable unless it does something.
+- Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).
+- Every control is a real button or link and works from the keyboard. Focus moves to the guide's line when the screen changes.
+
+Wording: sentence case, no exclamation marks, no em dashes, short sentences a seven-year-old can follow.
+
+Shared devices: each activity has "Start this activity again" in its notebook (clears that activity only), and the Grown-ups panel has "New student" (clears every activity). Both ask first and keep device settings. New activities follow the same pattern.
+
+## Reference material
+
+- `docs/design/ramp-ux/`: the agreed screens. `PredictFinal` and `LensTrackFinal` are the approved look; the rest are wireframes. The app has since moved on in places (the guide is now at the top, the lens has five stops).
+- `docs/superpowers/plans/`: the original build plan and a ledger of decisions made during the build, including review findings that were deferred.
+- The concept document is outside the repo (`~/Downloads/energy-detectives-game-idea.md`) and is out of date where it disagrees with the app.
