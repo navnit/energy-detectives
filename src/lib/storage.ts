@@ -93,3 +93,11 @@ export function rampStatus(saved: Saved): RampStatus {
   if (saved.ramp.tested.length === 0) return 'not-tried'
   return saved.ramp.completed && saved.ramp.clean ? 'alone' : 'practising'
 }
+
+/**
+ * The same device, ready for the next student: the tries, the finding and the notebook
+ * are cleared. How the device is set up (support, voice, reading aloud, movement) stays.
+ */
+export function withoutProgress(saved: Saved): Saved {
+  return { ...saved, ramp: { ...DEFAULT_SAVED.ramp, tested: [] } }
+}

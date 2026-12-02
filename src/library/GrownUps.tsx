@@ -19,6 +19,8 @@ interface GrownUpsProps {
   /** The voice in use. */
   voice: string
   onVoiceChange: (voice: string) => void
+  /** Clears the tries and the notebook for the next student. */
+  onReset: () => void
 }
 
 interface ChoiceProps<T extends string> {
@@ -47,7 +49,45 @@ function Choice<T extends string>({ label, options, value, onChange, about }: Ch
 }
 
 /** The press-and-hold button for adults, and the settings it opens. */
-export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceChange }: GrownUpsProps) {
+/**
+ * Clearing a student's work, for a device that several students share.
+ * It asks first, because it cannot be undone.
+ */
+function NewStudent({ onReset }: { onReset: () => void }) {
+  const [stage, setStage] = useState<'idle' | 'asking' | 'done'>('idle')
+  const copy = LIBRARY.grownUps
+  return (
+    <section className="setting">
+      <h3>{copy.newStudent}</h3>
+      {stage === 'asking' ? (
+        <>
+          <p className="dialog__ask">{copy.resetConfirm}</p>
+          <div className="support">
+            <ChunkyButton
+              variant="primary"
+              onClick={() => {
+                onReset()
+                setStage('done')
+              }}
+            >
+              {copy.resetYes}
+            </ChunkyButton>
+            <ChunkyButton onClick={() => setStage('idle')}>{copy.resetNo}</ChunkyButton>
+          </div>
+        </>
+      ) : (
+        <>
+          <ChunkyButton onClick={() => setStage('asking')}>{copy.reset}</ChunkyButton>
+          <p className="dialog__note" aria-live="polite">
+            {stage === 'done' ? copy.resetDone : copy.resetAbout}
+          </p>
+        </>
+      )}
+    </section>
+  )
+}
+
+export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceChange, onReset }: GrownUpsProps) {
   const [open, setOpen] = useState(false)
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -134,11 +174,15 @@ export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceCha
               />
             )}
           </div>
-          <div className="dialog__section">
-            <ChunkyButton variant="primary" href="#/ramp/demo">
-              {copy.demo}
-            </ChunkyButton>
-            <p className="dialog__note">{copy.demoAbout}</p>
+          <div className="dialog__section settings">
+            <section className="setting">
+              <h3>{copy.teacherDemo}</h3>
+              <ChunkyButton variant="primary" href="#/ramp/demo">
+                {copy.demo}
+              </ChunkyButton>
+              <p className="dialog__note">{copy.demoAbout}</p>
+            </section>
+            <NewStudent onReset={onReset} />
           </div>
         </Dialog>
       )}

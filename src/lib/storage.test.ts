@@ -1,4 +1,4 @@
-import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved } from './storage'
+import { DEFAULT_SAVED, loadSaved, rampStatus, saveSaved, withoutProgress } from './storage'
 import type { Saved } from './storage'
 
 const holding = (value: string | null) => ({ getItem: () => value })
@@ -105,4 +105,26 @@ test('read-aloud and movement choices are kept', () => {
 
 test('unknown read-aloud and movement values are ignored', () => {
   expect(loadSaved(holding('{"v":1,"readAloud":"loud","motion":7}'))).toMatchObject({ readAloud: 'auto', motion: 'full' })
+})
+
+test('clearing for a new student removes the tries and the finding, and keeps the device settings', () => {
+  const used: Saved = {
+    v: 1,
+    support: 'reduced',
+    voice: 'meera',
+    readAloud: 'ask',
+    motion: 'calm',
+    ramp: { tested: ['medium', 'high'], completed: true, clean: true },
+  }
+  const fresh = withoutProgress(used)
+  expect(fresh).toEqual({ ...used, ramp: { tested: [], completed: false, clean: false } })
+  expect(rampStatus(fresh)).toBe('not-tried')
+})
+
+test('clearing does not change the saved record it was given, or the shared defaults', () => {
+  const used: Saved = { ...DEFAULT_SAVED, ramp: { tested: ['low'], completed: true, clean: false } }
+  const fresh = withoutProgress(used)
+  expect(used.ramp.tested).toEqual(['low'])
+  fresh.ramp.tested.push('high')
+  expect(DEFAULT_SAVED.ramp.tested).toEqual([])
 })

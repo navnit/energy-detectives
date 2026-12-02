@@ -18,6 +18,8 @@ interface LibraryProps {
   voices?: VoiceInfo[]
   voice?: string
   onVoiceChange?: (voice: string) => void
+  /** Clears the tries and the notebook for the next student on this device. */
+  onReset?: () => void
 }
 
 function Status({ status }: { status: RampStatus }) {
@@ -34,7 +36,14 @@ function Status({ status }: { status: RampStatus }) {
  * and its one activity. Everything still to come is listed quietly, so a child is
  * not drawn to tap things that do nothing.
  */
-export function Library({ saved, onSettingsChange, voices = [], voice = '', onVoiceChange = () => {} }: LibraryProps) {
+export function Library({
+  saved,
+  onSettingsChange,
+  voices = [],
+  voice = '',
+  onVoiceChange = () => {},
+  onReset = () => {},
+}: LibraryProps) {
   const level = LEVELS.find((l) => l.number === BUILT_LEVEL)!
   const status = rampStatus(saved)
   const open = LEVEL_3_ACTIVITIES.filter((a) => a.href)
@@ -51,6 +60,7 @@ export function Library({ saved, onSettingsChange, voices = [], voice = '', onVo
           voices={voices}
           voice={voice}
           onVoiceChange={onVoiceChange}
+          onReset={onReset}
         />
       </header>
 

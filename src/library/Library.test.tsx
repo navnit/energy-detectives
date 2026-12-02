@@ -10,12 +10,21 @@ const VOICES = [
   { id: 'bramble', label: 'Bramble', about: 'A kindly storyteller.' },
 ]
 const onVoiceChange = vi.fn()
+const onReset = vi.fn()
 
 function show(saved: Saved = DEFAULT_SAVED, voices = VOICES) {
   const onSettingsChange = vi.fn()
   onVoiceChange.mockClear()
+  onReset.mockClear()
   render(
-    <Library saved={saved} onSettingsChange={onSettingsChange} voices={voices} voice="hazel" onVoiceChange={onVoiceChange} />,
+    <Library
+      saved={saved}
+      onSettingsChange={onSettingsChange}
+      voices={voices}
+      voice="hazel"
+      onVoiceChange={onVoiceChange}
+      onReset={onReset}
+    />,
   )
   return onSettingsChange
 }
@@ -182,4 +191,24 @@ test('the panel shows the saved read-aloud and movement choices', () => {
   const { panel } = openPanel({ ...DEFAULT_SAVED, readAloud: 'ask', motion: 'calm' })
   expect(panel.getByRole('button', { name: 'When asked' })).toHaveAttribute('aria-pressed', 'true')
   expect(panel.getByRole('button', { name: 'Calm' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('clearing for a new student asks first, and does nothing until the answer is yes', () => {
+  const { panel } = openPanel(savedWith({ tested: ['low'] }))
+  fireEvent.click(panel.getByRole('button', { name: 'Clear tries and notebook' }))
+  expect(panel.getByText('Clear the tries and the notebook? This cannot be undone.')).toBeInTheDocument()
+  expect(onReset).not.toHaveBeenCalled()
+  fireEvent.click(panel.getByRole('button', { name: 'Keep them' }))
+  expect(onReset).not.toHaveBeenCalled()
+  expect(panel.getByRole('button', { name: 'Clear tries and notebook' })).toBeInTheDocument()
+  expect(panel.queryByText('Clear the tries and the notebook? This cannot be undone.')).not.toBeInTheDocument()
+})
+
+test('saying yes clears once and says so', () => {
+  const { panel } = openPanel(savedWith({ tested: ['low'] }))
+  fireEvent.click(panel.getByRole('button', { name: 'Clear tries and notebook' }))
+  fireEvent.click(panel.getByRole('button', { name: 'Clear them' }))
+  expect(onReset).toHaveBeenCalledTimes(1)
+  expect(panel.getByText('Cleared. Ready for a new student.')).toBeInTheDocument()
+  expect(panel.queryByRole('button', { name: 'Clear them' })).not.toBeInTheDocument()
 })

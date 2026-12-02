@@ -225,6 +225,17 @@ a {
   margin-top: 12px;
 }
 
+.dialog__section .setting h3 {
+  margin-top: 0;
+}
+
+.dialog__ask {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .setting .dialog__note {
   margin-top: 8px;
   font-size: 16px;

@@ -152,3 +152,37 @@ test('with no voice chosen, or one that no longer exists, the guide uses the usu
   await screen.findByRole('button', { name: 'Stop talking' })
   expect(played[0]).toMatch(/\/voice\/hazel\//)
 })
+
+test('clearing for a new student resets the library and the notebook but keeps the settings', async () => {
+  window.localStorage.setItem(
+    'energy-detectives',
+    JSON.stringify({
+      v: 1,
+      support: 'reduced',
+      voice: 'bramble',
+      motion: 'calm',
+      ramp: { tested: ['medium', 'high'], completed: true, clean: true },
+    }),
+  )
+  vi.useFakeTimers()
+  render(<App />)
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Can do alone')
+  fireEvent.pointerDown(screen.getByRole('button', { name: /^Grown-ups/ }))
+  act(() => vi.advanceTimersByTime(1500))
+  fireEvent.click(screen.getByRole('button', { name: 'Clear tries and notebook' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Clear them' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  vi.useRealTimers()
+
+  expect(screen.getByRole('link', { name: /Ramp Challenge/ })).toHaveTextContent('Not tried yet')
+  const stored = JSON.parse(window.localStorage.getItem('energy-detectives')!)
+  expect(stored.ramp).toEqual({ tested: [], completed: false, clean: false })
+  expect(stored).toMatchObject({ support: 'reduced', voice: 'bramble', motion: 'calm' })
+
+  // The next student opens a notebook with nothing in it.
+  await follow(/Ramp Challenge/)
+  await tap('Notebook')
+  const notebook = within(screen.getByRole('dialog', { name: 'Detective notebook' }))
+  expect(notebook.getByText('Medium: not tried')).toBeInTheDocument()
+  expect(notebook.queryByText('A higher start means more stored energy.')).not.toBeInTheDocument()
+})

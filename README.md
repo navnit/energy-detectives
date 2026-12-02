@@ -7,6 +7,10 @@ A science game about energy for primary school children. This first slice is one
 - **Build it:** `npm run build` writes a static site to `dist/`; `npm run preview` serves it.
 - **Play it through in Chrome:** with the preview running, `npm run playthrough` checks the whole app at several window sizes, by keyboard, with reduced motion, and in demo mode.
 
+## Sharing one device between students
+
+Progress (the starts tried, the finding and the notebook) is kept in the browser on that device, with no accounts. For the next student, press and hold "Grown-ups" in the library and choose "Clear tries and notebook". It asks first. The device's settings (support, voice, reading aloud, movement) stay as they are.
+
 ## The guide's voice
 
 The guide's lines are recorded clips, one per line per voice, in `public/voice/<voice>/`. `src/voice/manifest.json` lists the voices and lines. The voice is chosen in the app's Grown-ups panel (press and hold "Grown-ups" in the library), which plays a hello in the voice you pick and remembers it on that device.

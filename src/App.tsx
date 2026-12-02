@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseRoute } from './lib/route'
 import { speak } from './lib/speech'
-import { loadSaved, saveSaved } from './lib/storage'
+import { loadSaved, saveSaved, withoutProgress } from './lib/storage'
 import type { Saved } from './lib/storage'
 import { LIBRARY } from './library/copy'
 import { Library } from './library/Library'
@@ -51,6 +51,7 @@ export default function App() {
           voices={VOICES}
           voice={voice}
           onVoiceChange={chooseVoice}
+          onReset={() => save(withoutProgress(saved))}
         />
       )}
     </Stage>
