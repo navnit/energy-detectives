@@ -23,6 +23,17 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  tokens: (
+    <>
+      {/* Ten tokens: two rows of five small pills */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={`a${i}`} x={44 + i * 26} y="28" width="20" height="12" rx="6" fill="#FFFFFF" />
+      ))}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <rect key={`b${i}`} x={44 + i * 26} y="48" width="20" height="12" rx="6" fill="#FFFFFF" />
+      ))}
+    </>
+  ),
   car: (
     <>
       {/* A toy car with a question mark over it: where did its energy go? */}

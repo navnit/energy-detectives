@@ -19,12 +19,13 @@ import { FollowActivity } from './follow/FollowActivity'
 import { ShiftActivity } from './shift/ShiftActivity'
 import { ChainActivity } from './chain/ChainActivity'
 import { CarActivity } from './car/CarActivity'
+import { TokensActivity } from './tokens/TokensActivity'
 import { Lessons } from './library/Lessons'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, lessons: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5, chain: 6, car: 7 }
+const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, lessons: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5, chain: 6, car: 7, tokens: 7 }
 const levelOf = (route: Route): number | undefined => LEVEL_OF[route.screen]
 
 export default function App() {
@@ -97,6 +98,8 @@ export default function App() {
         <ChainActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'car' ? (
         <CarActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
+      ) : route.screen === 'tokens' ? (
+        <TokensActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'lessons' ? (
         <Lessons />
       ) : (

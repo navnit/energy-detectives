@@ -1331,6 +1331,7 @@ for (const reduce of [false, true]) {
     shift: ['machine', 'main', 'which'],
     chain: ['build', 'gap', 'fix', 'branch'],
     car: ['roll', 'tokens', 'floors', 'explain'],
+    tokens: ['slow', 'fan', 'fans', 'explain'],
   }
   const h = await open()
   const { page } = h
@@ -1366,7 +1367,7 @@ for (const reduce of [false, true]) {
   await h.fits('lesson links')
   await h.targets('lesson links')
   await h.textSizes('lesson links')
-  check((await page.getByRole('link', { name: /^\d / }).count()) === 42, 'lesson links lists all 42 steps')
+  check((await page.getByRole('link', { name: /^\d / }).count()) === 46, 'lesson links lists all 46 steps')
   // From the keyboard: focus a step link and press Enter.
   await page.getByRole('list', { name: 'Chain Builder' }).getByRole('link', { name: '3 Fix it' }).focus()
   await page.keyboard.press('Enter')
@@ -1436,6 +1437,61 @@ for (const reduce of [false, true]) {
   const card = await page.getByRole('link', { name: /The Stopped Car/ }).textContent()
   check(card.includes('Practising with clues'), 'the library shows The Stopped Car as practised after a wrong count')
   check(h.problems.length === 0, `car run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 21. Level 7, Ten Tokens ---------------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  const press = (name) => h.settle().then(() => page.getByRole('button', { name, exact: true }).click())
+  const answer = (question, name) => h.settle().then(() => page.getByRole('group', { name: question }).getByRole('button', { name, exact: true }).click())
+  const counts = () => page.evaluate(() => [...document.querySelectorAll('[data-box]')].map((b) => `${b.dataset.box}:${b.dataset.count}`).join(' '))
+  await page.getByRole('button', { name: /The Missing Energy Mystery/ }).click()
+  await h.link(/Ten Tokens/).click()
+  check(await h.sees('A swing is moving. Where will most of its ten tokens go as it slows down? Guess, then watch.'), 'Ten Tokens opens on the swing and a guess')
+  await h.targets('tokens: slowing down')
+  await h.textSizes('tokens: slowing down')
+  await h.fits('tokens: slowing down')
+  const expected = { swing: 'start:0 thermal:9 sound:1', bell: 'start:0 thermal:3 sound:7', ball: 'start:0 thermal:7 sound:3' }
+  for (const [c, want] of Object.entries(expected)) {
+    await press('Warming')
+    await press('Watch')
+    await page.waitForTimeout(4900)
+    const got = await counts()
+    check(got === want, `${c}: all ten tokens land where the model says (${got})`)
+    await press('Next')
+  }
+  check(await h.sees('A fan gets ten tokens of electrical energy. Switch it on for a moment and watch where they go.'), 'Next after the third case goes on to the fan')
+  await press('Switch on')
+  await page.waitForTimeout(4900)
+  await h.fits('tokens: the fan')
+  await h.targets('tokens: the fan')
+  await answer('How many tokens went into moving air?', '7')
+  await answer('Which part do we want from a fan?', 'Moving air')
+  await answer('How many tokens are there altogether now?', '10')
+  check(await h.sees('Yes, still ten. Every token went somewhere.'), 'the fan still has all ten tokens')
+  await press('Two fans')
+  await press('Switch both on')
+  await page.waitForTimeout(4900)
+  const fans = await page.evaluate(() => [...document.querySelectorAll('[data-fan]')].map((f) => [...f.querySelectorAll('[data-box]')].map((b) => b.dataset.count).join('/')).join(' '))
+  check(fans === '0/7/2/1 0/4/4/2', `the two fans end at 7, 2, 1 and 4, 4, 2 (${fans})`)
+  await h.fits('tokens: two fans')
+  await h.targets('tokens: two fans')
+  await answer('Which fan sent more tokens to moving air?', 'Fan A')
+  await answer('Which fan is better for cooling you down?', 'Fan A')
+  await press('Explain')
+  await press('Mostly into sound, and a little into warming')
+  await press('Next')
+  await press('10')
+  await press('Next')
+  await press('It slows down and warms the room a tiny bit')
+  check(await h.sees('Case closed'), 'Ten Tokens closes once every step is done')
+  await h.fits('tokens: done')
+  await h.link('Back to the library').click()
+  const card = await page.getByRole('link', { name: /Ten Tokens/ }).textContent()
+  check(card.includes('Can do alone'), 'the library shows Ten Tokens as done alone')
+  check(h.problems.length === 0, `tokens run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
 

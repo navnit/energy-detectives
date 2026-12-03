@@ -1,0 +1,127 @@
+/* Ten Tokens: cards on the scene, the question rows, and Explain. */
+
+.tokens-card {
+  position: absolute;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.tokens-card p {
+  margin: 0;
+}
+
+.tokens-card__count {
+  font-size: 16px;
+  color: var(--muted);
+  margin-bottom: 6px !important;
+}
+
+/* Step 1: the guess, to the right of the case, under the boxes. */
+.tokens-card--guess {
+  top: 200px;
+  right: 30px;
+  width: 340px;
+}
+
+/* Step 2: three questions, to the right of the fan, under the boxes. */
+.tokens-card--fan {
+  top: 186px;
+  right: 20px;
+  width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Step 3: the two questions side by side, under both fans. */
+.tokens-card--fans {
+  top: 300px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  gap: 40px;
+  padding-bottom: 22px;
+}
+
+.tokens-question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tokens-question__text {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tokens-answers {
+  display: flex;
+  gap: 10px;
+}
+
+.tokens-answers .tray__slot {
+  position: relative;
+  display: flex;
+}
+
+.tokens-answers .chunky {
+  min-width: 92px;
+}
+
+/* A wrong answer's mark hangs from the bottom of its button, so the answer itself stays readable. */
+.tokens-answers .mark--wrong {
+  top: auto;
+  bottom: -19px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+/* Both bottom buttons keep one width whatever their highlight, so neither moves. */
+.tokens-play {
+  min-width: 170px;
+}
+
+.tokens-play--wide {
+  min-width: 250px;
+}
+
+.tokens-next {
+  min-width: 176px;
+}
+
+.activity--tokens .controls--end {
+  margin-left: auto;
+}
+
+.explain--tokens {
+  align-items: stretch;
+}
+
+.tokens-claims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 980px;
+  margin-top: 18px;
+}
+
+.tokens-claims .answer {
+  flex: 1;
+}
+
+/* Explain answered but a step not yet done: what is left, written where it can be read. */
+.tokens-nearly {
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border: 2.5px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 18px;
+  font-weight: 700;
+  align-self: flex-start;
+}

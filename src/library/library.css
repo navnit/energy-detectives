@@ -427,18 +427,22 @@
   color: var(--ink);
 }
 
-/* One row per activity, tight enough for every activity to fit on the stage without scrolling. */
+/* Two columns, read down then across: each activity's name, then its steps under it. */
 .lessons__rows {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  column-count: 2;
+  column-gap: 28px;
 }
 
 .lessons__row {
-  display: grid;
-  grid-template-columns: 74px 236px 1fr;
-  align-items: center;
-  min-height: 48px;
+  break-inside: avoid;
+  padding-bottom: 8px;
+}
+
+.lessons__name {
+  margin: 0 0 3px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .lessons__level {
@@ -458,11 +462,13 @@
   margin: 0;
   padding: 0;
   display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
 }
 
 .lessons__steps .pill {
   height: 44px;
-  font-size: 16px;
+  padding: 2px 11px 0;
+  font-size: 15px;
   text-decoration: none;
 }

@@ -5,10 +5,10 @@ import { COPY } from './copy'
 import { CarActivity } from './CarActivity'
 
 // A roll ends at once, so tests are about what the child sees after it, not the animation.
-vi.mock('./useRoll', async () => {
+vi.mock('../ui/useClock', async () => {
   const { useEffect } = await import('react')
   return {
-    useRoll: (_seconds: number, running: boolean, onEnd: () => void) => {
+    useClock: (_seconds: number, running: boolean, onEnd: () => void) => {
       useEffect(() => {
         if (running) onEnd()
       }, [running, onEnd])

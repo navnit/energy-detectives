@@ -316,4 +316,5 @@ test('Level 7 opens on The Stopped Car', () => {
   fireEvent.click(level(/The Missing Energy Mystery/))
   expect(screen.getByText('Level 7 · Detective lab')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /The Stopped Car/ })).toHaveAttribute('href', '#/car')
+  expect(screen.getByRole('link', { name: /Ten Tokens/ })).toHaveAttribute('href', '#/tokens')
 })

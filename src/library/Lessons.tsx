@@ -12,6 +12,7 @@ import { STEP_LABEL as SHIFT } from '../shift/copy'
 import { STEP_LABEL as SORT } from '../sort/copy'
 import '../styles/activity.css'
 import { STEP_LABEL as TORCH } from '../torch/copy'
+import { STEP_LABEL as TOKENS } from '../tokens/copy'
 import { BackIcon } from '../ui/icons'
 import { STEP_LABEL as WINDUP } from '../windup/copy'
 import { ACTIVITIES, LESSONS } from './copy'
@@ -32,6 +33,7 @@ const LABELS: Record<ActivityScreen, Record<string, string>> = {
   shift: SHIFT,
   chain: CHAIN,
   car: CAR,
+  tokens: TOKENS,
 }
 
 const isScreen = (id: string): id is ActivityScreen => Object.hasOwn(ACTIVITY_STEPS, id)
@@ -58,10 +60,12 @@ export function Lessons() {
             const firstOfLevel = i === 0 || ROWS[i - 1].level !== a.level
             return (
               <div className="lessons__row" key={a.id}>
-                <span className="lessons__level">{firstOfLevel ? LESSONS.level(a.level) : ''}</span>
-                <span className="lessons__title" id={`lessons-${a.id}`}>
-                  {a.title}
-                </span>
+                <p className="lessons__name">
+                  {firstOfLevel && <span className="lessons__level">{LESSONS.level(a.level)}</span>}
+                  <span className="lessons__title" id={`lessons-${a.id}`}>
+                    {a.title}
+                  </span>
+                </p>
                 <ul className="lessons__steps" aria-labelledby={`lessons-${a.id}`}>
                   {ACTIVITY_STEPS[screen].map((step) => (
                     <li key={step}>

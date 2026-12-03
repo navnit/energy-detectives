@@ -13,6 +13,7 @@ export const ACTIVITY_STEPS = {
   shift: ['machine', 'main', 'which'],
   chain: ['build', 'gap', 'fix', 'branch'],
   car: ['roll', 'tokens', 'floors', 'explain'],
+  tokens: ['slow', 'fan', 'fans', 'explain'],
 } as const
 
 export type ActivityScreen = keyof typeof ACTIVITY_STEPS

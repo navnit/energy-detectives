@@ -7,6 +7,7 @@ import { EnergyTile } from '../ui/EnergyTile'
 import { NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
 import { useSettling } from '../ui/settle'
+import { useClock } from '../ui/useClock'
 import { tileInfo } from '../ui/tiles'
 import './car.css'
 import { COPY, STEP_LABEL, carLine } from './copy'
@@ -15,7 +16,6 @@ import type { AnswerId, QuestionId, Step } from './model'
 import { FloorsScene, RollScene, TokenScene } from './Scene'
 import { carReducer, initialCarState } from './state'
 import type { CarAction, CarState } from './state'
-import { useRoll } from './useRoll'
 
 interface CarActivityProps {
   /** The step a link asked to open on, as in `#/car/floors`. Left out, the usual start. */
@@ -75,7 +75,7 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
   // The end of a roll is not a tap, so it is never held back.
   const onEnd = useCallback(() => rawDispatch({ type: 'rollEnded' }), [])
   const seconds = state.step === 'explain' ? 0 : SECONDS[state.step]
-  const t = useRoll(seconds, state.running, onEnd)
+  const t = useClock(seconds, state.running, onEnd)
 
   const line = carLine(state)
   const voice = useGuideVoice(line, opened.readAloud)

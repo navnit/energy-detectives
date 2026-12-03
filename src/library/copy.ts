@@ -25,7 +25,7 @@ export const LEVELS: Level[] = [
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'shift' | 'chain' | 'car' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -52,6 +52,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'shift', level: 5, title: 'Shapeshifter Workshop', about: 'Pick the machine that changes energy into what you need.', href: '#/shift', saved: 'shift' },
   { id: 'chain', level: 6, title: 'Chain Builder', about: 'Put energy tiles in order, fix a chain, and build a branch.', href: '#/chain', saved: 'chain' },
   { id: 'car', level: 7, title: 'The Stopped Car', about: 'A toy car stops. Where did its energy go?', href: '#/car', saved: 'car' },
+  { id: 'tokens', level: 7, title: 'Ten Tokens', about: 'A swing, a bell, a ball and two fans: where do the tokens go?', href: '#/tokens', saved: 'tokens' },
 ]
 
 export const STATUS_LABEL: Record<ActivityStatus, string> = {

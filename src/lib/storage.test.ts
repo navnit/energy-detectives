@@ -80,6 +80,7 @@ test('round trip', () => {
     shift: { done: ['machine:light'], completed: false, clean: false },
     chain: { done: ['lamp'], completed: false, clean: false },
     car: { found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false },
+    tokens: { watched: ['bell'], fan: false, fans: false, completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -147,6 +148,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     shift: { done: ['which:fall'], completed: false, clean: false },
     chain: { done: ['mixer'], completed: false, clean: false },
     car: { found: ['sound'], rolled: true, counted: true, floors: true, completed: false, clean: false },
+    tokens: { watched: ['swing'], fan: true, fans: false, completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -164,6 +166,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     shift: { done: [], completed: false, clean: false },
     chain: { done: [], completed: false, clean: false },
     car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
+    tokens: { watched: [], fan: false, fans: false, completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -335,4 +338,10 @@ test('The Stopped Car keeps only clues it knows, and a push alone counts as prac
   expect(loaded.car).toEqual({ found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false })
   expect(activityStatus(loaded, 'car')).toBe('practising')
   expect(activityStatus(loadSaved(holding(JSON.stringify({ v: 1, car: { rolled: true } }))), 'car')).toBe('practising')
+})
+
+test('Ten Tokens keeps only the cases it knows', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, tokens: { watched: ['bell', 'kite'], fan: true, fans: 1, completed: false, clean: false } })))
+  expect(loaded.tokens).toEqual({ watched: ['bell'], fan: true, fans: false, completed: false, clean: false })
+  expect(activityStatus(loaded, 'tokens')).toBe('practising')
 })

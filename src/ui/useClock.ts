@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 /**
- * Plays a roll while `running` is true and returns the seconds since the push, frame by frame, so
- * the car, its wheels and its tokens are all drawn from one value. `onEnd` is called once, after
- * `seconds`. The roll always plays, even under Calm: like the Ramp's ball, it is the content.
+ * Plays something while `running` is true and returns the seconds since it began, frame by frame,
+ * so every moving part (a car, its wheels, its tokens) is drawn from one value. `onEnd` is called once, after
+ * `seconds`. It always plays, even under Calm: like the Ramp's ball, it is the content.
  */
-export function useRoll(seconds: number, running: boolean, onEnd: () => void): number {
+export function useClock(seconds: number, running: boolean, onEnd: () => void): number {
   const [t, setT] = useState(0)
   const onEndRef = useRef(onEnd)
   useEffect(() => {
