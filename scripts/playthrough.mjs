@@ -1343,6 +1343,7 @@ for (const reduce of [false, true]) {
     chain: ['build', 'gap', 'fix', 'branch'],
     car: ['roll', 'tokens', 'floors', 'explain'],
     tokens: ['slow', 'fan', 'fans', 'explain'],
+    town: ['town', 'fix'],
   }
   const h = await open()
   const { page } = h
@@ -1378,7 +1379,7 @@ for (const reduce of [false, true]) {
   await h.fits('lesson links')
   await h.targets('lesson links')
   await h.textSizes('lesson links')
-  check((await page.getByRole('link', { name: /^\d / }).count()) === 46, 'lesson links lists all 46 steps')
+  check((await page.getByRole('link', { name: /^\d / }).count()) === 48, 'lesson links lists all 48 steps')
   // From the keyboard: focus a step link and press Enter.
   await page.getByRole('list', { name: 'Chain Builder' }).getByRole('link', { name: '3 Fix it' }).focus()
   await page.keyboard.press('Enter')
@@ -1530,6 +1531,70 @@ for (const reduce of [false, true]) {
   await h.tap('Find it')
   check(await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: '2 Find it' }).getAttribute('aria-current') === 'step', 'the Nearly note offers the step that is left')
   check(h.problems.length === 0, `closing rules: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 23. Level 8, Spark Town ---------------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  const press = (name) => h.settle().then(() => page.getByRole('button', { name, exact: true }).click())
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)).join(','))
+  await page.getByRole('button', { name: /Power the Town/ }).click()
+  await h.fits('library, level 8')
+  check(!(await page.getByText('More levels are coming soon.').count()), 'with every level built, the library promises no more')
+  await h.link(/Spark Town/).click()
+  check(await h.sees('Spark Town needs help. Tap a place that needs fixing.'), 'Spark Town opens on its map')
+  await h.targets('town: map')
+  await h.textSizes('town: map')
+  await h.fits('town: map')
+  await press('Next job')
+  check(await h.sees('The playground sign should glow in the daytime, and no wire reaches it. Choose an energy source and a device, then try it.'), 'Next job opens the first job')
+  await h.targets('town: fix')
+  await h.fits('town: fix')
+  const before = await places()
+  await press('Wall socket')
+  await press('Fan')
+  await press('Try it')
+  await page.waitForTimeout(2300)
+  check(await h.sees('The fan gives out moving air. Is that what this job needs?'), 'a wrong device says what it gives out')
+  check(await h.sees('Not this one'), 'the wrong choice is marked where it is')
+  await press('Lamp')
+  await press('Try it')
+  await page.waitForTimeout(2300)
+  check(await h.sees('No wire reaches the sign, so a socket cannot power it.'), 'a wrong source says why it cannot work here')
+  await press('Solar panel')
+  await press('Try it')
+  await page.waitForTimeout(2300)
+  check(await h.sees('It works. The sign glows, with no wire at all. Which chain shows how?'), 'a pair that works fixes the job')
+  check((await page.locator('[data-place=sign]').getAttribute('data-working')) === 'true', 'the sign is drawn working')
+  check(before === (await places()), 'town: no bottom button moves through a job')
+  await h.fits('town: chain question')
+  await h.targets('town: chain question')
+  await page.getByRole('button', { name: 'Light, then Electrical, then Light' }).click()
+  check(await h.sees('Yes. Light from the sun, electrical energy along the wire, light from the sign.'), 'the right chain is read back')
+  const pairs = [['Battery', 'Torch'], ['Battery', 'Electric bell'], ['Wind turbine', 'Electric pump'], ['Ball on a ramp', 'Toy cart'], ['Wall socket', 'Fan'], ['High water tank', 'Turbine and generator']]
+  for (const [source, device] of pairs) {
+    await press('Next job')
+    await press(source)
+    await press(device)
+    await press('Try it')
+    await page.waitForTimeout(2300)
+    // Find the right chain by trying each in turn, as a child might.
+    for (let i = 0; i < 3; i++) {
+      const done = await page.locator('.town-chain--right').count()
+      if (done) break
+      await h.settle()
+      await page.locator('.town-chain').nth(i).click()
+    }
+    check((await page.locator('.town-chain--right').count()) === 1, `${device}: the job works and its chain is found`)
+  }
+  await press('Next job')
+  check(await h.sees('Case closed. Spark Town works. You chose energy sources and devices, and read their energy chains.') || (await h.sees('Every job in Spark Town is done. The whole town works.')), 'all seven jobs done closes the case')
+  check((await page.locator('[data-working=true]').count()) === 7, 'every place on the map is drawn working')
+  await h.fits('town: done')
+  await h.shot('p23-town')
+  check(h.problems.length === 0, `town run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
 

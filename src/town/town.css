@@ -1,0 +1,216 @@
+/* Spark Town: the map's places, and Fix it's job, choices and chains. */
+
+.town-spot {
+  position: absolute;
+  width: 220px;
+  height: 214px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.town-spot__name {
+  margin-bottom: 4px;
+  padding: 6px 12px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--edge);
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.town-spot--done .town-spot__name {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.town-spot__name svg {
+  width: 16px;
+  height: 16px;
+}
+
+.town-fix {
+  display: flex;
+  gap: 20px;
+  padding: 10px 20px 0;
+}
+
+.town-fix__job {
+  width: 440px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.town-card {
+  padding: 8px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.town-card p {
+  margin: 0;
+}
+
+.town-card__count {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.town-card__problem {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.town-picture {
+  display: block;
+  width: 440px;
+  height: auto;
+  max-height: 340px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+
+.town-fix__choices {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.town-row__label {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.town-row__options {
+  display: flex;
+  gap: 10px;
+}
+
+.town-row__options .tray__slot,
+.town-chains__list .tray__slot {
+  position: relative;
+  display: flex;
+}
+
+.town-row__options .chunky {
+  min-width: 160px;
+  justify-content: flex-start;
+  font-size: 17px;
+  padding-left: 10px;
+}
+
+/* A wrong choice's mark hangs from the bottom of its button, so the choice stays readable. */
+.town-row__options .mark--wrong,
+.town-chains__list .mark--wrong {
+  top: auto;
+  bottom: -19px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+.town-chains__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.town-chain {
+  min-height: 48px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--edge);
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.town-chain:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.town-chain--right {
+  border: 4px solid var(--ink);
+}
+
+.town-chain__arrow {
+  display: flex;
+}
+
+.town-chain__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A tile's colour and shape: stored energy is a rectangle, energy in action a pill. */
+.town-chip {
+  padding: 4px 10px 3px;
+  border: 2.5px solid var(--chip);
+  background: color-mix(in srgb, var(--chip) 14%, white);
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.town-chip--stored {
+  border-radius: 4px;
+}
+
+.town-chip--action {
+  border-radius: 999px;
+}
+
+.activity--town .activity__bottom {
+  justify-content: space-between;
+}
+
+.town-try {
+  min-width: 160px;
+}
+
+.town-next {
+  min-width: 190px;
+}
+
+/* Once a job works, the pair that did it stays marked, though no longer tappable. */
+.town-row__options .town-chosen:disabled {
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Once the chain is chosen, the right one stays clear and the others fade back. */
+.town-chain {
+  color: var(--ink);
+}
+
+.town-chain:disabled .town-chip,
+.town-chain:disabled .town-chain__arrow {
+  opacity: 0.45;
+}
+
+.town-chain--right:disabled .town-chip,
+.town-chain--right:disabled .town-chain__arrow {
+  opacity: 1;
+}

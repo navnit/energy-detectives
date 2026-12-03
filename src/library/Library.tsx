@@ -102,7 +102,8 @@ export function Library({
               )
             })}
           </ol>
-          <p className="levels__note">{LIBRARY.levelsNote}</p>
+          {/* Only while a level still has nothing in it: once all are built, it would not be true. */}
+          {LEVELS.some((l) => !BUILT_LEVELS.includes(l.number)) && <p className="levels__note">{LIBRARY.levelsNote}</p>}
         </nav>
 
         <main className="library__main">

@@ -81,6 +81,7 @@ test('round trip', () => {
     chain: { done: ['lamp'], completed: false, clean: false },
     car: { found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false },
     tokens: { watched: ['bell'], fan: false, fans: false, completed: false, clean: false },
+    town: { fixed: ['bell:battery'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -149,6 +150,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     chain: { done: ['mixer'], completed: false, clean: false },
     car: { found: ['sound'], rolled: true, counted: true, floors: true, completed: false, clean: false },
     tokens: { watched: ['swing'], fan: true, fans: false, completed: false, clean: false },
+    town: { fixed: ['cart:ramp'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -167,6 +169,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     chain: { done: [], completed: false, clean: false },
     car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
     tokens: { watched: [], fan: false, fans: false, completed: false, clean: false },
+    town: { fixed: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -344,4 +347,10 @@ test('Ten Tokens keeps only the cases it knows', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, tokens: { watched: ['bell', 'kite'], fan: true, fans: 1, completed: false, clean: false } })))
   expect(loaded.tokens).toEqual({ watched: ['bell'], fan: true, fans: false, completed: false, clean: false })
   expect(activityStatus(loaded, 'tokens')).toBe('practising')
+})
+
+test('Spark Town keeps only pairs that work, one per job', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, town: { fixed: ['bell:socket', 'bell:battery', 'torch:socket', 'cart:ramp'], completed: false, clean: false } })))
+  expect(loaded.town.fixed).toEqual(['bell:socket', 'cart:ramp'])
+  expect(activityStatus(loaded, 'town')).toBe('practising')
 })

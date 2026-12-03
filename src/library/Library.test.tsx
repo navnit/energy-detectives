@@ -45,10 +45,11 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '5Energy Shapeshifter',
     '6Connect the Energy Chain',
     '7The Missing Energy Mystery',
-    '8Power the Townsoon',
+    '8Power the Town',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(7)
-  expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(8)
+  // Every level has an activity now, so the library no longer promises more.
+  expect(screen.queryByText('More levels are coming soon.')).toBeNull()
 })
 
 test('a new child starts at Level 1, with Evidence Hunt to try next', () => {
@@ -95,6 +96,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
     '5Energy Shapeshifter',
     '6Connect the Energy Chain',
     '7The Missing Energy Mystery',
+    '8Power the Town',
   ])
 })
 
@@ -317,4 +319,11 @@ test('Level 7 opens on The Stopped Car', () => {
   expect(screen.getByText('Level 7 · Detective lab')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /The Stopped Car/ })).toHaveAttribute('href', '#/car')
   expect(screen.getByRole('link', { name: /Ten Tokens/ })).toHaveAttribute('href', '#/tokens')
+})
+
+test('Level 8 opens on Spark Town', () => {
+  show()
+  fireEvent.click(level(/Power the Town/))
+  expect(screen.getByText('Level 8 · Spark Town')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Spark Town/ })).toHaveAttribute('href', '#/town')
 })

@@ -22,10 +22,10 @@ export const LEVELS: Level[] = [
   { number: 5, title: 'Energy Shapeshifter', place: 'Invention workshop', about: 'Make energy change into the form you need.' },
   { number: 6, title: 'Connect the Energy Chain', place: 'Music room', about: 'Build energy stories that make things work.' },
   { number: 7, title: 'The Missing Energy Mystery', place: 'Detective lab', about: 'Find out where energy goes when things stop.' },
-  { number: 8, title: 'Power the Town' },
+  { number: 8, title: 'Power the Town', place: 'Spark Town', about: 'Choose energy sources and devices to make the town work.' },
 ]
 
-export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -53,6 +53,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'chain', level: 6, title: 'Chain Builder', about: 'Put energy tiles in order, fix a chain, and build a branch.', href: '#/chain', saved: 'chain' },
   { id: 'car', level: 7, title: 'The Stopped Car', about: 'A toy car stops. Where did its energy go?', href: '#/car', saved: 'car' },
   { id: 'tokens', level: 7, title: 'Ten Tokens', about: 'A swing, a bell, a ball and two fans: where do the tokens go?', href: '#/tokens', saved: 'tokens' },
+  { id: 'town', level: 8, title: 'Spark Town', about: 'Seven jobs around town: pick a source and a device, then try it.', href: '#/town', saved: 'town' },
 ]
 
 export const STATUS_LABEL: Record<ActivityStatus, string> = {

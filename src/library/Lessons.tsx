@@ -13,6 +13,7 @@ import { STEP_LABEL as SORT } from '../sort/copy'
 import '../styles/activity.css'
 import { STEP_LABEL as TORCH } from '../torch/copy'
 import { STEP_LABEL as TOKENS } from '../tokens/copy'
+import { STEP_LABEL as TOWN } from '../town/copy'
 import { BackIcon } from '../ui/icons'
 import { STEP_LABEL as WINDUP } from '../windup/copy'
 import { ACTIVITIES, LESSONS } from './copy'
@@ -34,6 +35,7 @@ const LABELS: Record<ActivityScreen, Record<string, string>> = {
   chain: CHAIN,
   car: CAR,
   tokens: TOKENS,
+  town: TOWN,
 }
 
 const isScreen = (id: string): id is ActivityScreen => Object.hasOwn(ACTIVITY_STEPS, id)

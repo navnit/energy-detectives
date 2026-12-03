@@ -22,6 +22,8 @@ import { CLUE_ORDER } from '../car/model'
 import type { Clue } from '../car/model'
 import { CASE_ORDER as TOKEN_CASES } from '../tokens/model'
 import type { CaseId as TokenCase } from '../tokens/model'
+import { CHAIN_KEYS as TOWN_KEYS } from '../town/model'
+import type { ChainKey as TownKey } from '../town/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -143,6 +145,13 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 8, Spark Town. */
+  town: {
+    /** Jobs done, each as the pair that made it work, as `job:source`. */
+    fixed: TownKey[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -179,6 +188,7 @@ export const DEFAULT_SAVED: Saved = {
   chain: { done: [], completed: false, clean: false },
   car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
   tokens: { watched: [], fan: false, fans: false, completed: false, clean: false },
+  town: { fixed: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -199,6 +209,7 @@ function freshSaved(): Saved {
     chain: { ...DEFAULT_SAVED.chain, done: [] },
     car: { ...DEFAULT_SAVED.car, found: [] },
     tokens: { ...DEFAULT_SAVED.tokens, watched: [] },
+    town: { ...DEFAULT_SAVED.town, fixed: [] },
   }
 }
 
@@ -317,6 +328,13 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.tokens.completed = parsed.tokens.completed === true
     fresh.tokens.clean = parsed.tokens.clean === true
   }
+  if (isRecord(parsed.town)) {
+    // One pair per job: a second pair for the same job is not kept.
+    const fixed = known(parsed.town.fixed, TOWN_KEYS)
+    fresh.town.fixed = fixed.filter((k, i) => fixed.findIndex((o) => o.split(':')[0] === k.split(':')[0]) === i)
+    fresh.town.completed = parsed.town.completed === true
+    fresh.town.clean = parsed.town.clean === true
+  }
   return fresh
 }
 
@@ -330,8 +348,8 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens']
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens', 'town']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
@@ -342,6 +360,8 @@ export function activityStatus(saved: Saved, activity: ActivityKey): ActivitySta
         ? saved.car.found.length > 0 || saved.car.rolled || saved.car.counted || saved.car.floors
       : activity === 'tokens'
         ? saved.tokens.watched.length > 0 || saved.tokens.fan || saved.tokens.fans
+      : activity === 'town'
+        ? saved.town.fixed.length > 0
       : activity === 'follow'
         ? saved.follow.solved.length > 0
         : activity === 'shift' || activity === 'chain'

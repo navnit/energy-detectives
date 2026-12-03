@@ -23,6 +23,15 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  town: (
+    <>
+      {/* A small town: two houses and a lamp post */}
+      <path d="M30 70V44l20-16 20 16v26z" fill="#FFFFFF" />
+      <path d="M78 70V36l24-20 24 20v34z" fill="#FFFFFF" />
+      <path d="M156 70V30M146 30h20" strokeWidth="4" />
+      <circle cx="156" cy="26" r="6" fill="#FFFFFF" />
+    </>
+  ),
   tokens: (
     <>
       {/* Ten tokens: two rows of five small pills */}
