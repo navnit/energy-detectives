@@ -40,6 +40,9 @@ export type LauncherAction =
   | { type: 'nextQuestion' }
   | { type: 'reset' }
 
+/** The experiment itself: every squash launched. Answering Explain alone does not close the case. */
+export const experimentDone = (state: { tried: readonly Squash[] }) => SQUASH_ORDER.every((s) => state.tried.includes(s))
+
 /** The launch the lens shows: the last one on this visit, else the last one saved. */
 export function lensSquash(state: LauncherState): Squash | null {
   return state.lastRun ?? state.tried[state.tried.length - 1] ?? null
@@ -96,7 +99,7 @@ export function launcherReducer(state: LauncherState, action: LauncherAction): L
       if (action.answer === RIGHT_ANSWER[q]) {
         const answered = [...state.answered, q]
         const all = answered.length === QUESTION_ORDER.length
-        return { ...state, answered, wrong: null, completed: state.completed || all, message: COPY.explain.right(q), memory }
+        return { ...state, answered, wrong: null, completed: state.completed || (all && experimentDone(state)), message: COPY.explain.right(q), memory }
       }
       const times = state.memory.wrongOnQuestion + 1
       return {

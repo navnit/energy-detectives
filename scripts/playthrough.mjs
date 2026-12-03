@@ -1496,6 +1496,32 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 22. Every button a screen reader meets has a name; answering alone never closes a case -----------
+{
+  const h = await open()
+  const { page } = h
+  for (const hash of ['#/ramp', '#/kitchen/say', '#/sort', '#/car', '#/tokens']) {
+    await page.goto(base + hash)
+    await page.waitForTimeout(600)
+    const snap = await page.locator('body').ariaSnapshot()
+    const unnamed = snap.split('\n').filter((l) => /- button\s*(\[|$)/.test(l.trim()) || /- button ""/.test(l))
+    check(unnamed.length === 0, `${hash}: every button in the accessibility tree has a name${unnamed.length ? ' — ' + unnamed.join(' | ') : ''}`)
+  }
+  // A lesson link straight to Say, answered right, is not a closed case: the clues were never found.
+  await page.goto(base + '#/kitchen/say')
+  await page.waitForTimeout(600)
+  await h.fits('kitchen: say, question beside its answers')
+  await h.targets('kitchen: say')
+  await h.tap('Yes. Light is evidence of energy.')
+  await h.tap('Check')
+  check(await h.sees('Nearly there. Find all five kinds of clue in step 2 to close the case.'), 'answering Say alone does not close the hunt, and says what is left')
+  check(!(await page.getByText('Case closed').count()), 'no "Case closed" without the hunt')
+  await h.tap('Find it')
+  check(await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: '2 Find it' }).getAttribute('aria-current') === 'step', 'the Nearly note offers the step that is left')
+  check(h.problems.length === 0, `closing rules: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

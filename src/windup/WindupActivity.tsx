@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -95,7 +95,7 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
       {state.step === 'wind' && <Wind state={state} dispatch={dispatch} robotX={robotX} />}
       {state.step === 'lens' && <Lens state={state} dispatch={dispatch} />}
       {state.step === 'explain' && (
-        <Explain state={state} dispatch={dispatch} caption={caption} closed={state.answered.length === QUESTION_ORDER.length} isSettling={isSettling} />
+        <Explain state={state} dispatch={dispatch} caption={caption} closed={completed && state.answered.length === QUESTION_ORDER.length} nearly={!completed && state.answered.length === QUESTION_ORDER.length} isSettling={isSettling} />
       )}
 
       {notebookOpen && (
@@ -229,7 +229,7 @@ function Lens({ state, dispatch }: StepProps) {
   )
 }
 
-function Explain({ state, dispatch, caption, closed, isSettling }: StepProps & { caption: boolean; closed: boolean; isSettling: () => boolean }) {
+function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepProps & { caption: boolean; closed: boolean; nearly: boolean; isSettling: () => boolean }) {
   const q = QUESTION_ORDER[state.question]
   const answered = state.answered.includes(q)
   const last = state.question === QUESTION_ORDER.length - 1
@@ -280,6 +280,7 @@ function Explain({ state, dispatch, caption, closed, isSettling }: StepProps & {
                 ))}
             </div>
             {q === 'walking' && state.wrong === 'missing' && <p className="windup-missing">{COPY.explain.missingMark}</p>}
+            {nearly && <NearlyNote text={COPY.explain.nearly} />}
           </>
         )}
       </div>
@@ -288,6 +289,11 @@ function Explain({ state, dispatch, caption, closed, isSettling }: StepProps & {
           {closed ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.explain.backToLibrary}
+            </ChunkyButton>
+          ) : nearly ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'wind' })}>
+              {COPY.explain.goTry}
+              <NextIcon />
             </ChunkyButton>
           ) : q === 'walking' && !answered ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'check' })}>

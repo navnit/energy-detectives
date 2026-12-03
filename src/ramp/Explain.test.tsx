@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RampActivity } from './RampActivity'
+import { COPY } from './copy'
 
 vi.mock('./useRun', async () => {
   const { useEffect } = await import('react')
@@ -25,6 +26,13 @@ const endSpace = () => screen.getByRole('group', { name: 'Stopped at the flag' }
 const endAdd = () => within(endSpace()).getByRole('button', { name: /put it here|another tile/i })
 const inEnd = (name: RegExp) => within(endSpace()).getByRole('button', { name })
 const tray = (name: RegExp) => tiles().getByRole('button', { name })
+
+/** Explain, with all three starts already tested, so finishing it closes the case. */
+async function openExplainTested() {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'medium', 'high'], completed: false, clean: false } }))
+  render(<RampActivity />)
+  await tap('4 Explain')
+}
 
 async function openExplain(support?: 'reduced') {
   if (support) window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, support }))
@@ -190,7 +198,7 @@ test('a wrong answer in part 2 gets its own hint', async () => {
 })
 
 test('choosing "It had more stored energy at the start." and Check shows "Back to the library"', async () => {
-  await openExplain()
+  await openExplainTested()
   await tellStory(/^Gravitational/, /^Thermal/)
   await tap('Next')
   await tap('It had more stored energy at the start.')
@@ -216,6 +224,7 @@ test('with reduced support captions are hidden and the clue button appears only 
 })
 
 test('the Notebook lists tries, and shows the story only once the activity is complete', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'high'], completed: false, clean: false } }))
   render(<RampActivity />)
   await tap('Medium')
   await tap('Let it go')
@@ -287,7 +296,7 @@ test('a wrong answer in part 2 is marked on the answer itself', async () => {
 })
 
 test('finishing shows a clear ending that says what was found', async () => {
-  await openExplain()
+  await openExplainTested()
   await tellStory(/^Gravitational/, /^Thermal/)
   await tap('Next')
   expect(screen.queryByText('Case closed')).not.toBeInTheDocument()
@@ -356,4 +365,16 @@ test('the small pictures leave out the lamp', async () => {
   expect(container.querySelectorAll('[data-part="lamp"]')).toHaveLength(1)
   await tap('4 Explain')
   expect(container.querySelectorAll('[data-part="lamp"]')).toHaveLength(0)
+})
+
+test('finishing Explain before every start is tested says what is left, and offers the Test step', async () => {
+  await openExplain()
+  await tellStory(/^Gravitational/, /^Thermal/)
+  await tap('Next')
+  await tap('It had more stored energy at the start.')
+  await tap('Check')
+  expect(screen.queryByText('Case closed')).not.toBeInTheDocument()
+  expect(screen.getByText(COPY.why.nearly)).toBeInTheDocument()
+  await tap(COPY.why.goTry)
+  expect(screen.getByRole('list', { name: 'Steps' }).querySelector('[aria-current=step]')).toHaveTextContent('2 Test')
 })

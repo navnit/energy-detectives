@@ -172,3 +172,11 @@ export function NotebookFrame({ activity, somethingToClear, onClose, onRestart, 
     </Dialog>
   )
 }
+
+/**
+ * Shown when every question is answered but the experiment itself has not been done: answering
+ * alone does not close a case. Written where it can be read, not only said.
+ */
+export function NearlyNote({ text }: { text: string }) {
+  return <p className="nearly">{text}</p>
+}

@@ -76,6 +76,8 @@ test('finishing a run saves the start, and the library then shows "Practising wi
 })
 
 test('finishing Explain with no clue and no wrong Check shows "Can do alone"', async () => {
+  // Low and High tested before; Medium now, so the experiment is done when Explain closes the case.
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'high'], completed: false, clean: false } }))
   render(<App />)
   await runMedium()
   await explainCleanly()
@@ -84,6 +86,8 @@ test('finishing Explain with no clue and no wrong Check shows "Can do alone"', a
 })
 
 test('a wrong Check on the way leaves it at "Practising with clues"', async () => {
+  // Low and High tested before; Medium now, so the experiment is done when Explain closes the case.
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'high'], completed: false, clean: false } }))
   render(<App />)
   await runMedium()
   await tap('4 Explain')

@@ -69,6 +69,9 @@ export const HUNT = {
     next: 'Next',
   },
   say: {
+    recapTitle: 'The clues you found',
+    nearly: 'Nearly there. Find all five kinds of clue in step 2 to close the case.',
+    goTry: 'Find it',
     answersLabel: 'Choose an answer',
     notThis: 'Not this one',
     doneTitle: 'Case closed',
@@ -220,6 +223,7 @@ export function evidenceLine(state: EvidenceState, copy: SettingCopy = PLAYGROUN
       return next ? HUNT.find.ask(next) : HUNT.find.allFound
     }
     case 'say':
+      if (state.say.checked === 'right' && !state.completed) return HUNT.say.nearly
       return copy.say.question
   }
 }
@@ -227,6 +231,7 @@ export function evidenceLine(state: EvidenceState, copy: SettingCopy = PLAYGROUN
 /** Every line the guide can say in one setting's hunt. */
 export function settingLines(copy: SettingCopy): string[] {
   return [
+    HUNT.say.nearly,
     copy.intro,
     HUNT.try.ask,
     ...Object.values(copy.right),

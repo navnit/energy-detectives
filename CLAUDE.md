@@ -95,6 +95,14 @@ Attention and accessibility (the user requires the design to work for children w
 - Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).
 - Every control is a real button or link and works from the keyboard. A tap that disables the focused button (a placed tile, a sorted card) must not drop focus to the page: use `useFocusStaysIn` (`src/ui/activity.tsx`) on the bottom bar. Focus moves to the guide's line when the screen changes; its ring is drawn only while the keyboard is in use (`src/ui/inputMode.ts`), because to a child tapping it looks like a box to type in.
 
+Asking (from an outside review; these are requirements too):
+
+- Never ask what a child could not have seen or worked out. A token split is a model: say so on screen, and never ask which box got "most". Ask what can be noticed (you heard it ring, the clues showed warmer wheels) and that all ten are still there.
+- Nothing on screen names a result before the child has seen it: a follow-up question appears only after the event, and first asks what was noticed, then why. Marks on a track are named by place (Near, Middle, Far), not numbered to match the answer.
+- When one rule sorts several cards, each card says which energy it asks about (everything has jiggling particles, so "the banana" alone is ambiguous).
+- A case closes only when the experiment is done as well as the questions answered. Answering Explain from a lesson link shows "Nearly there" (`NearlyNote` in `src/ui/activity.tsx`) and a button to the step that is left.
+- Tile captions must hold wherever the tile appears (elastic: stored when stretched or squashed; chemical: in food, fuel and batteries; thermal: jiggling particles). "Warming" is for an observed rise in temperature.
+
 Wording: sentence case, no exclamation marks, no em dashes, short sentences a seven-year-old can follow.
 
 Shared devices: each activity has "Start this activity again" in its notebook (clears that activity only), and the Grown-ups panel has "New student" (clears every activity). Both ask first and keep device settings. New activities follow the same pattern.

@@ -51,7 +51,8 @@ describe('look closer', () => {
 })
 
 describe('explain', () => {
-  const at = () => run([{ type: 'goStep', step: 'explain' }])
+  // Every winding tried first: the case closes only once the experiment is done.
+  const at = () => run([{ type: 'goStep', step: 'explain' }], initialWindupState({ tried: [1, 2, 3] }))
   const toWalking = () => run([{ type: 'answer', answer: 'elastic' }, { type: 'nextQuestion' }], at())
 
   test('the stored energy question takes one tile', () => {
@@ -96,4 +97,19 @@ describe('explain', () => {
 test('a returning child sees their last saved go in the lens', () => {
   const s = run([{ type: 'goStep', step: 'lens' }], initialWindupState({ tried: [1, 3] }))
   expect(windupLine(s)).toBe(COPY.lens.line('wound'))
+})
+
+test('answering Explain without trying every winding leaves the case open, and says what is left', () => {
+  const s = run([
+    { type: 'goStep', step: 'explain' },
+    { type: 'answer', answer: 'elastic' },
+    { type: 'nextQuestion' },
+    { type: 'toggle', tile: 'kinetic' },
+    { type: 'toggle', tile: 'sound' },
+    { type: 'check' },
+    { type: 'nextQuestion' },
+    { type: 'answer', answer: 'you' },
+  ])
+  expect(s.completed).toBe(false)
+  expect(windupLine({ ...s, message: null })).toBe(COPY.explain.nearly)
 })

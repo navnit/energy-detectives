@@ -1,5 +1,6 @@
 import type { Dispatch } from 'react'
 import type { Support } from '../lib/storage'
+import { NearlyNote } from '../ui/activity'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, TickIcon } from '../ui/icons'
 import { COPY, STEP_LABEL, WHY_LABEL, WHY_ORDER } from './copy'
@@ -46,8 +47,11 @@ interface ExplainProps {
 export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProps) {
   const { why } = state
   const both = testedBothCompared(state.tested)
-  const done = why.checked === 'right'
-  const showClue = !done && (support === 'full' || state.wrongChecks > 0)
+  const right = why.checked === 'right'
+  // Answering is not enough: the case closes once every start has been tested too.
+  const done = right && state.completed
+  const nearly = right && !state.completed
+  const showClue = !right && (support === 'full' || state.wrongChecks > 0)
   const wrong = why.checked === 'wrong' ? why.answer : null
   return (
     <>
@@ -69,6 +73,8 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
                   <p className="done__found">{COPY.why.doneFound}</p>
                 </div>
               </div>
+            ) : nearly ? (
+              <NearlyNote text={COPY.why.nearly} />
             ) : (
               <p className="explain__hint">
                 {both ? COPY.why.hintBefore : COPY.why.hintUntestedBefore} <strong>{STEP_LABEL.lens}</strong>{' '}
@@ -87,7 +93,7 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
               type="button"
               className={`answer${wrong === id ? ' answer--wrong' : ''}`}
               aria-pressed={why.answer === id}
-              disabled={done}
+              disabled={right}
               onClick={() => dispatch({ type: 'chooseWhy', answer: id })}
             >
               {why.answer === id && <TickIcon />}
@@ -106,6 +112,10 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
           {done ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.why.backToLibrary}
+            </ChunkyButton>
+          ) : nearly ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'test' })}>
+              {COPY.why.goTry}
             </ChunkyButton>
           ) : (
             <ChunkyButton

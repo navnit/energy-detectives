@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -108,9 +108,12 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
   const asking = active !== null && !tried.includes(active)
   const allTried = tried.length === setting.objectOrder.length
   const target = nextToSpot(spotted)
-  const done = state.say.checked === 'right'
+  const right = state.say.checked === 'right'
+  // Answering is not enough: the case closes once every kind of clue has been found too.
+  const done = right && completed
+  const nearly = right && !completed
   const wrongSay = state.say.checked === 'wrong' ? state.say.answer : null
-  const showClue = !done && (opened.support === 'full' || state.wrongChecks > 0)
+  const showClue = !right && (opened.support === 'full' || state.wrongChecks > 0)
 
   const doneSteps: Step[] = []
   if (allTried) doneSteps.push('try')
@@ -232,7 +235,11 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
       {step === 'say' && (
         <>
           <div className="explain">
-            <ul className="recap">
+            {/* What was found, as a flat strip to refer to: it is not something to tap. */}
+            <p className="recap__title" id="recap-title">
+              {HUNT.say.recapTitle}
+            </p>
+            <ul className="recap" aria-labelledby="recap-title">
               {KIND_ORDER.map((kind) => (
                 <li key={kind} style={{ '--kind': KIND_COLOUR[kind] } as CSSProperties}>
                   <KindIcon kind={kind} colour={KIND_COLOUR[kind]} />
@@ -240,6 +247,25 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
                 </li>
               ))}
             </ul>
+            {/* The question and its answers together, so the eye does not cross the screen between them. */}
+            <p className="name__question say__question">{copy.say.question}</p>
+            <div role="group" aria-label={HUNT.say.answersLabel} className="answers say__answers">
+              {copy.say.order.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`answer${wrongSay === id ? ' answer--wrong' : ''}`}
+                  aria-pressed={state.say.answer === id}
+                  disabled={right}
+                  onClick={() => dispatch({ type: 'chooseSay', answer: id })}
+                >
+                  {state.say.answer === id && <TickIcon />}
+                  <span>{copy.say.answers[id]}</span>
+                  {wrongSay === id && <span className="mark mark--wrong">{HUNT.say.notThis}</span>}
+                </button>
+              ))}
+            </div>
+            {nearly && <NearlyNote text={HUNT.say.nearly} />}
             {done && (
               <div className="done" data-testid="done">
                 <span className="done__stamp" aria-hidden="true">
@@ -252,24 +278,8 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
               </div>
             )}
           </div>
-          <div className="activity__bottom activity__bottom--tray">
-            <div role="group" aria-label={HUNT.say.answersLabel} className="answers">
-              {copy.say.order.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`answer${wrongSay === id ? ' answer--wrong' : ''}`}
-                  aria-pressed={state.say.answer === id}
-                  disabled={done}
-                  onClick={() => dispatch({ type: 'chooseSay', answer: id })}
-                >
-                  {state.say.answer === id && <TickIcon />}
-                  <span>{copy.say.answers[id]}</span>
-                  {wrongSay === id && <span className="mark mark--wrong">{HUNT.say.notThis}</span>}
-                </button>
-              ))}
-            </div>
-            <div className="controls controls--check">
+          <div className="activity__bottom">
+            <div className="controls controls--end say__controls">
               {showClue && (
                 <ChunkyButton onClick={() => dispatch({ type: 'clue' })}>
                   <BulbIcon />
@@ -279,6 +289,10 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
               {done ? (
                 <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
                   {HUNT.say.backToLibrary}
+                </ChunkyButton>
+              ) : nearly ? (
+                <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'find' })}>
+                  {HUNT.say.goTry}
                 </ChunkyButton>
               ) : (
                 <ChunkyButton size="big" variant="primary" disabled={state.say.answer === null} onClick={() => dispatch({ type: 'checkSay' })}>

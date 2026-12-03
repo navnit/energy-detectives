@@ -102,6 +102,8 @@ export const COPY = {
     goLaunch: 'Launch',
   },
   explain: {
+    nearly: 'Nearly there. Try all three squashes in step 1 to close the case.',
+    goTry: 'Launch',
     question: (q: QuestionId) => QUESTION[q],
     right: (q: QuestionId) => RIGHT_LINE[q],
     hint: (a: AnswerId) => HINT[a],
@@ -132,6 +134,7 @@ export function launcherLine(state: LauncherState): string {
     case 'lens':
       return lensSquash(state) === null ? COPY.lens.noLaunch : COPY.lens.line(state.moment)
     case 'explain':
+      if (state.answered.length === QUESTION_ORDER.length && !state.completed) return COPY.explain.nearly
       if (state.answered.length === QUESTION_ORDER.length) return state.memory.returning ? COPY.explain.welcomeBackDone : COPY.explain.doneLine
       return COPY.explain.question(QUESTION_ORDER[state.question])
   }
@@ -152,6 +155,7 @@ export function allLauncherLines(): string[] {
         ...Object.values(RIGHT_LINE),
         ...Object.values(HINT),
         ...Object.values(HINT_MORE),
+        COPY.explain.nearly,
         COPY.explain.doneLine,
         COPY.explain.welcomeBackDone,
       ].filter((line) => line !== ''),

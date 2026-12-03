@@ -63,14 +63,17 @@ export function initialWindupState(saved: { tried?: Turns[] } = {}): WindupState
   }
 }
 
-/** A right answer: kept, and the case closes once all three are in. */
+/** The experiment itself: one, two and three turns all tried. Answering Explain alone does not close the case. */
+export const experimentDone = (state: { tried: readonly number[] }) => TURN_OPTIONS.every((n) => state.tried.includes(n))
+
+/** A right answer: kept, and the case closes once all three are in and the experiment is done. */
 function right(state: WindupState, q: QuestionId): WindupState {
   const answered = [...state.answered, q]
   return {
     ...state,
     answered,
     wrong: null,
-    completed: state.completed || answered.length === QUESTION_ORDER.length,
+    completed: state.completed || (answered.length === QUESTION_ORDER.length && experimentDone(state)),
     message: COPY.explain.right(q),
     memory: { returning: false, wrongOnQuestion: 0 },
   }

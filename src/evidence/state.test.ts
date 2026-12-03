@@ -1,4 +1,4 @@
-import { KITCHEN_COPY, PLAYGROUND_COPY, allEvidenceLines, evidenceLine, settingLines } from './copy'
+import { HUNT, KITCHEN_COPY, PLAYGROUND_COPY, allEvidenceLines, evidenceLine, settingLines } from './copy'
 import { OBJECT_ORDER } from './model'
 import type { ObjectId } from './model'
 import { KITCHEN } from './model'
@@ -147,8 +147,11 @@ test('"Say it" asks how you can tell energy is there', () => {
   expect(evidenceLine(atSay())).toBe('How can you tell that energy is there?')
 })
 
-test('the right answer closes the case', () => {
-  const s = run(answer('does'), atSay())
+/** Say, once all five kinds have been found in the second picture. */
+const atSayFound = () => run([{ type: 'goStep', step: 'say' }], initialEvidenceState({ tried: [], spotted: ['movement', 'light', 'sound', 'warming', 'shape'] }))
+
+test('the right answer closes the case once every kind of clue has been found', () => {
+  const s = run(answer('does'), atSayFound())
   expect(s.completed).toBe(true)
   expect(evidenceLine(s)).toBe('Yes. Energy makes things move, work or change. You spot it by what it does.')
 })
@@ -215,6 +218,7 @@ test('every line the guide can say in this activity is in the list that gets rec
   walk(atSay(), [{ type: 'clue' }, ...answer('moving'), ...answer('size'), ...answer('does')])
   walk(atSay(), [...answer('size')])
   walk(atSay(), [...answer('does')])
+  said.add(evidenceLine({ ...run(answer('does'), atSay()), message: null }))
   expect([...said].filter((line) => !lines.includes(line))).toEqual([])
   expect(lines.filter((line) => !said.has(line))).toEqual([])
 })
@@ -253,7 +257,7 @@ test('the kitchen has its own things to find, five doing something and three at 
 })
 
 test('the kitchen closes with a new case: light with nothing moving', () => {
-  const at = cook([{ type: 'goStep', step: 'say' }])
+  const at = cook([{ type: 'goStep', step: 'say' }], initialEvidenceState({ tried: [], spotted: ['movement', 'light', 'sound', 'warming', 'shape'] }))
   expect(kitchenLine(at)).toBe('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?')
   const wrong = cook([{ type: 'chooseSay', answer: 'moving' }, { type: 'checkSay' }], at)
   expect(kitchenLine(wrong)).toBe('Movement is only one kind of evidence. What is the fridge doing?')
@@ -266,4 +270,11 @@ test('the lines to record cover both hunts with nothing said twice', () => {
   const all = allEvidenceLines()
   expect(new Set(all).size).toBe(all.length)
   for (const line of [...settingLines(PLAYGROUND_COPY), ...settingLines(KITCHEN_COPY)]) expect(all).toContain(line)
+})
+
+// Answering from a lesson link is not the same as hunting for the clues.
+test('the right answer before every clue is found leaves the case open, and says what is left', () => {
+  const s = run(answer('does'), atSay())
+  expect(s.completed).toBe(false)
+  expect(evidenceLine({ ...s, message: null })).toBe(HUNT.say.nearly)
 })

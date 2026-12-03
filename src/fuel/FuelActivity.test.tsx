@@ -52,7 +52,7 @@ test('the lens shows three blocks at each moment', () => {
 })
 
 test('Explain: the chain, then where the energy is now, closes the case', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, fuel: { ...DEFAULT_SAVED.fuel, tried: ['apple'] } })
   fireEvent.click(step(/Explain/))
   const tiles = () => within(screen.getByRole('group', { name: COPY.explain.tilesLabel }))
   fireEvent.click(tiles().getByRole('button', { name: /^Chemical/ }))

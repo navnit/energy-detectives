@@ -1,5 +1,6 @@
 import { COPY, alreadyTried } from './copy'
 import { clueFor, clueTopic, storyFeedback, whyFeedback } from './explain'
+import { START_ORDER } from './model'
 import type { StartId } from './model'
 
 export type Step = 'predict' | 'test' | 'lens' | 'explain'
@@ -110,6 +111,9 @@ export function initialRampState(opts: { tested?: StartId[]; hold?: boolean } = 
     memory: freshMemory(tested.length > 0),
   }
 }
+
+/** The experiment itself: all three starts tested. Answering Explain alone does not close the case. */
+export const experimentDone = (state: { tested: readonly StartId[] }) => START_ORDER.every((s) => state.tested.includes(s))
 
 export function rampReducer(state: RampState, action: RampAction): RampState {
   switch (action.type) {
@@ -260,7 +264,8 @@ export function rampReducer(state: RampState, action: RampAction): RampState {
         return {
           ...state,
           why: { ...state.why, checked: 'right' },
-          completed: true,
+          // Answering is not enough: the case closes once all three starts have been tested too.
+          completed: state.completed || experimentDone(state),
           message: wrongWhy > 0 ? COPY.why.rightAfterMistake : feedback.text,
         }
       }

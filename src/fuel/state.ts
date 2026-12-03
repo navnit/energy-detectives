@@ -102,6 +102,9 @@ function placeTile(state: FuelState, tile: TileId): Chain {
   return { ...rest, running: [...rest.running, tile] }
 }
 
+/** The experiment itself (a snack eaten and the run done). Answering Explain alone does not close the case. */
+export const experimentDone = (state: { tried: readonly string[] }) => state.tried.length > 0
+
 export function fuelReducer(state: FuelState, action: FuelAction): FuelState {
   const acted = { ...state.memory, returning: false }
   switch (action.type) {
@@ -144,7 +147,7 @@ export function fuelReducer(state: FuelState, action: FuelAction): FuelState {
     case 'checkChain': {
       if (state.chainRight) return state
       const result = chainFeedback(state.chain)
-      if (result.right) return { ...state, chainRight: true, chainChecked: 'right', marked: null, message: result.text, completed: state.completed || state.afterRight, memory: acted }
+      if (result.right) return { ...state, chainRight: true, chainChecked: 'right', marked: null, message: result.text, completed: state.completed || (state.afterRight && experimentDone(state)), memory: acted }
       return {
         ...state,
         chainChecked: 'wrong',
@@ -162,7 +165,7 @@ export function fuelReducer(state: FuelState, action: FuelAction): FuelState {
     case 'answerAfter': {
       if (state.afterRight) return state
       if (action.answer === 'became') {
-        return { ...state, afterRight: true, afterWrong: null, completed: state.completed || state.chainRight, message: COPY.explain.afterRight, memory: acted }
+        return { ...state, afterRight: true, afterWrong: null, completed: state.completed || (state.chainRight && experimentDone(state)), message: COPY.explain.afterRight, memory: acted }
       }
       const times = state.memory.wrongAfter + 1
       return {

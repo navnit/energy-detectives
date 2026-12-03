@@ -53,7 +53,7 @@ test('the lens shows three blocks at each moment once the torch has shone', () =
 })
 
 test('Explain: the chain, then the switched-off question, closes the case', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, torch: { ...DEFAULT_SAVED.torch, tried: ['big', 'medium', 'tiny'] } })
   fireEvent.click(step(/Explain/))
   const tiles = () => within(screen.getByRole('group', { name: COPY.explain.tilesLabel }))
   fireEvent.click(tiles().getByRole('button', { name: /^Electrical/ }))

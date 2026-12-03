@@ -133,27 +133,30 @@
 }
 
 /* Say it: the five kinds of evidence, laid out to look back on. */
+/* The five clues as a flat strip to refer to: no border or raised edge, so nothing looks tappable. */
+.recap__title {
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 .recap {
   list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 12px;
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .recap li {
-  min-height: 96px;
-  padding: 12px 10px;
-  border-radius: 16px;
-  border: 3px solid var(--kind);
-  background: color-mix(in srgb, var(--kind) 14%, white);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  text-align: center;
+  text-align: left;
   font-family: var(--font-title);
   font-size: 19px;
   font-weight: 700;
@@ -161,8 +164,22 @@
 }
 
 .recap svg {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
+}
+
+.say__question {
+  margin: 18px 0 0;
+}
+
+.say__answers {
+  flex: none;
+  align-self: stretch;
+  margin-top: 10px;
+}
+
+.say__controls {
+  margin-left: auto;
 }
 
 /* What things do. Each runs for under five seconds and then rests in its "doing" pose. */

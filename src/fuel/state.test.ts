@@ -53,7 +53,7 @@ describe('explain', () => {
   })
 
   test('the chain, then the question about where the energy is now, closes the case', () => {
-    let s = run([{ type: 'goStep', step: 'explain' }, ...(['chemical', 'kinetic', 'thermal'] as const).map((tile) => ({ type: 'place', tile }) as const), { type: 'checkChain' }])
+    let s = run([{ type: 'goStep', step: 'explain' }, ...(['chemical', 'kinetic', 'thermal'] as const).map((tile) => ({ type: 'place', tile }) as const), { type: 'checkChain' }], initialFuelState({ tried: ['apple'] }))
     expect(s.chainRight).toBe(true)
     s = run([{ type: 'nextPart' }, { type: 'answerAfter', answer: 'usedUp' }], s)
     expect(fuelLine(s)).toBe(COPY.explain.afterHint('usedUp'))
@@ -71,4 +71,11 @@ test('the lens never names a form, and never says energy is gone or used up', ()
   for (const m of ['food', 'running', 'tree'] as const) {
     expect(COPY.lens.line(m)).not.toMatch(/chemical|kinetic|thermal|gone|used up/i)
   }
+})
+
+test('answering Explain before any snack is eaten leaves the case open, and says what is left', () => {
+  let s = run([{ type: 'goStep', step: 'explain' }, ...(['chemical', 'kinetic', 'thermal'] as const).map((tile) => ({ type: 'place', tile }) as const), { type: 'checkChain' }])
+  s = run([{ type: 'nextPart' }, { type: 'answerAfter', answer: 'became' }], s)
+  expect(s.completed).toBe(false)
+  expect(fuelLine({ ...s, message: null })).toBe(COPY.explain.nearly)
 })

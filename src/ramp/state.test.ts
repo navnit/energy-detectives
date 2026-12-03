@@ -173,8 +173,8 @@ test('checkWhy wrong counts a wrong check and does not complete', () => {
   expect(s.message).toBe('It was the same ball both times. What was different about the start?')
 })
 
-test('checkWhy right completes the activity', () => {
-  const s = run([...storyRight, { type: 'nextPart' }, { type: 'chooseWhy', answer: 'more-stored' }, { type: 'checkWhy' }])
+test('checkWhy right completes the activity once all three starts have been tested', () => {
+  const s = run([...storyRight, { type: 'nextPart' }, { type: 'chooseWhy', answer: 'more-stored' }, { type: 'checkWhy' }], initialRampState({ tested: ['low', 'medium', 'high'] }))
   expect(s.completed).toBe(true)
   expect(s.why.checked).toBe('right')
   expect(s.message).toBe('Yes. A higher start means more stored energy, so the ball can roll further.')
@@ -300,4 +300,11 @@ test('after a wrong Check, a tile put in the last space takes the place of the o
 test('warming and sound together in the last space is right', () => {
   const s = run([topRight, toEnd('thermal'), toEnd('sound'), { type: 'checkStory' }])
   expect(s.story.checked).toBe('right')
+})
+
+// Answering Explain from a lesson link is not the same as doing the experiment.
+test('checkWhy right before every start is tested leaves the case open', () => {
+  const s = run([...storyRight, { type: 'nextPart' }, { type: 'chooseWhy', answer: 'more-stored' }, { type: 'checkWhy' }], initialRampState({ tested: ['medium'] }))
+  expect(s.why.checked).toBe('right')
+  expect(s.completed).toBe(false)
 })

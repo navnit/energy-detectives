@@ -83,6 +83,8 @@ export const COPY = {
     goFuel: 'Fuel up',
   },
   explain: {
+    nearly: 'Nearly there. Eat a snack and run in step 1 to close the case.',
+    goTry: 'Fuel up',
     chainAsk: 'Where was the energy, and what did it become? Fill both spaces, then check.',
     fillBoth: 'Fill both spaces first.',
     hint: (space: SpaceId, tile: TileId) => CHAIN_HINT[space][tile] ?? CHAIN_HINT[space].other,
@@ -127,6 +129,7 @@ export function fuelLine(state: FuelState): string {
     case 'lens':
       return state.tried.length > 0 ? COPY.lens.line(state.moment) : COPY.lens.notRun
     case 'explain':
+      if (state.chainRight && state.afterRight && !state.completed) return COPY.explain.nearly
       if (state.chainRight && state.afterRight) return state.memory.returning ? COPY.explain.welcomeBackDone : COPY.explain.doneLine
       return state.part === 'chain' ? COPY.explain.chainAsk : COPY.explain.afterAsk
   }
@@ -151,6 +154,7 @@ export function allFuelLines(): string[] {
       COPY.explain.afterRight,
       ...Object.values(AFTER_HINT),
       COPY.explain.afterHintMore,
+      COPY.explain.nearly,
       COPY.explain.doneLine,
       COPY.explain.welcomeBackDone,
     ]),

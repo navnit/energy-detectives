@@ -66,7 +66,7 @@ test('before any launch, the lens asks for one and has no blocks', () => {
 })
 
 test('Explain: three questions, a wrong answer marked where it is, then the case closes', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, launcher: { ...DEFAULT_SAVED.launcher, tried: ['little', 'more', 'lot'] } })
   fireEvent.click(step(/Explain/))
   const answers = () => within(screen.getByRole('group', { name: COPY.explain.answersLabel }))
   fireEvent.click(answers().getByRole('button', { name: /^Chemical/ }))

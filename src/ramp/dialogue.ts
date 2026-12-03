@@ -42,6 +42,7 @@ export function guideLine(state: RampState, known: { completedBefore: boolean })
       return COPY.lens.guide[state.moment]
 
     case 'explain':
+      if (state.explainPart === 'why' && state.why.checked === 'right' && !state.completed) return COPY.why.nearly
       return state.explainPart === 'story' ? COPY.story.guide : COPY.why.guide
   }
 }

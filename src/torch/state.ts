@@ -120,6 +120,9 @@ function placeTile(state: TorchState, tile: TileId): Chain {
   return { ...rest, bulb: [...rest.bulb, tile] }
 }
 
+/** The experiment itself (every battery tried). Answering Explain alone does not close the case. */
+export const experimentDone = (state: { tried: readonly string[] }) => BATTERY_ORDER.every((b) => state.tried.includes(b))
+
 export function torchReducer(state: TorchState, action: TorchAction): TorchState {
   const acted = { ...state.memory, returning: false }
   switch (action.type) {
@@ -177,7 +180,7 @@ export function torchReducer(state: TorchState, action: TorchAction): TorchState
     case 'checkChain': {
       if (state.chainRight) return state
       const result = chainFeedback(state.chain)
-      if (result.right) return { ...state, chainRight: true, chainChecked: 'right', marked: null, message: result.text, completed: state.completed || state.offRight, memory: acted }
+      if (result.right) return { ...state, chainRight: true, chainChecked: 'right', marked: null, message: result.text, completed: state.completed || (state.offRight && experimentDone(state)), memory: acted }
       return {
         ...state,
         chainChecked: 'wrong',
@@ -195,7 +198,7 @@ export function torchReducer(state: TorchState, action: TorchAction): TorchState
     case 'answerOff': {
       if (state.offRight) return state
       if (action.answer === 'storing') {
-        return { ...state, offRight: true, offWrong: null, completed: state.completed || state.chainRight, message: COPY.explain.offRight, memory: acted }
+        return { ...state, offRight: true, offWrong: null, completed: state.completed || (state.chainRight && experimentDone(state)), message: COPY.explain.offRight, memory: acted }
       }
       const times = state.memory.wrongOff + 1
       return {

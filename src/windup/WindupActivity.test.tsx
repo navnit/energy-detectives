@@ -55,7 +55,7 @@ test('the lens shows the same blocks at each moment of the last go', () => {
 })
 
 test('Explain: the walking question takes several tiles and marks what is missing', () => {
-  const onSave = show()
+  const onSave = show({ ...DEFAULT_SAVED, windup: { ...DEFAULT_SAVED.windup, tried: [1, 2, 3] } })
   fireEvent.click(step(/Explain/))
   const answers = () => within(screen.getByRole('group', { name: COPY.explain.answersLabel }))
   fireEvent.click(answers().getByRole('button', { name: /^Elastic potential/ }))

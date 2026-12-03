@@ -50,7 +50,8 @@ describe('make it shine', () => {
 })
 
 describe('explain, the chain', () => {
-  const atChain = () => run([{ type: 'goStep', step: 'explain' }])
+  // Every battery tried first: the case closes only once the experiment is done.
+  const atChain = () => run([{ type: 'goStep', step: 'explain' }], initialTorchState({ tried: ['big', 'medium', 'tiny'] }))
 
   test('tiles fill the spaces in order, and the bulb takes two', () => {
     const s = run(

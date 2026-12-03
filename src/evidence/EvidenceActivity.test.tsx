@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { HUNT } from './copy'
 import { EvidenceActivity } from './EvidenceActivity'
 import { KITCHEN_PACK } from './packs'
 
@@ -158,13 +159,15 @@ test('after all five kinds are found, Next leads to "Say it"', async () => {
 test('"Say it" asks the question with three answers, and Check waits for a choice', async () => {
   render(<EvidenceActivity />)
   await tap('3 Say it')
-  expect(screen.getByText('How can you tell that energy is there?')).toBeInTheDocument()
+  expect(screen.getAllByText('How can you tell that energy is there?')).toHaveLength(2)
   const answers = within(screen.getByRole('group', { name: 'Choose an answer' })).getAllByRole('button')
   expect(answers).toHaveLength(3)
   expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled()
 })
 
 test('a wrong answer is marked and answered; the right one closes the case', async () => {
+  // Every kind of clue already found: answering closes the case only once the hunt is done.
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, evidence: { tried: [], spotted: ['movement', 'light', 'sound', 'warming', 'shape'], completed: false, clean: false } }))
   render(<EvidenceActivity />)
   await tap('3 Say it')
   await tap('By how big the thing is.')
@@ -310,10 +313,13 @@ test('Kitchen Clues has eight things to search and its own closing question', as
   await tap(/^Broom/)
   expect(screen.getByText('Nothing is happening there right now. That does not mean it has no energy.')).toBeInTheDocument()
   await tap('3 Say it')
-  expect(screen.getByText('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?')).toBeInTheDocument()
+  // The question is on screen beside its answers, not only in the guide's line.
+  expect(screen.getAllByText('The fridge light is on, but nothing in the fridge is moving. Is that evidence of energy?')).toHaveLength(2)
   await tap('Yes. Light is evidence of energy.')
   await tap('Check')
-  expect(screen.getByTestId('done')).toHaveTextContent('You found out: energy shows itself in many ways, not only by movement.')
+  // Answered, but the clues have not all been found: the case stays open and says what is left.
+  expect(screen.queryByTestId('done')).toBeNull()
+  expect(screen.getByText(HUNT.say.nearly)).toBeInTheDocument()
 })
 
 test('the kitchen notebook asks before clearing Kitchen Clues, by name', async () => {

@@ -1170,3 +1170,15 @@ button.tile:disabled {
     animation: none;
   }
 }
+
+/* Every question answered, but the experiment not yet done: what is left to close the case. */
+.nearly {
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border: 2.5px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 18px;
+  font-weight: 700;
+  align-self: flex-start;
+}

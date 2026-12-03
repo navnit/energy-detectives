@@ -1,4 +1,5 @@
 import { COPY, launcherLine } from './copy'
+import { QUESTION_ORDER, RIGHT_ANSWER } from './model'
 import { initialLauncherState, launcherReducer, lensSquash } from './state'
 import type { LauncherAction, LauncherState } from './state'
 
@@ -56,7 +57,8 @@ describe('look closer', () => {
 })
 
 describe('explain', () => {
-  const atExplain = () => run([{ type: 'goStep', step: 'explain' }])
+  // Every squash tried first: the case closes only once the experiment is done.
+  const atExplain = () => run([{ type: 'goStep', step: 'explain' }], initialLauncherState({ tried: ['little', 'more', 'lot'] }))
 
   test('a right answer is kept, and Next moves to the next question', () => {
     let s = run([{ type: 'answer', answer: 'elastic' }], atExplain())
@@ -104,4 +106,23 @@ test('a returning child who launched before sees that launch in the lens', () =>
   const s = run([{ type: 'goStep', step: 'lens' }], initialLauncherState({ tried: ['little', 'lot'] }))
   expect(lensSquash(s)).toBe('lot')
   expect(launcherLine(s)).toBe(COPY.lens.line('squashed'))
+})
+
+// Answering Explain from a lesson link is not the same as doing the experiment.
+test('the case closes only once every squash has been tried, and Explain says so', () => {
+  let s = initialLauncherState()
+  s = launcherReducer(s, { type: 'goStep', step: 'explain' })
+  for (const q of QUESTION_ORDER) {
+    s = launcherReducer(s, { type: 'answer', answer: RIGHT_ANSWER[q] })
+    s = launcherReducer(s, { type: 'nextQuestion' })
+  }
+  expect(s.completed).toBe(false)
+  expect(launcherLine({ ...s, message: null })).toBe(COPY.explain.nearly)
+  const tried = initialLauncherState({ tried: ['little', 'more', 'lot'] })
+  let t = launcherReducer(tried, { type: 'goStep', step: 'explain' })
+  for (const q of QUESTION_ORDER) {
+    t = launcherReducer(t, { type: 'answer', answer: RIGHT_ANSWER[q] })
+    t = launcherReducer(t, { type: 'nextQuestion' })
+  }
+  expect(t.completed).toBe(true)
 })

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -94,7 +94,7 @@ export function LauncherActivity({ startStep, saved: savedProp, onSave = saveSav
 
       {state.step === 'launch' && <Launch state={state} dispatch={dispatch} frame={frame} />}
       {state.step === 'lens' && <Lens state={state} dispatch={dispatch} />}
-      {state.step === 'explain' && <Explain state={state} dispatch={dispatch} caption={caption} closed={completed && state.answered.length === QUESTION_ORDER.length} completedBefore={completedBefore} isSettling={isSettling} />}
+      {state.step === 'explain' && <Explain state={state} dispatch={dispatch} caption={caption} closed={completed && state.answered.length === QUESTION_ORDER.length} nearly={!completed && state.answered.length === QUESTION_ORDER.length} completedBefore={completedBefore} isSettling={isSettling} />}
 
       {notebookOpen && (
         <NotebookFrame activity={COPY.title} somethingToClear={state.tried.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
@@ -227,8 +227,9 @@ function Explain({
   dispatch,
   caption,
   closed,
+  nearly,
   isSettling,
-}: StepProps & { caption: boolean; closed: boolean; completedBefore: boolean; isSettling: () => boolean }) {
+}: StepProps & { caption: boolean; closed: boolean; nearly: boolean; completedBefore: boolean; isSettling: () => boolean }) {
   const q = QUESTION_ORDER[state.question]
   const answered = state.answered.includes(q)
   const last = state.question === QUESTION_ORDER.length - 1
@@ -271,6 +272,7 @@ function Explain({
                 </div>
               ))}
             </div>
+            {nearly && <NearlyNote text={COPY.explain.nearly} />}
           </>
         )}
       </div>
@@ -279,6 +281,11 @@ function Explain({
           {closed ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.explain.backToLibrary}
+            </ChunkyButton>
+          ) : nearly ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'launch' })}>
+              {COPY.explain.goTry}
+              <NextIcon />
             </ChunkyButton>
           ) : (
             <ChunkyButton size="big" variant="primary" disabled={!answered || last} onClick={() => dispatch({ type: 'nextQuestion' })}>

@@ -86,6 +86,8 @@ export const COPY = {
     goShine: 'Make it shine',
   },
   explain: {
+    nearly: 'Nearly there. Try all three batteries in step 1 to close the case.',
+    goTry: 'Make it shine',
     chainAsk: 'Put the energy in order: in the battery, along the wire, out of the bulb. Then check.',
     fillAll: 'Fill all three spaces first.',
     hint: (space: SpaceId, tile: TileId) => CHAIN_HINT[space][tile] ?? CHAIN_HINT[space].other,
@@ -130,6 +132,7 @@ export function torchLine(state: TorchState): string {
     case 'lens':
       return state.lit ? COPY.lens.line(state.moment) : COPY.lens.notLit
     case 'explain':
+      if (state.chainRight && state.offRight && !state.completed) return COPY.explain.nearly
       if (state.chainRight && state.offRight) return state.memory.returning ? COPY.explain.welcomeBackDone : COPY.explain.doneLine
       return state.part === 'chain' ? COPY.explain.chainAsk : COPY.explain.offAsk
   }
@@ -160,6 +163,7 @@ export function allTorchLines(): string[] {
       COPY.explain.offRight,
       ...Object.values(OFF_HINT),
       COPY.explain.offHintMore,
+      COPY.explain.nearly,
       COPY.explain.doneLine,
       COPY.explain.welcomeBackDone,
     ]),

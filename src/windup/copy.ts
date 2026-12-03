@@ -95,6 +95,8 @@ export const COPY = {
     goWind: 'Wind it',
   },
   explain: {
+    nearly: 'Nearly there. Try one, two and three turns in step 1 to close the case.',
+    goTry: 'Wind it',
     question: (q: QuestionId) => QUESTION[q],
     right: (q: QuestionId) => RIGHT[q],
     hintMore: (q: QuestionId) => HINT_MORE[q],
@@ -131,6 +133,7 @@ export function windupLine(state: WindupState): string {
     case 'lens':
       return lensTurns(state) === null ? COPY.lens.noGo : COPY.lens.line(state.moment)
     case 'explain':
+      if (state.answered.length === QUESTION_ORDER.length && !state.completed) return COPY.explain.nearly
       if (state.answered.length === QUESTION_ORDER.length) return state.memory.returning ? COPY.explain.welcomeBackDone : COPY.explain.doneLine
       return COPY.explain.question(QUESTION_ORDER[state.question])
   }
@@ -161,6 +164,7 @@ export function allWindupLines(): string[] {
       ...Object.values(MISSING),
       COPY.explain.noLight,
       COPY.explain.pickFirst,
+      COPY.explain.nearly,
       COPY.explain.doneLine,
       COPY.explain.welcomeBackDone,
     ]),

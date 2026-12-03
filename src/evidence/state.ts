@@ -1,6 +1,6 @@
 import { HUNT, PLAYGROUND_COPY } from './copy'
 import type { SettingCopy } from './copy'
-import { PLAYGROUND, nextToSpot } from './model'
+import { PLAYGROUND, nextToSpot, KIND_ORDER } from './model'
 import type { Kind, Setting } from './model'
 
 export type Step = 'try' | 'find' | 'say'
@@ -135,7 +135,8 @@ export function makeEvidenceReducer(setting: Setting, copy: SettingCopy) {
           return {
             ...state,
             say: { answer, checked: 'right' },
-            completed: true,
+            // Answering is not enough: the case closes once every kind of clue has been found too.
+            completed: state.completed || KIND_ORDER.every((k) => state.spotted.includes(k)),
             message: mistakes > 0 ? copy.say.rightAfterMistake : copy.say.right,
           }
         }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'rea
 import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -208,7 +208,8 @@ function Lens({ state, dispatch }: StepProps) {
 }
 
 function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption: boolean; isSettling: () => boolean }) {
-  const closed = state.chainRight && state.afterRight
+  const closed = state.chainRight && state.afterRight && state.completed
+  const nearly = state.chainRight && state.afterRight && !state.completed
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, `${state.part}|${state.chain.food}|${state.chain.running.join()}|${state.chainChecked}|${state.afterRight}`)
   const onChain = state.part === 'chain' && !closed
@@ -241,6 +242,7 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
                 </div>
               ))}
             </div>
+            {nearly && <NearlyNote text={COPY.explain.nearly} />}
           </>
         )}
       </div>
@@ -262,6 +264,11 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
           {closed ? (
             <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
               {COPY.explain.backToLibrary}
+            </ChunkyButton>
+          ) : nearly ? (
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'fuel' })}>
+              {COPY.explain.goTry}
+              <NextIcon />
             </ChunkyButton>
           ) : state.part === 'chain' && state.chainRight ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'nextPart' })}>

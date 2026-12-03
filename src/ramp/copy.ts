@@ -146,6 +146,8 @@ export const COPY = {
   },
   why: {
     guide: 'Why did the ball from High roll further?',
+    nearly: 'Nearly there. Test all three starts in step 2 to close the case.',
+    goTry: 'Test',
     medium: ['Medium start', 'stopped short'],
     high: ['High start', 'reached the flag'],
     pictures: {
@@ -356,6 +358,7 @@ export function allSpokenLines(): string[] {
     COPY.why.wrongAgain,
     COPY.why.right,
     COPY.why.rightAfterMistake,
+    COPY.why.nearly,
   ]
   return [...new Set(lines)]
 }
