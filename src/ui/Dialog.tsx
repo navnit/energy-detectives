@@ -8,6 +8,8 @@ interface DialogProps {
   closeLabel: string
   onClose: () => void
   children: ReactNode
+  /** A wider panel, for one with many settings side by side (the Grown-ups panel). */
+  wide?: boolean
 }
 
 /**
@@ -15,7 +17,7 @@ interface DialogProps {
  * Escape closes it. A modal is drawn above the page, outside the scaled stage, so its
  * styles apply the stage's scale themselves (see `--stage-scale`).
  */
-export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
+export function Dialog({ title, closeLabel, onClose, children, wide = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
@@ -40,7 +42,7 @@ export function Dialog({ title, closeLabel, onClose, children }: DialogProps) {
   }
 
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} className={wide ? 'dialog dialog--wide' : 'dialog'} aria-labelledby={titleId} onClose={onClose}>
       <div className="dialog__head">
         <h2 id={titleId} ref={titleRef} tabIndex={-1}>
           {title}

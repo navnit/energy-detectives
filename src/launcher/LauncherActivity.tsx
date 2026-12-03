@@ -7,7 +7,9 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { tileInfo } from '../ui/tiles'
+import { launcherCues } from './sounds'
 import { ANSWERS, ANSWER_LABEL, COPY, MOMENT_LABEL, RESULT_LABEL, SQUASH_LABEL, STEP_LABEL, launcherLine } from './copy'
 import './launcher.css'
 import { QUESTION_ORDER, RIGHT_ANSWER, SQUASH_ORDER, SPRING_LENGTH, SPRING_REST, WALL_X, resultOf, stopX } from './model'
@@ -39,11 +41,15 @@ export function LauncherActivity({ startStep, saved: savedProp, onSave = saveSav
 
   const screenKey = [state.step, state.running, state.moment, state.question, state.answered.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, launcherReducer, launcherCues)
   const dispatch = useCallback(
     (action: LauncherAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

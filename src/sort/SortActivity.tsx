@@ -8,7 +8,9 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { tileInfo } from '../ui/tiles'
+import { sortCues } from './sounds'
 import { CARD_LABEL, CARD_SHORT, COPY, PILE_LABEL, PREDICTION, PREDICTION_ORDER, STEP_LABEL, STORED_LABEL, sortLine } from './copy'
 import { CARD_ORDER, CARD_PILE, STORED_FORM, STORED_ORDER } from './model'
 import type { Pile, StoredId } from './model'
@@ -56,11 +58,15 @@ export function SortActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const screenKey = [state.step, state.active, state.released.length, state.card, state.sorted.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, sortReducer, sortCues)
   const dispatch = useCallback(
     (action: SortAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

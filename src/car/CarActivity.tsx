@@ -7,9 +7,11 @@ import { EnergyTile } from '../ui/EnergyTile'
 import { NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { useClock } from '../ui/useClock'
 import { tileInfo } from '../ui/tiles'
 import './car.css'
+import { carCues } from './sounds'
 import { COPY, STEP_LABEL, carLine } from './copy'
 import { ANSWERS, CLUE_ORDER, GUESS_ORDER, QUESTIONS, RIGHT, STEP_ORDER, rollTime, tokensAt, totalTime, travelled } from './model'
 import type { AnswerId, QuestionId, Step } from './model'
@@ -41,11 +43,15 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
 
   const screenKey = [state.step, state.running, state.rolled, state.tokenRolled, state.compared, state.explainAt, state.answered.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, carReducer, carCues)
   const dispatch = useCallback(
     (action: CarAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

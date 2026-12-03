@@ -7,6 +7,8 @@ import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { AgainIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
+import { followCues } from './sounds'
 import { COPY, STEP_LABEL, THING_LABEL, followLine } from './copy'
 import './follow.css'
 import { CASES, CASE_ORDER, SOURCE, STEP_ORDER } from './model'
@@ -39,11 +41,15 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
   const solved = state.solved.includes(c)
   const screenKey = [state.step, state.index, played, solved].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, followReducer, followCues)
   const dispatch = useCallback(
     (action: FollowAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

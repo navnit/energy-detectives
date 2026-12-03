@@ -98,6 +98,10 @@ export const LIBRARY = {
     motionOn: 'On',
     motionCalm: 'Calm',
     motionAbout: 'Calm stops the jiggling and pulsing in the lens. The ball still rolls.',
+    sounds: 'Sound effects',
+    soundsOn: 'On',
+    soundsOff: 'Off',
+    soundsAbout: 'Short, soft sounds when something rings, plays music, rolls or whirrs. The guide\'s voice is set separately.',
     voice: 'Voice',
     // Spoken, never shown: what a voice says when it is picked, so it can be heard before choosing.
     voiceSample: 'Hello, detective. I am your guide.',

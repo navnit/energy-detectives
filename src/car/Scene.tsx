@@ -87,10 +87,8 @@ export function RollScene({ distance, found, label }: RollProps) {
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height={FLOOR_Y} fill={WALL} />
       <Ground y={FLOOR_Y} floor="smooth" />
-      <Detective x={40} ground={FLOOR_Y} />
-      {/* The detective's arm, out where the push ended */}
-      <path d={`M112 ${FLOOR_Y - 50}q30 6 54 18`} {...line} stroke={INK} strokeWidth="7" />
-      <path d={`M112 ${FLOOR_Y - 50}q30 6 54 18`} {...line} stroke={MID} strokeWidth="3" />
+      {/* The detective, one hand out where it pushed the car off */}
+      <Detective x={66} ground={FLOOR_Y} hands={{ right: [98, -27] }} />
       {found.includes('floor') && distance > 0 && (
         <g data-clue="floor">
           <path d={`M${START_X + 20} ${FLOOR_Y + 9}H${x + CAR_W - 20}`} {...line} strokeWidth="4" strokeDasharray="10 9" style={{ stroke: warm }} />
@@ -149,9 +147,8 @@ export function TokenScene({ distance, tokens, label, boxLabel, model }: TokenPr
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height={FLOOR_Y} fill={WALL} />
       <Ground y={FLOOR_Y} floor="smooth" />
-      <Detective x={40} ground={FLOOR_Y} />
-      <path d={`M112 ${FLOOR_Y - 50}q30 6 54 18`} {...line} stroke={INK} strokeWidth="7" />
-      <path d={`M112 ${FLOOR_Y - 50}q30 6 54 18`} {...line} stroke={MID} strokeWidth="3" />
+      {/* The detective, one hand out where it pushed the car off */}
+      <Detective x={66} ground={FLOOR_Y} hands={{ right: [98, -27] }} />
       <Car x={x} y={FLOOR_Y} rolled={distance} />
       {(Object.keys(BOX_X) as Box[]).map((box) => (
         <g key={box} data-box={box} data-count={tokens[box]}>

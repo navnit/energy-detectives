@@ -226,6 +226,23 @@ a {
   margin-top: 12px;
 }
 
+/* A setting with many options takes the whole row, so its buttons stay on one line. */
+.setting--wide {
+  grid-column: 1 / -1;
+}
+
+/* The Grown-ups panel: wider, with its settings and its actions three to a row, so it all fits. */
+.dialog--wide {
+  width: 920px;
+  max-width: 94%;
+}
+
+/* The middle column holds the settings with the most buttons (Read aloud, Voice), so it is widest. */
+.dialog--wide .settings {
+  grid-template-columns: 1fr 1.3fr 1.1fr;
+  column-gap: 20px;
+}
+
 .dialog__section .setting h3 {
   margin-top: 0;
 }

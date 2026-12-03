@@ -8,8 +8,10 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, LensIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
+import { torchCues } from './sounds'
 import { BATTERY_LABEL, COPY, GUESS_LABEL, MOMENT_LABEL, OFF_LABEL, SPACE_LABEL, STEP_LABEL, torchLine } from './copy'
 import { BATTERY_FIT, BATTERY_ORDER, BULB_MAX, MOMENT_ORDER, OFF_ORDER, SPACE_ORDER, TILE_ORDER } from './model'
 import type { Guess, SpaceId, TileId } from './model'
@@ -41,11 +43,15 @@ export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved 
 
   const screenKey = [state.step, state.moment, state.part, state.chainRight, state.offRight].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, torchReducer, torchCues)
   const dispatch = useCallback(
     (action: TorchAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

@@ -7,8 +7,10 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { ArrowIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { tileInfo } from '../ui/tiles'
 import { useClock } from '../ui/useClock'
+import { townCues } from './sounds'
 import { COPY, JOB_NAME, STEP_LABEL, townLine } from './copy'
 import { JOB, JOB_ORDER, STEP_ORDER, chainOptions, jobOf, outcome } from './model'
 import type { JobId } from './model'
@@ -39,11 +41,15 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const screenKey = [state.step, state.job, state.running, Boolean(state.working[state.job]), state.chained.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, townReducer, townCues)
   const dispatch = useCallback(
     (action: TownAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

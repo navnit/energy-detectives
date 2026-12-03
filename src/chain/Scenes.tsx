@@ -66,17 +66,15 @@ const PICTURE: Record<PictureId, ReactNode> = {
   ),
   drum: (
     <>
-      <g transform="translate(0 0)">
-        <Detective x={92} ground={FLOOR} scale={0.95} />
-      </g>
-      {/* The drum, in front of the detective, and two sticks striking it */}
+      {/* The detective beside the drum, one hand raised with a drumstick, the other at its side */}
+      <Detective x={70} ground={FLOOR} scale={0.95} hands={{ right: [112, -76] }} />
       <path d={`M170 120v52q50 18 100 0v-52`} fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <ellipse cx="220" cy="120" rx="50" ry="14" fill={MID} stroke={INK} strokeWidth="5" />
       <path d="M176 128l44 40M264 128l-44 40" {...line} stroke={DARK} strokeWidth="3" />
-      {/* Two hands at the side of the coat, each holding a stick down onto the drum */}
-      <circle cx="166" cy="128" r="7" fill={PALE} stroke={INK} strokeWidth="3" />
-      <circle cx="168" cy="146" r="7" fill={PALE} stroke={INK} strokeWidth="3" />
-      <path d="M170 124l38-10M172 142l48-24" {...line} stroke={INK} strokeWidth="5" />
+      {/* The stick runs from the hand down to the drum's skin, where it strikes */}
+      <path d="M164 104L214 118" {...line} stroke={INK} strokeWidth="8" />
+      <path d="M164 104L214 118" {...line} stroke={PALE} strokeWidth="3.5" />
+      <circle cx="215" cy="118" r="5" fill={DARK} stroke={INK} strokeWidth="2.5" />
       <Sound x={282} y={110} />
     </>
   ),

@@ -51,6 +51,10 @@ The Ramp Challenge in particular:
 
 **Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. Each activity takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). The library opens on the level the child just came from, otherwise on the first level with an activity not yet done alone. Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library. Every step has its own address (`#/chain/fix`, from `ACTIVITY_STEPS`): the activity opens on that step through `openOnStep` (`src/ui/openOnStep.ts`), as if the step had been tapped, without "Welcome back". An unknown step opens the activity at its usual start. `#/lessons` (`src/library/Lessons.tsx`, opened from the Grown-ups panel) lists every step as a link for teachers, in two columns. Playback that drives several moving parts from one clock and ends with an event uses `useClock` (`src/ui/useClock.ts`). A new activity adds its steps to `ACTIVITY_STEPS`, its step labels to `Lessons.tsx`, and its `startStep` prop.
 
+**Sound effects.** Things that make sound are heard: bells ring, a radio plays, a ball rumbles as it rolls. Every sound is made in the browser with Web Audio (`src/lib/sfx.ts`), so nothing is downloaded. Each activity lists its cues in its own `sounds.ts`, and `useSoundCues` (`src/ui/useSoundCues.ts`) plays them from what a tap does, worked out by the activity's own reducer: a tap the rules ignore makes no sound. A sound that goes with a movement lasts as long as the movement. Sounds are soft and short, and the Grown-ups panel has a separate Sound effects setting (`sounds` in `Saved`).
+
+**The detective** (`src/ui/Detective.tsx`) has sleeves with mitten hands and legs with shoes. Hands hang at the sides unless a scene puts them somewhere (`hands={{ right: [x, y] }}`, in the detective's own units), such as pushing the car or holding a drumstick.
+
 **Voice.** Every line the guide can say has a recorded clip per voice in `public/voice/<voice>/`, named by a hash of the line's text, listed in `src/voice/manifest.json`. `src/lib/speech.ts` plays the clip and falls back to the browser's `speechSynthesis` for a line with no clip. Because lines are recorded, `guideLine` must only ever return a line from the fixed set in `allSpokenLines()` (`src/ramp/copy.ts`): nothing is generated at run time.
 
 After adding or rewording any spoken line:
@@ -89,7 +93,7 @@ Attention and accessibility (the user requires the design to work for children w
 - One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback. Buttons never change places within a step; only the highlight may move.
 - The guide and its line sit in one row under the header on every step.
 - No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
-- The child can stop the voice. Reading aloud, movement, support level and voice are separate settings in the Grown-ups panel.
+- The child can stop the voice. Reading aloud, movement, sound effects, support level and voice are separate settings in the Grown-ups panel.
 - Feedback is shown where the answer is, not only in the guide's line.
 - Nothing looks tappable unless it does something.
 - Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).

@@ -7,8 +7,10 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
+import { windupCues } from './sounds'
 import { COPY, GUESS_LABEL, MOMENT_LABEL, SOURCE_LABEL, STEP_LABEL, TURNS_LABEL, lensTurns, windupLine } from './copy'
 import { QUESTION_ORDER, SOURCE_ORDER, START_X, STORE_TILES, TURN_OPTIONS, WALKING_TILES } from './model'
 import type { Guess, Turns } from './model'
@@ -40,11 +42,15 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
 
   const screenKey = [state.step, state.running, state.moment, state.question, state.answered.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, windupReducer, windupCues)
   const dispatch = useCallback(
     (action: WindupAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

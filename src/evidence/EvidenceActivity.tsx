@@ -7,7 +7,9 @@ import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { SHARED } from '../ui/shared-copy'
+import { evidenceCues } from './sounds'
 import { HUNT, KIND_CARD, KIND_NAME, STEP_LABEL, evidenceLine } from './copy'
 import './evidence.css'
 import { KIND_ORDER, kindsFound, nextToSpot } from './model'
@@ -67,11 +69,15 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
   // cannot press something that has only just appeared.
   const screenKey = [state.step, state.active, state.tried.length, state.spotted.length, state.say.checked === 'right'].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, pack.reducer, evidenceCues)
   const dispatch = useCallback(
     (action: EvidenceAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   // Keep progress up to date: what has been found, and whether the last

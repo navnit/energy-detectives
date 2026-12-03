@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseRoute } from './lib/route'
+import { setSoundsOn } from './lib/sfx'
 import type { Route } from './lib/route'
 import { speak } from './lib/speech'
 import { loadSaved, saveSaved, withoutProgress } from './lib/storage'
@@ -57,6 +58,8 @@ export default function App() {
   // speak or says its first line. Setting it again with the same voice changes nothing.
   const voice = resolveVoice(saved.voice)
   speakWithVoice(voice)
+  // Sound effects follow the Grown-ups setting the same way, before any screen can make one.
+  setSoundsOn(saved.sounds !== 'off')
 
   const chooseVoice = (id: string) => {
     save({ ...saved, voice: id })

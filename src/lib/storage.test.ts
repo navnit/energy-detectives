@@ -67,6 +67,7 @@ test('round trip', () => {
     voice: 'bramble',
     readAloud: 'ask',
     motion: 'calm',
+    sounds: 'off',
     ramp: { tested: ['low', 'high'], completed: true, clean: true },
     evidence: { tried: ['bell', 'torch'], spotted: ['movement'], completed: false, clean: false },
     kitchen: { tried: ['tap'], spotted: [], completed: false, clean: false },
@@ -127,6 +128,9 @@ test('read-aloud and movement choices are kept', () => {
 
 test('unknown read-aloud and movement values are ignored', () => {
   expect(loadSaved(holding('{"v":1,"readAloud":"loud","motion":7}'))).toMatchObject({ readAloud: 'auto', motion: 'full' })
+  // Sound effects are on unless a grown-up switched them off.
+  expect(loadSaved(holding('{"v":1,"sounds":"loud"}')).sounds).toBe('on')
+  expect(loadSaved(holding('{"v":1,"sounds":"off"}')).sounds).toBe('off')
 })
 
 test('clearing for a new student removes the tries and the finding, and keeps the device settings', () => {
@@ -136,6 +140,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     voice: 'meera',
     readAloud: 'ask',
     motion: 'calm',
+    sounds: 'off',
     ramp: { tested: ['medium', 'high'], completed: true, clean: true },
     evidence: { tried: ['football'], spotted: ['movement', 'light'], completed: true, clean: false },
     kitchen: { tried: ['pan'], spotted: [], completed: false, clean: false },

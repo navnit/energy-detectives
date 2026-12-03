@@ -5,7 +5,9 @@ import { ActivityHeader, GuideRow, useFocusOnGuide, useGuideVoice } from '../ui/
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { AgainIcon, LensIcon } from '../ui/icons'
+import { rampCues } from './sounds'
 import { COPY, SCENE_LABEL, STEP_LABEL, lensSceneLabel } from './copy'
 import { guideLine } from './dialogue'
 import { ExplainStory } from './ExplainStory'
@@ -67,11 +69,15 @@ export function RampActivity({ startStep, demo = false, saved: savedProp, onSave
     state.why.checked === 'right',
   ].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, rampReducer, rampCues)
   const dispatch = useCallback(
     (action: RampAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
   const [support, setSupport] = useState<Support>(opened.support)
 

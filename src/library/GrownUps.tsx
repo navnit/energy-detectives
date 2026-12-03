@@ -10,7 +10,7 @@ import { LIBRARY } from './copy'
 export const HOLD_MS = 1500
 
 /** The device settings an adult can change: how much help, reading aloud, and movement. */
-export type Settings = Pick<Saved, 'support' | 'readAloud' | 'motion'>
+export type Settings = Pick<Saved, 'support' | 'readAloud' | 'motion' | 'sounds'>
 
 interface GrownUpsProps {
   settings: Settings
@@ -29,12 +29,14 @@ interface ChoiceProps<T extends string> {
   value: T
   onChange: (value: T) => void
   about?: string
+  /** Takes the panel's full width, so its buttons fit on one line. */
+  wide?: boolean
 }
 
 /** One setting: a heading, its options as buttons, and a line saying what the chosen one does. */
-function Choice<T extends string>({ label, options, value, onChange, about }: ChoiceProps<T>) {
+function Choice<T extends string>({ label, options, value, onChange, about, wide = false }: ChoiceProps<T>) {
   return (
-    <section className="setting">
+    <section className={wide ? 'setting setting--wide' : 'setting'}>
       <h3>{label}</h3>
       <div role="group" aria-label={label} className="support">
         {options.map(([option, text]) => (
@@ -132,7 +134,7 @@ export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceCha
       </button>
 
       {open && (
-        <Dialog title={copy.title} closeLabel={copy.close} onClose={() => setOpen(false)}>
+        <Dialog title={copy.title} closeLabel={copy.close} onClose={() => setOpen(false)} wide>
           <div className="settings">
             <Choice
               label={copy.support}
@@ -163,6 +165,16 @@ export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceCha
               value={settings.motion}
               onChange={(motion) => onSettingsChange({ motion })}
               about={copy.motionAbout}
+            />
+            <Choice
+              label={copy.sounds}
+              options={[
+                ['on', copy.soundsOn],
+                ['off', copy.soundsOff],
+              ]}
+              value={settings.sounds}
+              onChange={(sounds) => onSettingsChange({ sounds })}
+              about={copy.soundsAbout}
             />
             {voices.length > 1 && (
               <Choice

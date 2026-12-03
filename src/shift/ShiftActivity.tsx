@@ -7,7 +7,9 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { tileInfo } from '../ui/tiles'
+import { shiftCues } from './sounds'
 import { COPY, KIND_LABEL, MACHINE_LABEL, SCENE_LABEL, STEP_LABEL, shiftLine } from './copy'
 import { ALL_ROUNDS, JOB, KIND_ORDER, ROUNDS, STEP_ORDER, USE } from './model'
 import type { JobId, MachineId, SceneId, UseId } from './model'
@@ -37,11 +39,15 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
   const answered = state.done.includes(key)
   const screenKey = [key, answered].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, shiftReducer, shiftCues)
   const dispatch = useCallback(
     (action: ShiftAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

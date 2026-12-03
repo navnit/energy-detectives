@@ -32,6 +32,8 @@ export type Support = 'full' | 'reduced'
 export type ReadAloud = 'auto' | 'ask'
 /** Calm switches off the jiggling and pulsing in the lens. The ball still rolls. */
 export type Motion = 'full' | 'calm'
+/** Sound effects (bells, music, rolling): separate from the guide's voice. */
+export type Sounds = 'on' | 'off'
 /** How far a child has got with an activity, as shown on its card in the library. */
 export type ActivityStatus = 'not-tried' | 'practising' | 'alone'
 export type RampStatus = ActivityStatus
@@ -43,6 +45,7 @@ export interface Saved {
   voice: string | null
   readAloud: ReadAloud
   motion: Motion
+  sounds: Sounds
   ramp: {
     /** Starts whose roll has finished. */
     tested: StartId[]
@@ -174,6 +177,7 @@ export const DEFAULT_SAVED: Saved = {
   voice: null,
   readAloud: 'auto',
   motion: 'full',
+  sounds: 'on',
   ramp: { tested: [], completed: false, clean: false },
   evidence: { tried: [], spotted: [], completed: false, clean: false },
   kitchen: { tried: [], spotted: [], completed: false, clean: false },
@@ -251,6 +255,7 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
   if (typeof parsed.voice === 'string' && parsed.voice !== '') fresh.voice = parsed.voice
   if (parsed.readAloud === 'auto' || parsed.readAloud === 'ask') fresh.readAloud = parsed.readAloud
   if (parsed.motion === 'full' || parsed.motion === 'calm') fresh.motion = parsed.motion
+  if (parsed.sounds === 'on' || parsed.sounds === 'off') fresh.sounds = parsed.sounds
   if (isRecord(parsed.ramp)) {
     fresh.ramp.tested = known(parsed.ramp.tested, START_ORDER)
     fresh.ramp.completed = parsed.ramp.completed === true

@@ -6,7 +6,9 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { useClock } from '../ui/useClock'
+import { tokensCues } from './sounds'
 import { COPY, STEP_LABEL, tokensLine, unfinished } from './copy'
 import { ANSWERS, CASE_ORDER, CASE_PLAN, FAN_PLAN, GUESS_ORDER, QUESTIONS, RIGHT, SECONDS, STEP_ORDER } from './model'
 import type { QuestionId, Step } from './model'
@@ -33,11 +35,15 @@ export function TokensActivity({ startStep, saved: savedProp, onSave = saveSaved
 
   const screenKey = [state.step, state.caseAt, state.running, state.watched.length, state.fanRan, state.fansRan, state.explainAt, state.answered.length].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, tokensReducer, tokensCues)
   const dispatch = useCallback(
     (action: TokensAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

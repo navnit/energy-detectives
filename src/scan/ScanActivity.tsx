@@ -8,8 +8,10 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, ArrowIcon, BulbIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
+import { scanCues } from './sounds'
 import { APPLIANCE_LABEL, COPY, FORM_SAID, ROUND_LABEL, STEP_LABEL, THING_LABEL, THING_NOTE, scanLine } from './copy'
 import { APPLIANCE_ORDER, FORM_ORDER, OUT_MAX, ROUND_ORDER, THING_FORM, THING_ORDER, formsMet } from './model'
 import type { Form, ThingId } from './model'
@@ -68,11 +70,15 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const screenKey = [state.step, state.active, state.round, state.named.length, state.appliance, state.checked].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, scanReducer, scanCues)
   const dispatch = useCallback(
     (action: ScanAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)

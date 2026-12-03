@@ -8,8 +8,10 @@ import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
+import { useSoundCues } from '../ui/useSoundCues'
 import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
+import { fuelCues } from './sounds'
 import { AFTER_LABEL, COPY, FOOD_LABEL, MOMENT_LABEL, SPACE_LABEL, STEP_LABEL, fuelLine } from './copy'
 import './fuel.css'
 import { AFTER_ORDER, END_X, FOOD_ORDER, MOMENT_ORDER, RUNNING_MAX, START_X, TILE_ORDER } from './model'
@@ -41,11 +43,15 @@ export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const screenKey = [state.step, state.running, state.moment, state.part, state.chainRight, state.afterRight].join('|')
   const isSettling = useSettling(screenKey)
+  // Sounds come from what a tap does, worked out by the same rules, so an ignored tap is silent.
+  const cue = useSoundCues(state, fuelReducer, fuelCues)
   const dispatch = useCallback(
     (action: FuelAction) => {
-      if (!isSettling()) rawDispatch(action)
+      if (isSettling()) return
+      cue(action)
+      rawDispatch(action)
     },
-    [isSettling],
+    [isSettling, cue],
   )
 
   const latest = useRef(opened)
