@@ -22,10 +22,10 @@ export type EnergyForm = 'gravitational' | 'chemical' | 'elastic' | 'kinetic' | 
 /** The energy tiles, the same in every activity. Stored energy is a rectangle; energy in action is a pill. */
 export const ENERGY_TILE: Record<EnergyForm, { name: string; caption: string; kind: 'stored' | 'action' }> = {
   gravitational: { name: 'Gravitational potential', caption: 'stored because of height', kind: 'stored' },
-  chemical: { name: 'Chemical', caption: 'stored in food and fuel', kind: 'stored' },
-  elastic: { name: 'Elastic potential', caption: 'stored in a stretch', kind: 'stored' },
+  chemical: { name: 'Chemical', caption: 'stored in food, fuel and batteries', kind: 'stored' },
+  elastic: { name: 'Elastic potential', caption: 'stored when stretched or squashed', kind: 'stored' },
   kinetic: { name: 'Kinetic', caption: 'movement energy', kind: 'action' },
-  thermal: { name: 'Thermal', caption: 'warming', kind: 'action' },
+  thermal: { name: 'Thermal', caption: 'jiggling particles', kind: 'action' },
   sound: { name: 'Sound', caption: 'what you hear', kind: 'action' },
   light: { name: 'Light', caption: 'what you see', kind: 'action' },
   electrical: { name: 'Electrical', caption: 'carried by electricity', kind: 'action' },

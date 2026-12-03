@@ -101,3 +101,14 @@ test('a returning child sees things already let go at rest, not moving', () => {
   show({ ...DEFAULT_SAVED, sort: { released: ['ball'], sorted: [], completed: false, clean: false } })
   expect(document.querySelector('[data-stored=ball] .go-from')).toBeNull()
 })
+
+// Every card has jiggling particles, so each card must say which energy it is asking about.
+// Otherwise a child who reasons about the banana's particles, as the cold drink teaches, is marked wrong.
+test('each card says which energy to sort: the banana asks about its food energy', () => {
+  show({ ...DEFAULT_SAVED, sort: { released: [], sorted: CARD_ORDER.slice(0, 4), completed: false, clean: false } })
+  fireEvent.click(step(/Sort them/))
+  expect(screen.getByText(COPY.sort.focus('banana'))).toBeInTheDocument()
+  fireEvent.click(within(screen.getByRole('group', { name: COPY.sort.answersLabel })).getByRole('button', { name: /^Happening now/ }))
+  expect(guide()).toHaveTextContent(COPY.sort.wrong('banana'))
+  expect(COPY.sort.wrong('banana')).toMatch(/body/)
+})

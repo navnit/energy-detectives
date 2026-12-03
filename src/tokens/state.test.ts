@@ -9,7 +9,10 @@ const answers = (pairs: [string, string][]): TokensAction[] => pairs.map(([quest
 test('step 1: a guess comes before watching, and watching tells where most went', () => {
   let s = run([{ type: 'play' }])
   expect(s.running).toBe(false)
-  s = run([{ type: 'guess', out: 'sound' }, ...play], s)
+  // Pick every box you think: tapping one again takes it back out.
+  s = run([{ type: 'guess', out: 'sound' }, { type: 'guess', out: 'light' }, { type: 'guess', out: 'light' }], s)
+  expect(s.guesses.swing).toEqual(['sound'])
+  s = run(play, s)
   expect(s.watched).toEqual(['swing'])
   expect(tokensLine(s)).toBe(COPY.slow.result('swing'))
   s = run([{ type: 'next' }], s)
@@ -41,7 +44,7 @@ test('step 3: two fans compared', () => {
 test('the case closes only when every step is done; otherwise Explain says what is left', () => {
   const explain: TokensAction[] = [
     { type: 'goStep', step: 'explain' },
-    ...answers([['bell', 'mostlySound']]),
+    ...answers([['bell', 'soundWarming']]),
     { type: 'nextQuestion' },
     ...answers([['total', 'n10']]),
     { type: 'nextQuestion' },

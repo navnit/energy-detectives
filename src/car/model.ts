@@ -96,6 +96,7 @@ export type AnswerId =
   | 'chemical'
   | 'light'
   | 'electrical'
+  | 'warmSound'
   | 'vanished'
   | 'spread'
   | 'still'
@@ -107,8 +108,8 @@ export const ANSWERS: Record<QuestionId, AnswerId[]> = {
   total: ['n0', 'n8', 'n10'],
   why: ['rubs', 'weaker', 'heavier'],
   less: ['kinetic', 'thermal', 'sound', 'chemical'],
-  most: ['thermal', 'sound', 'light', 'electrical'],
+  most: ['warmSound', 'light', 'electrical'],
   claim: ['vanished', 'spread', 'still'],
 }
 
-export const RIGHT: Record<QuestionId, AnswerId> = { moving: 'n0', total: 'n10', why: 'rubs', less: 'kinetic', most: 'thermal', claim: 'spread' }
+export const RIGHT: Record<QuestionId, AnswerId> = { moving: 'n0', total: 'n10', why: 'rubs', less: 'kinetic', most: 'warmSound', claim: 'spread' }

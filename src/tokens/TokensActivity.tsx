@@ -8,7 +8,7 @@ import { openOnStep } from '../ui/openOnStep'
 import { useSettling } from '../ui/settle'
 import { useClock } from '../ui/useClock'
 import { COPY, STEP_LABEL, tokensLine, unfinished } from './copy'
-import { ANSWERS, CASE_ORDER, CASE_PLAN, FAN_PLAN, QUESTIONS, RIGHT, SECONDS, STEP_ORDER } from './model'
+import { ANSWERS, CASE_ORDER, CASE_PLAN, FAN_PLAN, GUESS_ORDER, QUESTIONS, RIGHT, SECONDS, STEP_ORDER } from './model'
 import type { QuestionId, Step } from './model'
 import { CaseScene, FanScene, FansScene } from './Scene'
 import { initialTokensState, tokensReducer } from './state'
@@ -153,7 +153,7 @@ function Question({ state, dispatch, q, ready }: StepProps & { q: QuestionId; re
 function Slow({ state, dispatch, t }: StepProps & { t: number }) {
   const c = CASE_ORDER[state.caseAt]
   const seen = state.watched.includes(c)
-  const guess = state.guesses[c]
+  const guess = state.guesses[c] ?? []
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, `${state.running}|${state.caseAt}|${seen}`)
   const guessId = 'tokens-guess'
@@ -175,9 +175,9 @@ function Slow({ state, dispatch, t }: StepProps & { t: number }) {
               {COPY.slow.guessQuestion}
             </p>
             <div role="group" aria-labelledby={guessId} className="tokens-answers">
-              {(['thermal', 'sound'] as const).map((out) => (
-                <ChunkyButton key={out} selected={guess === out} aria-pressed={guess === out} disabled={state.running || seen} onClick={() => dispatch({ type: 'guess', out })}>
-                  {guess === out && <TickIcon />}
+              {GUESS_ORDER.map((out) => (
+                <ChunkyButton key={out} selected={guess.includes(out)} aria-pressed={guess.includes(out)} disabled={state.running || seen} onClick={() => dispatch({ type: 'guess', out })}>
+                  {guess.includes(out) && <TickIcon />}
                   {COPY.slow.guess[out]}
                 </ChunkyButton>
               ))}
@@ -187,7 +187,7 @@ function Slow({ state, dispatch, t }: StepProps & { t: number }) {
       </div>
       <div ref={bottom} className="activity__bottom">
         <div className="controls controls--end tokens-controls">
-          <ChunkyButton size="big" className="tokens-play" variant={seen ? 'secondary' : 'primary'} disabled={state.running || (!guess && !seen)} onClick={() => dispatch({ type: 'play' })}>
+          <ChunkyButton size="big" className="tokens-play" variant={seen ? 'secondary' : 'primary'} disabled={state.running || (guess.length === 0 && !seen)} onClick={() => dispatch({ type: 'play' })}>
             <PlayIcon />
             {COPY.slow.watch}
           </ChunkyButton>

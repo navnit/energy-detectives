@@ -263,6 +263,8 @@ function SortThem({
                 <p className="card-caption" aria-hidden="true">
                   {CARD_SHORT[card]}
                 </p>
+                {/* The energy to sort, so the question is the same for every child. */}
+                <p className="card-focus">{COPY.sort.focus(card)}</p>
                 {sorted && (
                   <span className="mark mark--right name__tick">
                     <TickIcon />

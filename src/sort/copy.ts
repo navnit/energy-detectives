@@ -85,15 +85,33 @@ export const CARD_SHORT: Record<CardId, string> = {
   hands: 'Rubbing hands',
 }
 
+/**
+ * Which energy each card asks about. Everything has jiggling particles, so without this a child
+ * reasoning about the banana's particles, as the cold drink teaches, would be marked wrong.
+ */
+const CARD_FOCUS: Record<CardId, string> = {
+  'raised-ball': 'The energy from being up high',
+  'rolling-ball': 'The energy of its rolling',
+  battery: 'The energy inside, ready for a circuit',
+  lamp: 'The energy of its light',
+  banana: 'The food energy for your body',
+  'warm-cup': 'The jiggling of its particles',
+  band: 'The energy of its stretch',
+  bell: 'The energy of its ringing',
+  fan: 'The energy of its spinning',
+  'cold-drink': 'The jiggling of its particles',
+  hands: 'The energy of the rubbing',
+}
+
 export const PILE_LABEL: Record<Pile, string> = { waiting: 'Waiting', happening: 'Happening now' }
 
 /** Lines for a wrong pile. The two particle cards get their own, because they are the ones that trick. */
 const WRONG: Record<CardId, string> = {
   'raised-ball': 'Look again. Is anything moving or happening yet?',
   'rolling-ball': 'Look again. Something is happening right now. What is it doing?',
-  battery: 'Look again. Is anything moving or happening yet?',
+  battery: 'Not yet. The battery keeps its energy until a circuit uses it. Is that happening yet?',
   lamp: 'Look again. Something is happening right now. What is it doing?',
-  banana: 'Look again. Is anything moving or happening yet?',
+  banana: 'Not yet. Its food energy waits until a body uses it. Is a body using it yet?',
   'warm-cup': 'The cup is holding its warmth, but look closer: its particles are jiggling right now. This is already happening.',
   band: 'Look again. Is anything moving or happening yet?',
   bell: 'Look again. Something is happening right now. What is it doing?',
@@ -135,7 +153,8 @@ export const COPY = {
     next: 'Next',
   },
   sort: {
-    intro: 'Is its energy waiting, or is something happening now? Sort each card.',
+    intro: 'Each card says which energy to think about. Is it waiting, or happening now? Sort each card.',
+    focus: (card: CardId) => CARD_FOCUS[card],
     welcomeBack: 'Welcome back, detective. Carry on sorting.',
     right: (card: CardId) => RIGHT[card],
     wrong: (card: CardId) => WRONG[card],

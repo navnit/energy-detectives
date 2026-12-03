@@ -34,7 +34,9 @@ export const CASE_PLAN: Record<CaseId, Plan> = {
   bell: plan({ sound: 7, thermal: 3 }, ['sound', 'sound', 'thermal']),
   ball: plan({ thermal: 7, sound: 3 }, ['thermal', 'thermal', 'sound']),
 }
-export const MOST: Record<CaseId, 'thermal' | 'sound'> = { swing: 'thermal', bell: 'sound', ball: 'thermal' }
+/** Step 1's guess: every box the child thinks the tokens will go to. Light is there to be ruled out. */
+export type Guess = 'thermal' | 'sound' | 'light'
+export const GUESS_ORDER: Guess[] = ['thermal', 'sound', 'light']
 
 /** Two fans, each given ten tokens: fan A sends more of them to moving air. */
 export type FanId = 'a' | 'b'
@@ -76,23 +78,26 @@ export function flowAt(p: Plan, t: number, steady = false): Flow {
 
 const fade = (t: number) => Math.max(0, 1 - t / SECONDS)
 
-/** The swing's angle from hanging straight down, in radians: two swings a second and less each time. */
-export const swingAngle = (t: number) => 0.4 * fade(t) ** 1.4 * Math.cos(Math.PI * t)
+/**
+ * The swing's angle from hanging straight down, in radians. It starts at the bottom, moving: the
+ * tokens start in Moving, and a swing held up high would be storing energy instead.
+ */
+export const swingAngle = (t: number) => 0.4 * fade(t) ** 1.4 * Math.sin(Math.PI * t)
 
 /** How far the bell rocks as it rings, in radians: a fast shiver that dies away. */
 export const bellShake = (t: number) => 0.14 * fade(t) ** 2 * Math.sin(38 * t)
 
-/** The ball: dropped from 220 above the floor, each bounce three quarters as fast as the one before. */
-const DROP = 220
+/**
+ * The ball: it starts on the floor, already moving up from a bounce (moving, as the tokens say),
+ * rising to about 220, and each bounce is three quarters as fast as the one before.
+ */
+const RISE = 220
 const G = 1450
 const KEEP = 0.75
 export const BALL_REST = 0
 export function ballHeight(t: number): number {
   let time = t
-  const fall = Math.sqrt((2 * DROP) / G)
-  if (time < fall) return DROP - 0.5 * G * time * time
-  time -= fall
-  let speed = G * fall * KEEP
+  let speed = Math.sqrt(2 * G * RISE)
   while (speed > 25) {
     const flight = (2 * speed) / G
     if (time < flight) return Math.max(0, speed * time - 0.5 * G * time * time)
@@ -115,7 +120,7 @@ export type AnswerId =
   | 'a'
   | 'b'
   | 'same'
-  | 'mostlySound'
+  | 'soundWarming'
   | 'destroyed'
   | 'shaking'
   | 'warmsRoom'
@@ -130,9 +135,9 @@ export const ANSWERS: Record<QuestionId, AnswerId[]> = {
   all: ['n7', 'n10', 'n3'],
   more: ['a', 'b', 'same'],
   cool: ['a', 'b'],
-  bell: ['mostlySound', 'destroyed', 'shaking'],
+  bell: ['soundWarming', 'destroyed', 'shaking'],
   total: ['n7', 'n10', 'n3'],
   after: ['warmsRoom', 'vanishes', 'forever'],
 }
 
-export const RIGHT: Record<QuestionId, AnswerId> = { air: 'n7', want: 'kinetic', all: 'n10', more: 'a', cool: 'a', bell: 'mostlySound', total: 'n10', after: 'warmsRoom' }
+export const RIGHT: Record<QuestionId, AnswerId> = { air: 'n7', want: 'kinetic', all: 'n10', more: 'a', cool: 'a', bell: 'soundWarming', total: 'n10', after: 'warmsRoom' }

@@ -33,8 +33,11 @@ test('a guess first, then Watch shows where the swing’s tokens went, and Next 
   show()
   expect(screen.getByRole('button', { name: 'Watch' })).toBeDisabled()
   tap('Sound')
+  tap('Warming')
   tap('Watch')
   expect(guide()).toHaveTextContent(COPY.slow.result('swing'))
+  // Nothing asks which box got most: the guess is about where the tokens go, which the child can reason out.
+  expect(COPY.slow.result('swing')).not.toMatch(/most/i)
   // After watching, the boxes hold all ten: nine in Warming and one in Sound.
   expect(document.querySelector('[data-box="thermal"]')).toHaveAttribute('data-count', '9')
   expect(document.querySelector('[data-box="sound"]')).toHaveAttribute('data-count', '1')
@@ -64,7 +67,7 @@ test('two fans: fan A sends more to moving air and is better for cooling', () =>
 
 test('with every step done, explaining closes the case', () => {
   const onSave = show({ ...DEFAULT_SAVED, tokens: { ...DEFAULT_SAVED.tokens, watched: ['swing', 'bell', 'ball'], fan: true, fans: true } })
-  tap('Mostly into sound, and a little into warming')
+  tap('Into sound and warming')
   tap(/^Next/)
   tap('10')
   tap(/^Next/)
@@ -76,7 +79,7 @@ test('with every step done, explaining closes the case', () => {
 test('explaining with a step left says which, and offers to go there', () => {
   show({ ...DEFAULT_SAVED, tokens: { ...DEFAULT_SAVED.tokens, watched: ['swing', 'bell', 'ball'], fan: true } })
   tap('4 Explain')
-  tap('Mostly into sound, and a little into warming')
+  tap('Into sound and warming')
   tap(/^Next/)
   tap('10')
   tap(/^Next/)

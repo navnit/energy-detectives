@@ -17,7 +17,7 @@ const QUESTION: Record<QuestionId, string> = {
   total: 'How many tokens are there altogether?',
   why: 'Why did the car on the carpet stop sooner?',
   less: 'When the car slowed down, which energy did it have less of?',
-  most: 'Where did most of that energy go?',
+  most: 'Where did that energy go? Your clues will tell you.',
   claim: "The case file says the car's energy vanished. Is that right?",
 }
 
@@ -26,7 +26,7 @@ const RIGHT_LINE: Record<QuestionId, string> = {
   total: 'Yes, still ten. Eight went into warming and two into sound. Every token is still here.',
   why: 'Yes. The rough carpet rubs more on the wheels, so the moving energy goes into warming sooner. Both cars still have all ten tokens.',
   less: 'Yes. As it slowed, it had less kinetic energy, and none once it stopped.',
-  most: 'Yes. Most went into warming the wheels, the floor and the air. A little went into sound.',
+  most: 'Yes. Your clues showed it: warmer wheels, a warmer floor and a quiet rumble.',
   claim: 'Yes. Energy cannot be made or destroyed. When the car stopped, its energy moved into warming and sound around it.',
 }
 
@@ -38,12 +38,11 @@ const HINT: Partial<Record<QuestionId, Partial<Record<AnswerId, string>>>> = {
   less: {
     thermal: 'Warming went up, not down. Which energy does a moving thing have?',
     sound: 'Sound came out. Which energy did the moving car have?',
-    chemical: 'Chemical energy is stored in food and fuel. Which energy does a moving thing have?',
+    chemical: 'Chemical energy is stored in food, fuel and batteries. Which energy does a moving thing have?',
   },
   most: {
-    sound: 'Some went into sound. Which box got the most tokens?',
-    light: 'Did the car give out light? Look at the tokens.',
-    electrical: 'There is no wire here. Look at the tokens.',
+    light: 'Did the car give out light? Look at your clues.',
+    electrical: 'There is no wire here. Look at your clues.',
   },
   claim: {
     vanished: 'Count the tokens again. Were there still ten?',
@@ -57,7 +56,7 @@ const HINT_MORE: Record<QuestionId, string> = {
   total: 'Add them up: Warming has eight and Sound has two.',
   why: 'Look at the two floors. Which one is rough?',
   less: 'It is the energy of moving things.',
-  most: 'Eight tokens went to one box. Which one?',
+  most: 'Your clues were warmer wheels, a warmer floor and a quiet rumble.',
   claim: 'All ten tokens were still there, just in other boxes.',
 }
 
@@ -119,6 +118,9 @@ export const COPY = {
       n2: '2',
       n8: '8',
       n10: '10',
+      warmSound: 'Into warming and sound',
+      light: 'Into light',
+      electrical: 'Into electricity',
       rubs: 'The carpet rubs more',
       weaker: 'It had less energy',
       heavier: 'It was heavier',

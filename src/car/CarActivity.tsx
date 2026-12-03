@@ -26,7 +26,8 @@ interface CarActivityProps {
 
 /** How long each step's roll plays: step 1 is the car alone; steps 2 and 3 wait for the last token to land. */
 const SECONDS: Record<Exclude<Step, 'explain'>, number> = { roll: rollTime('smooth') + 0.1, tokens: totalTime('smooth'), floors: totalTime('smooth') }
-const TILE_ANSWERS = new Set<AnswerId>(['kinetic', 'thermal', 'sound', 'chemical', 'light', 'electrical'])
+/** Only the first question is answered with energy tiles; the others are answered in words. */
+const TILE_ANSWERS = new Set<AnswerId>(['kinetic', 'thermal', 'sound', 'chemical'])
 
 /** Level 7: a toy car stops. Find the clues, count the tokens, compare two floors, and explain where its energy went. */
 export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }: CarActivityProps) {
@@ -324,7 +325,7 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
             <p className="name__count">{COPY.explain.count(state.explainAt + 1)}</p>
             {/* The question stays on screen while the guide's line changes to feedback. */}
             <p className="name__question">{COPY.explain.question(q)}</p>
-            <div role="group" aria-label={COPY.explain.answersLabel} className={q === 'claim' ? 'car-claims' : 'car-tiles'}>
+            <div role="group" aria-label={COPY.explain.answersLabel} className={q === 'less' ? 'car-tiles' : 'car-claims'}>
               {ANSWERS[q].map((a) => (
                 <div key={a} className="tray__slot">
                   {TILE_ANSWERS.has(a) ? (

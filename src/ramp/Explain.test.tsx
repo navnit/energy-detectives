@@ -56,9 +56,9 @@ test('opened cold, part 1 shows three panels, six tiles, and Kinetic already pla
   expect(screen.getByTestId('given-tile')).toHaveTextContent('Kineticmovement energy')
   expect(tiles().getAllByRole('button').map((b) => b.textContent)).toEqual([
     'Gravitational potentialstored because of height',
-    'Chemicalstored in food and fuel',
-    'Elastic potentialstored in a stretch',
-    'Thermalwarming',
+    'Chemicalstored in food, fuel and batteries',
+    'Elastic potentialstored when stretched or squashed',
+    'Thermaljiggling particles',
     'Soundwhat you hear',
     'Lightwhat you see',
   ])
@@ -347,7 +347,7 @@ test('one wrong tile among right ones is marked on that tile, and the next tile 
     within(endSpace())
       .getAllByRole('button')
       .map((b) => b.textContent?.replace(/\(.*\)/, '')),
-  ).toEqual(['Thermalwarming', 'Soundwhat you hear', 'Another tile can go here'])
+  ).toEqual(['Thermaljiggling particles', 'Soundwhat you hear', 'Another tile can go here'])
 })
 
 test('the small pictures leave out the lamp', async () => {

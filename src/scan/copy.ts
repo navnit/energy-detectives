@@ -92,7 +92,7 @@ const ROUND_HINT_MORE: Record<RoundId, string> = {
   football: 'Not that one either. Find the tile for movement energy.',
   torch: 'Not that one either. Find the tile for what you see.',
   bell: 'Not that one either. Find the tile for what you hear.',
-  soup: 'Not that one either. Find the tile for warming.',
+  soup: 'Not that one either. Hot soup has fast jiggling particles. Find the tile for them.',
   circuit: 'Not that one either. Find the tile for energy carried by electricity.',
   sandwich: 'Not that one either. Find the tile for energy stored in food and fuel.',
 }

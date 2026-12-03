@@ -50,7 +50,7 @@ test('step 4: the case closes only once the tokens are counted too', () => {
     { type: 'goStep', step: 'explain' },
     { type: 'answer', question: 'less', answer: 'kinetic' },
     { type: 'nextQuestion' },
-    { type: 'answer', question: 'most', answer: 'thermal' },
+    { type: 'answer', question: 'most', answer: 'warmSound' },
     { type: 'nextQuestion' },
     { type: 'answer', question: 'claim', answer: 'spread' },
   ]
@@ -63,7 +63,7 @@ test('step 4: the case closes only once the tokens are counted too', () => {
 })
 
 test('the explain questions go in order, and a wrong answer is held against the question', () => {
-  let s = run([{ type: 'goStep', step: 'explain' }, { type: 'answer', question: 'most', answer: 'thermal' }])
+  let s = run([{ type: 'goStep', step: 'explain' }, { type: 'answer', question: 'most', answer: 'warmSound' }])
   expect(s.answered).toEqual([])
   s = run([{ type: 'answer', question: 'less', answer: 'sound' }, { type: 'answer', question: 'less', answer: 'thermal' }], s)
   expect(carLine(s)).toBe(COPY.explain.hintMore('less'))

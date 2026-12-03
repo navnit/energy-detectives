@@ -37,13 +37,13 @@ const RIGHT: Record<QuestionId, string> = {
   source: 'Yes. Your arm turned the key. Its energy came from the food you ate.',
 }
 const HINT_MORE: Record<QuestionId, string> = {
-  store: 'Not that one either. Find the tile that says stored in a stretch.',
+  store: 'Not that one either. Find the tile that says stored when stretched or squashed.',
   walking: 'Look closer again at Walking: the blocks moved, and it whirred.',
   source: 'Not that one either. Who turned the key, and what gives you energy?',
 }
 const STORE_HINT: Partial<Record<TileAnswer, string>> = {
   gravitational: 'Look again. That energy is stored because of height. Which tile is for a wound or stretched spring?',
-  chemical: 'Look again. That energy is stored in food and fuel. Which tile is for a wound or stretched spring?',
+  chemical: 'Look again. That energy is stored in food, fuel and batteries. Which tile is for a wound or stretched spring?',
 }
 export const SOURCE_LABEL: Record<SourceAnswer, string> = {
   you: 'From your arm, and the food you ate',

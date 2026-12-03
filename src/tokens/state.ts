@@ -1,6 +1,6 @@
 import { COPY } from './copy'
-import { CASE_ORDER, QUESTIONS, RIGHT, STEP_ORDER } from './model'
-import type { AnswerId, CaseId, QuestionId, Step } from './model'
+import { CASE_ORDER, GUESS_ORDER, QUESTIONS, RIGHT, STEP_ORDER } from './model'
+import type { AnswerId, CaseId, Guess, QuestionId, Step } from './model'
 
 export type { Step } from './model'
 
@@ -18,7 +18,7 @@ export interface TokensState {
   running: boolean
   /** Step 1: the case on screen, the guess for each case, and the cases watched. */
   caseAt: number
-  guesses: Partial<Record<CaseId, 'thermal' | 'sound'>>
+  guesses: Partial<Record<CaseId, Guess[]>>
   watched: CaseId[]
   /** Steps 2 and 3: the fan, and the two fans, have been switched on and have stopped. */
   fanRan: boolean
@@ -34,7 +34,7 @@ export interface TokensState {
 
 export type TokensAction =
   | { type: 'goStep'; step: Step }
-  | { type: 'guess'; out: 'thermal' | 'sound' }
+  | { type: 'guess'; out: Guess }
   | { type: 'play' }
   | { type: 'playEnded' }
   | { type: 'next' }
@@ -92,10 +92,15 @@ export function tokensReducer(state: TokensState, action: TokensAction): TokensS
 
     case 'guess':
       if (state.step !== 'slow' || state.watched.includes(caseId)) return state
-      return { ...state, guesses: { ...state.guesses, [caseId]: action.out }, message: null, memory: { ...state.memory, returning: false } }
+    {
+      // Pick every box you think; tapping one again takes it back out.
+      const was = state.guesses[caseId] ?? []
+      const now = was.includes(action.out) ? was.filter((g) => g !== action.out) : GUESS_ORDER.filter((g) => g === action.out || was.includes(g))
+      return { ...state, guesses: { ...state.guesses, [caseId]: now }, message: null, memory: { ...state.memory, returning: false } }
+    }
 
     case 'play':
-      if (state.step === 'explain' || (state.step === 'slow' && !state.guesses[caseId] && !state.watched.includes(caseId))) return state
+      if (state.step === 'explain' || (state.step === 'slow' && !state.guesses[caseId]?.length && !state.watched.includes(caseId))) return state
       return { ...state, running: true, wrong: null, message: null, memory: { ...state.memory, returning: false } }
 
     case 'playEnded': {

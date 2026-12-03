@@ -7,15 +7,16 @@ import type { TokensState } from './state'
 export const STEP_LABEL: Record<Step, string> = { slow: '1 Slowing down', fan: '2 The fan', fans: '3 Two fans', explain: '4 Explain' }
 
 const CASE_ASK: Record<CaseId, string> = {
-  swing: 'A swing is moving. Where will most of its ten tokens go as it slows down? Guess, then watch.',
-  bell: 'A bell has just been rung. Where will most of its tokens go as it goes quiet? Guess, then watch.',
-  ball: 'A ball is bouncing. Where will most of its tokens go as it stops? Guess, then watch.',
+  swing: 'A swing is moving. Where will its ten tokens go as it slows down? Pick every box you think, then watch.',
+  bell: 'A bell has just been rung. Where will its tokens go as it goes quiet? Pick every box you think, then watch.',
+  ball: 'A ball is bouncing. Where will its tokens go as it stops? Pick every box you think, then watch.',
 }
 
+/** What happened, from what the child could notice. Never which box got most: that is only the model. */
 const CASE_RESULT: Record<CaseId, string> = {
-  swing: 'Most went into warming: the air and the ropes rubbing. A little went into a creak of sound. Still ten tokens.',
-  bell: 'Most went into sound: the bell rang for a long time. A little went into warming the bell and the air. Still ten tokens.',
-  ball: 'Most went into warming the ball and the floor as it squashed. Each thud was sound. Still ten tokens.',
+  swing: 'Its tokens went into warming the air and the ropes, and into the creak you heard. Still ten tokens.',
+  bell: 'Its tokens went into the ringing you heard, and into warming the bell and the air. Still ten tokens.',
+  ball: 'Its tokens went into warming the ball and the floor as it squashed, and into the thuds you heard. Still ten tokens.',
 }
 
 const QUESTION: Record<QuestionId, string> = {
@@ -60,7 +61,7 @@ const HINT_MORE: Record<QuestionId, string> = {
   all: 'Add them up: seven, two and one.',
   more: 'Fan A has seven in Moving air. Fan B has four.',
   cool: 'Cooling you down needs moving air.',
-  bell: "Most of the bell's tokens went into sound.",
+  bell: 'You heard it ring. What else happens when things shake and rub?',
   total: 'Seven, two and one make ten.',
   after: 'Things that slow down warm what is around them.',
 }
@@ -82,8 +83,8 @@ export const COPY = {
     afterGuess: 'Now watch.',
     result: (c: CaseId) => CASE_RESULT[c],
     allWatched: 'Three cases, and every time all ten tokens were still there. Now try the fan in step 2.',
-    guessQuestion: 'Where will most of the tokens go?',
-    guess: { thermal: 'Warming', sound: 'Sound' },
+    guessQuestion: 'Where will its tokens go? Pick every box you think.',
+    guess: { thermal: 'Warming', sound: 'Sound', light: 'Light' },
     guessLabel: 'Your guess',
     count: (n: number) => `Case ${n} of 3`,
     watch: 'Watch',
@@ -133,7 +134,7 @@ export const COPY = {
       a: 'Fan A',
       b: 'Fan B',
       same: 'The same',
-      mostlySound: 'Mostly into sound, and a little into warming',
+      soundWarming: 'Into sound and warming',
       destroyed: 'It was destroyed',
       shaking: 'It is still shaking inside',
       warmsRoom: 'It slows down and warms the room a tiny bit',
@@ -176,7 +177,7 @@ export function tokensLine(state: TokensState): string {
       const c = CASE_ORDER[state.caseAt]
       if (CASE_ORDER.every((x) => state.watched.includes(x))) return COPY.slow.allWatched
       if (state.watched.includes(c)) return COPY.slow.result(c)
-      return state.guesses[c] ? COPY.slow.afterGuess : COPY.slow.ask(c)
+      return state.guesses[c]?.length ? COPY.slow.afterGuess : COPY.slow.ask(c)
     }
     case 'fan':
       if (state.answered.includes('all')) return COPY.explain.right('all')

@@ -54,7 +54,7 @@ const RIGHT_LINE: Record<QuestionId, string> = {
 /** A first wrong answer gets a hint about that answer; a second gets a fuller one. */
 const HINT: Record<AnswerId, string> = {
   gravitational: 'Look again. That energy is stored because of height. Which tile is for a squash or a stretch?',
-  chemical: 'Look again. That energy is stored in food and fuel. Which tile is for a squash or a stretch?',
+  chemical: 'Look again. That energy is stored in food, fuel and batteries. Which tile is for a squash or a stretch?',
   elastic: '',
   usedUp: 'Energy is never used up. It goes somewhere. What did the lens show when the car stopped?',
   backIn: 'The spring stayed where it was. What did the lens show on the floor when the car stopped?',
@@ -64,7 +64,7 @@ const HINT: Record<AnswerId, string> = {
   more: '',
 }
 const HINT_MORE: Record<QuestionId, string> = {
-  store: 'Not that one either. Find the tile that says stored in a stretch.',
+  store: 'Not that one either. Find the tile that says stored when stretched or squashed.',
   stopped: 'Not that one either. Look closer again at Stopped: the blocks turned into warming.',
   why: 'Not that one either. Count the blocks for each squash in Look closer.',
 }

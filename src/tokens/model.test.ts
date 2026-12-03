@@ -1,4 +1,4 @@
-import { BALL_REST, CASE_PLAN, FAN_PLAN, MOST, SECONDS, ballHeight, bellShake, flowAt, swingAngle } from './model'
+import { BALL_REST, CASE_PLAN, FAN_PLAN, SECONDS, ballHeight, bellShake, flowAt, swingAngle } from './model'
 import type { Plan } from './model'
 
 const count = (plan: Plan, t: number) => {
@@ -12,20 +12,29 @@ test('there are ten tokens at every moment, in every plan', () => {
   for (const plan of plans) for (let t = 0; t <= SECONDS + 0.01; t += 0.05) expect(count(plan, t)).toBe(10)
 })
 
-test('every plan ends with all ten landed, and the most where the model says', () => {
-  for (const [id, plan] of Object.entries(CASE_PLAN)) {
+test('every plan ends with all ten landed, in warming and sound only', () => {
+  for (const plan of Object.values(CASE_PLAN)) {
     const end = flowAt(plan, SECONDS)
     expect(end.start).toBe(0)
     expect(end.flying).toEqual([])
-    const most = (Object.entries(end.landed) as [string, number][]).sort((a, b) => b[1] - a[1])[0][0]
-    expect(most).toBe(MOST[id as keyof typeof MOST])
+    expect(end.landed.kinetic).toBe(0)
+    expect(end.landed.thermal).toBeGreaterThan(0)
+    expect(end.landed.sound).toBeGreaterThan(0)
   }
   expect(flowAt(FAN_PLAN.a, SECONDS).landed).toEqual({ kinetic: 7, thermal: 2, sound: 1 })
   expect(flowAt(FAN_PLAN.b, SECONDS).landed).toEqual({ kinetic: 4, thermal: 4, sound: 2 })
 })
 
+// The tokens start in Moving, so each thing starts moving, not held up high and still,
+// which would be stored energy, as the Ramp taught.
+test('the swing and the ball start moving through the bottom, not held up high', () => {
+  expect(swingAngle(0)).toBeCloseTo(0, 5)
+  expect(Math.abs(swingAngle(0.5))).toBeGreaterThan(0.25)
+  expect(ballHeight(0)).toBe(0)
+  expect(ballHeight(0.2)).toBeGreaterThan(40)
+})
+
 test('the swing, the bell and the ball each come to rest by the end', () => {
-  expect(Math.abs(swingAngle(0))).toBeGreaterThan(0.3)
   expect(swingAngle(SECONDS)).toBeCloseTo(0, 5)
   expect(bellShake(SECONDS)).toBeCloseTo(0, 5)
   expect(ballHeight(SECONDS)).toBe(BALL_REST)
