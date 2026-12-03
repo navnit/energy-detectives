@@ -1,3 +1,4 @@
+import { STEP_LABEL as CAR } from '../car/copy'
 import { STEP_LABEL as CHAIN } from '../chain/copy'
 import { STEP_LABEL as EVIDENCE } from '../evidence/copy'
 import { STEP_LABEL as FOLLOW } from '../follow/copy'
@@ -30,6 +31,7 @@ const LABELS: Record<ActivityScreen, Record<string, string>> = {
   follow: FOLLOW,
   shift: SHIFT,
   chain: CHAIN,
+  car: CAR,
 }
 
 const isScreen = (id: string): id is ActivityScreen => Object.hasOwn(ACTIVITY_STEPS, id)

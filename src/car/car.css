@@ -1,0 +1,142 @@
+/* The Stopped Car: cards on the scene, the question rows, and Explain. */
+
+.car-card {
+  position: absolute;
+  padding: 12px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  font-size: 17px;
+}
+
+.car-card p {
+  margin: 0;
+}
+
+.car-card__title {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* The case file's note, top left, above the detective. */
+.car-card--case {
+  top: 14px;
+  left: 18px;
+  max-width: 300px;
+}
+
+/* Step 2: the questions beside the token boxes. */
+.car-card--questions {
+  top: 14px;
+  right: 18px;
+  width: 396px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Step 3: the guess and the why, above the top lane. */
+.car-card--floors {
+  top: 12px;
+  left: 18px;
+  padding-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.car-question {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.car-question__text {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.car-answers {
+  display: flex;
+  gap: 10px;
+}
+
+.car-answers .tray__slot {
+  position: relative;
+  display: flex;
+}
+
+/* A wrong answer's mark hangs from the bottom of its button, so the answer itself stays readable. */
+.car-answers .mark--wrong {
+  top: auto;
+  bottom: -19px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+.car-card--questions .car-answers .chunky {
+  min-width: 96px;
+}
+
+.car-clues .chunky {
+  /* Wide enough for the tick a checked clue gets, so checking one never moves anything. */
+  min-width: 186px;
+}
+
+/* Both bottom buttons keep one width whatever their highlight, so neither moves. */
+.car-push {
+  min-width: 150px;
+}
+
+.car-next {
+  min-width: 172px;
+}
+
+.activity--car .controls--end {
+  margin-left: auto;
+}
+
+.explain--car {
+  align-items: stretch;
+}
+
+.car-tiles,
+.car-claims {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 980px;
+  margin-top: 18px;
+}
+
+.car-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.car-tiles .tile {
+  flex: 1;
+  min-height: 84px;
+}
+
+.car-claims {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.car-claims .answer {
+  flex: 1;
+}
+
+/* Explain answered but the tokens not yet counted: what is left, written where it can be read. */
+.car-nearly {
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border: 2.5px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-size: 18px;
+  font-weight: 700;
+  align-self: flex-start;
+}

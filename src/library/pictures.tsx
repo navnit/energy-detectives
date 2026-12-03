@@ -23,6 +23,15 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  car: (
+    <>
+      {/* A toy car with a question mark over it: where did its energy go? */}
+      <path d="M40 62v-14q0-4 4-4h12l10-12h28l10 12h4q4 0 4 4v14z" fill="#FFFFFF" />
+      <circle cx="58" cy="64" r="7" fill="#FFFFFF" />
+      <circle cx="98" cy="64" r="7" fill="#FFFFFF" />
+      <path d="M138 26q0-10 10-10t10 10q0 6-10 10v6M148 50v1" strokeWidth="4" />
+    </>
+  ),
   chain: (
     <>
       {/* Three tiles in a row joined by arrows: an energy chain */}

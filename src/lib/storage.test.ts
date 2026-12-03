@@ -79,6 +79,7 @@ test('round trip', () => {
     follow: { solved: ['marbles'], completed: false, clean: false },
     shift: { done: ['machine:light'], completed: false, clean: false },
     chain: { done: ['lamp'], completed: false, clean: false },
+    car: { found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -145,6 +146,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     follow: { solved: ['kick'], completed: false, clean: false },
     shift: { done: ['which:fall'], completed: false, clean: false },
     chain: { done: ['mixer'], completed: false, clean: false },
+    car: { found: ['sound'], rolled: true, counted: true, floors: true, completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -161,6 +163,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     follow: { solved: [], completed: false, clean: false },
     shift: { done: [], completed: false, clean: false },
     chain: { done: [], completed: false, clean: false },
+    car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -325,4 +328,11 @@ test('Chain Builder progress keeps only rounds it knows', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, chain: { done: ['torch', 'kettle'], completed: false, clean: false } })))
   expect(loaded.chain).toEqual({ done: ['torch'], completed: false, clean: false })
   expect(activityStatus(loaded, 'chain')).toBe('practising')
+})
+
+test('The Stopped Car keeps only clues it knows, and a push alone counts as practising', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, car: { found: ['wheels', 'roof'], rolled: true, counted: 'yes', floors: false, completed: false, clean: false } })))
+  expect(loaded.car).toEqual({ found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false })
+  expect(activityStatus(loaded, 'car')).toBe('practising')
+  expect(activityStatus(loadSaved(holding(JSON.stringify({ v: 1, car: { rolled: true } }))), 'car')).toBe('practising')
 })

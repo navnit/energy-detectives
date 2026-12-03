@@ -20,6 +20,8 @@ test.each([
   ['#/follow', { screen: 'follow' }],
   ['#/shift', { screen: 'shift' }],
   ['#/chain', { screen: 'chain' }],
+  ['#/car', { screen: 'car' }],
+  ['#/car/floors', { screen: 'car', step: 'floors' }],
   ['#/nonsense', { screen: 'library' }],
   ['#/lessons', { screen: 'lessons' }],
   // A link to one step opens the activity on that step.

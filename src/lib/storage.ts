@@ -18,6 +18,8 @@ import { ALL_ROUNDS } from '../shift/model'
 import type { RoundKey } from '../shift/model'
 import { ROUND_ORDER as CHAIN_ROUNDS } from '../chain/model'
 import type { RoundId as ChainRound } from '../chain/model'
+import { CLUE_ORDER } from '../car/model'
+import type { Clue } from '../car/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -117,6 +119,18 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 7, The Stopped Car. */
+  car: {
+    /** Clues found after the car stopped. */
+    found: Clue[]
+    /** The car has been pushed and has stopped. */
+    rolled: boolean
+    /** The tokens have been counted (step 2), and the two floors explained (step 3). */
+    counted: boolean
+    floors: boolean
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -151,6 +165,7 @@ export const DEFAULT_SAVED: Saved = {
   follow: { solved: [], completed: false, clean: false },
   shift: { done: [], completed: false, clean: false },
   chain: { done: [], completed: false, clean: false },
+  car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -169,6 +184,7 @@ function freshSaved(): Saved {
     follow: { ...DEFAULT_SAVED.follow, solved: [] },
     shift: { ...DEFAULT_SAVED.shift, done: [] },
     chain: { ...DEFAULT_SAVED.chain, done: [] },
+    car: { ...DEFAULT_SAVED.car, found: [] },
   }
 }
 
@@ -272,6 +288,14 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.chain.completed = parsed.chain.completed === true
     fresh.chain.clean = parsed.chain.clean === true
   }
+  if (isRecord(parsed.car)) {
+    fresh.car.found = known(parsed.car.found, CLUE_ORDER)
+    fresh.car.rolled = parsed.car.rolled === true
+    fresh.car.counted = parsed.car.counted === true
+    fresh.car.floors = parsed.car.floors === true
+    fresh.car.completed = parsed.car.completed === true
+    fresh.car.clean = parsed.car.clean === true
+  }
   return fresh
 }
 
@@ -285,14 +309,16 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain']
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
   const started =
     activity === 'ramp'
       ? saved.ramp.tested.length > 0
+      : activity === 'car'
+        ? saved.car.found.length > 0 || saved.car.rolled || saved.car.counted || saved.car.floors
       : activity === 'follow'
         ? saved.follow.solved.length > 0
         : activity === 'shift' || activity === 'chain'

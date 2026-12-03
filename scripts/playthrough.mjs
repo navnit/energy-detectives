@@ -1330,6 +1330,7 @@ for (const reduce of [false, true]) {
     follow: ['moving', 'heating', 'carried', 'new'],
     shift: ['machine', 'main', 'which'],
     chain: ['build', 'gap', 'fix', 'branch'],
+    car: ['roll', 'tokens', 'floors', 'explain'],
   }
   const h = await open()
   const { page } = h
@@ -1365,7 +1366,7 @@ for (const reduce of [false, true]) {
   await h.fits('lesson links')
   await h.targets('lesson links')
   await h.textSizes('lesson links')
-  check((await page.getByRole('link', { name: /^\d / }).count()) === 38, 'lesson links lists all 38 steps')
+  check((await page.getByRole('link', { name: /^\d / }).count()) === 42, 'lesson links lists all 42 steps')
   // From the keyboard: focus a step link and press Enter.
   await page.getByRole('list', { name: 'Chain Builder' }).getByRole('link', { name: '3 Fix it' }).focus()
   await page.keyboard.press('Enter')
@@ -1375,6 +1376,66 @@ for (const reduce of [false, true]) {
   const back = await page.getByRole('button', { name: /^Grown-ups/ }).waitFor({ timeout: 2000 }).then(() => true, () => false)
   check(back, 'lesson links has a way back to the library')
   check(h.problems.length === 0, `lesson links: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 20. Level 7, The Stopped Car ---------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  const press = (name) => h.settle().then(() => page.getByRole('button', { name, exact: true }).click())
+  const answer = (question, name) => h.settle().then(() => page.getByRole('group', { name: question }).getByRole('button', { name, exact: true }).click())
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)).join(','))
+  await page.getByRole('button', { name: /The Missing Energy Mystery/ }).click()
+  await h.fits('library, level 7')
+  await h.link(/The Stopped Car/).click()
+  check(await h.sees("A note in the case file says the car's energy vanished when it stopped. Push the car and watch."), 'The Stopped Car opens on the case file and the push')
+  await h.targets('car: roll')
+  await h.textSizes('car: roll')
+  await h.fits('car: roll')
+  const before = await places()
+  await press('Push')
+  await page.waitForTimeout(3600)
+  check(await h.sees('The car slowed down and stopped. Look for clues: check the wheels, check the floor, and listen.'), 'after the push the car stops and the clues open')
+  for (const c of ['Check wheels', 'Check floor', 'Listen']) await press(c)
+  check(await h.sees('Wheels: a tiny bit warmer'), 'a clue found is written on the scene')
+  check(before === (await places()), 'car: no bottom button moves once the clues are ticked')
+  await press('Tokens')
+  await press('Push')
+  await page.waitForTimeout(4100)
+  const counts = await page.evaluate(() => [...document.querySelectorAll('[data-box]')].map((b) => `${b.dataset.box}:${b.dataset.count}`).join(' '))
+  check(counts === 'kinetic:0 thermal:8 sound:2', `after the roll the tokens are 0, 8 and 2 (${counts})`)
+  await h.fits('car: tokens')
+  await h.targets('car: tokens')
+  await answer('How many tokens are still in Moving?', '10')
+  check(await h.sees('Not this one'), 'a wrong count is marked at the answer')
+  await answer('How many tokens are still in Moving?', '0')
+  await answer('How many tokens are there altogether?', '10')
+  check(await h.sees('Yes, still ten. Eight went into warming and two into sound. Every token is still here.'), 'counting all ten tokens is right')
+  await press('Two floors')
+  await press('Carpet')
+  await press('Push both')
+  await page.waitForTimeout(4100)
+  const lanes = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('[data-lane]')].map((l) => [l.dataset.lane, Number(l.dataset.distance)])))
+  check(lanes.carpet < lanes.smooth / 2, `the car on the carpet stops much sooner (${lanes.carpet} against ${lanes.smooth})`)
+  await h.fits('car: two floors')
+  await h.targets('car: two floors')
+  await answer('Why did the car on the carpet stop sooner?', 'The carpet rubs more')
+  await press('Explain')
+  await h.settle()
+  await page.getByRole('group', { name: 'Answers' }).getByRole('button', { name: /^Kinetic/ }).click()
+  await press('Next')
+  await h.settle()
+  await page.getByRole('group', { name: 'Answers' }).getByRole('button', { name: /^Thermal/ }).click()
+  await press('Next')
+  await press('No. It went into warming and sound.')
+  check(await h.sees('Case closed'), 'explaining where the energy went closes the case')
+  await h.fits('car: done')
+  await h.shot('p20-done')
+  await h.link('Back to the library').click()
+  const card = await page.getByRole('link', { name: /The Stopped Car/ }).textContent()
+  check(card.includes('Practising with clues'), 'the library shows The Stopped Car as practised after a wrong count')
+  check(h.problems.length === 0, `car run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
 

@@ -44,10 +44,10 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '4Follow the Energy',
     '5Energy Shapeshifter',
     '6Connect the Energy Chain',
-    '7The Missing Energy Mysterysoon',
+    '7The Missing Energy Mystery',
     '8Power the Townsoon',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(6)
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(7)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
@@ -94,6 +94,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
     '4Follow the Energy',
     '5Energy Shapeshifter',
     '6Connect the Energy Chain',
+    '7The Missing Energy Mystery',
   ])
 })
 
@@ -308,4 +309,11 @@ test('Level 6 opens on Chain Builder', () => {
   fireEvent.click(level(/Connect the Energy Chain/))
   expect(screen.getByText('Level 6 · Music room')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Chain Builder/ })).toHaveAttribute('href', '#/chain')
+})
+
+test('Level 7 opens on The Stopped Car', () => {
+  show()
+  fireEvent.click(level(/The Missing Energy Mystery/))
+  expect(screen.getByText('Level 7 · Detective lab')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /The Stopped Car/ })).toHaveAttribute('href', '#/car')
 })
