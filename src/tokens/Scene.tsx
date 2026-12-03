@@ -190,7 +190,7 @@ export function Fan({ x, y, scale = 1, angle, plug = true }: { x: number; y: num
 }
 
 /** The fan turns while switched on, slowing for its last half second; its angle comes from one clock. */
-export function fanAngle(t: number, running: boolean): number {
+function fanAngle(t: number, running: boolean): number {
   if (!running) return 0
   const end = SECONDS - FLIGHT
   const spin = 900
