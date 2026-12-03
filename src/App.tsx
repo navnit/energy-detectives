@@ -17,11 +17,12 @@ import { TorchActivity } from './torch/TorchActivity'
 import { FuelActivity } from './fuel/FuelActivity'
 import { FollowActivity } from './follow/FollowActivity'
 import { ShiftActivity } from './shift/ShiftActivity'
+import { ChainActivity } from './chain/ChainActivity'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5 }
+const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5, chain: 6 }
 const levelOf = (route: Route): number | undefined => LEVEL_OF[route.screen]
 
 export default function App() {
@@ -89,6 +90,8 @@ export default function App() {
         <FollowActivity saved={saved} onSave={save} />
       ) : route.screen === 'shift' ? (
         <ShiftActivity saved={saved} onSave={save} />
+      ) : route.screen === 'chain' ? (
+        <ChainActivity saved={saved} onSave={save} />
       ) : (
         <Library
           level={lastLevel}

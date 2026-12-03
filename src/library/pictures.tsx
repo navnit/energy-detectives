@@ -23,6 +23,16 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  chain: (
+    <>
+      {/* Three tiles in a row joined by arrows: an energy chain */}
+      <rect x="22" y="30" width="38" height="24" rx="4" fill="#FFFFFF" />
+      <path d="M64 42h14m-5-5l5 5-5 5" strokeWidth="3" />
+      <rect x="82" y="30" width="38" height="24" rx="12" fill="#FFFFFF" />
+      <path d="M124 42h14m-5-5l5 5-5 5" strokeWidth="3" />
+      <rect x="142" y="30" width="38" height="24" rx="12" fill="#FFFFFF" />
+    </>
+  ),
   shift: (
     <>
       <path d="M24 66h152" />

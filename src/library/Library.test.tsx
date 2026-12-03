@@ -43,11 +43,11 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '3Unlock Hidden Energy',
     '4Follow the Energy',
     '5Energy Shapeshifter',
-    '6Connect the Energy Chainsoon',
+    '6Connect the Energy Chain',
     '7The Missing Energy Mysterysoon',
     '8Power the Townsoon',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(5)
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(6)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
@@ -93,6 +93,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
     '3Unlock Hidden Energy',
     '4Follow the Energy',
     '5Energy Shapeshifter',
+    '6Connect the Energy Chain',
   ])
 })
 
@@ -300,4 +301,11 @@ test('Level 5 opens on the Shapeshifter Workshop', () => {
   fireEvent.click(level(/Energy Shapeshifter/))
   expect(screen.getByText('Level 5 · Invention workshop')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Shapeshifter Workshop/ })).toHaveAttribute('href', '#/shift')
+})
+
+test('Level 6 opens on Chain Builder', () => {
+  show()
+  fireEvent.click(level(/Connect the Energy Chain/))
+  expect(screen.getByText('Level 6 · Music room')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Chain Builder/ })).toHaveAttribute('href', '#/chain')
 })

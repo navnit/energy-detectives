@@ -1246,6 +1246,74 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 18. Level 6, Chain Builder -------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: /Connect the Energy Chain/ }).click()
+  await h.fits('library, level 6')
+  await h.link(/Chain Builder/).click()
+  check(await h.sees('Build the chain for the lamp. Put the tiles in order, then check.'), 'Chain Builder opens on the lamp')
+  await h.targets('chain: build')
+  await h.textSizes('chain: build')
+  await h.fits('chain: build')
+  const space = (n) => h.settle().then(() => page.getByRole('group', { name: 'The chain' }).getByRole('button', { name: new RegExp(`^Space ${n}`) }).click())
+  await h.tile(/^Light/)
+  await h.tile(/^Electrical/)
+  await h.tap('Check')
+  check(await h.sees('Look again at the start. Where does the energy come from, or where is it stored?'), 'a chain in the wrong order gets a hint about its start')
+  await space(2)
+  await space(1)
+  await h.tile(/^Electrical/)
+  await h.tile(/^Light/)
+  await h.tap('Check')
+  check(await h.sees('Yes. Electrical energy along the wire, light from the lamp, and a little warming too.'), 'the lamp chain is right')
+  const build = { fall: [/^Gravitational/, /^Kinetic/], torch: [/^Chemical/, /^Electrical/, /^Light/], drum: [/^Chemical/, /^Kinetic/, /^Sound/] }
+  for (const tiles of Object.values(build)) {
+    await h.tap(/^Next/)
+    for (const t of tiles) await h.tile(t)
+    await h.tap('Check')
+  }
+  await h.tap(/^Next/)
+  check(await h.sees('One link is missing. Which energy goes in the gap?'), 'step 2 shows a missing link')
+  await h.fits('chain: missing link')
+  for (const [i, t] of [/^Electrical/, /^Chemical/, /^Kinetic/].entries()) {
+    await h.tile(t)
+    if (i < 2) await h.tap(/^Next/)
+  }
+  await h.tap(/^Next/)
+  check(await h.sees('This chain is in the wrong order. Tap two tiles to swap them, then check.'), 'step 3 asks for a chain to be fixed')
+  await h.targets('chain: fix it')
+  // light, chemical, electrical -> chemical, electrical, light
+  await space(1)
+  await space(2)
+  await space(2)
+  await space(3)
+  await h.tap('Check')
+  check(await h.sees('Yes, fixed. Chemical, then electrical, then light.'), 'swapping two tiles twice fixes the torch chain')
+  await h.tap(/^Next/)
+  // electrical, light, kinetic -> kinetic, electrical, light
+  await space(1)
+  await space(3)
+  await space(2)
+  await space(3)
+  await h.tap('Check')
+  await h.tap(/^Next/)
+  check(await h.sees('The mixer gives out three things at once. Fill all three branches, then check.'), 'step 4 is the branch')
+  await h.fits('chain: branch')
+  for (const t of [/^Sound/, /^Thermal/, /^Kinetic/]) await h.tile(t)
+  await h.tap('Check')
+  check(await h.sees('Case closed'), 'the branch closes the case')
+  await h.fits('chain: done')
+  await h.shot('p18-done')
+  await h.link('Back to the library').click()
+  check(await page.getByRole('link', { name: /Chain Builder/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Chain Builder as practised')
+  check(h.problems.length === 0, `chain run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

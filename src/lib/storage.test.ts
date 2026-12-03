@@ -78,6 +78,7 @@ test('round trip', () => {
     fuel: { tried: ['apple'], completed: false, clean: false },
     follow: { solved: ['marbles'], completed: false, clean: false },
     shift: { done: ['machine:light'], completed: false, clean: false },
+    chain: { done: ['lamp'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -143,6 +144,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     fuel: { tried: ['banana'], completed: false, clean: false },
     follow: { solved: ['kick'], completed: false, clean: false },
     shift: { done: ['which:fall'], completed: false, clean: false },
+    chain: { done: ['mixer'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -158,6 +160,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     fuel: { tried: [], completed: false, clean: false },
     follow: { solved: [], completed: false, clean: false },
     shift: { done: [], completed: false, clean: false },
+    chain: { done: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -316,4 +319,10 @@ test('Shapeshifter Workshop progress keeps only rounds it knows', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, shift: { done: ['main:fan', 'main:toaster', 'machine:light'], completed: false, clean: false } })))
   expect(loaded.shift).toEqual({ done: ['main:fan', 'machine:light'], completed: false, clean: false })
   expect(activityStatus(loaded, 'shift')).toBe('practising')
+})
+
+test('Chain Builder progress keeps only rounds it knows', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, chain: { done: ['torch', 'kettle'], completed: false, clean: false } })))
+  expect(loaded.chain).toEqual({ done: ['torch'], completed: false, clean: false })
+  expect(activityStatus(loaded, 'chain')).toBe('practising')
 })

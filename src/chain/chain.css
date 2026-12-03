@@ -1,0 +1,97 @@
+/* Chain Builder: the picture, the chain of spaces, and the branch. */
+
+.explain--chain {
+  align-items: center;
+}
+
+.chain-picture-frame {
+  position: relative;
+}
+
+.chain-picture {
+  display: block;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+
+.chain-tick {
+  top: -12px;
+  right: -12px;
+}
+
+.chain-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.chain-row__arrow {
+  display: flex;
+}
+
+.chain-space {
+  width: 210px;
+  height: 76px;
+}
+
+.chain-space .tile {
+  min-height: 60px;
+  width: 100%;
+}
+
+.chain-space--picked {
+  outline: 4px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.chain-space--gap {
+  border-width: 4px;
+}
+
+.chain-fixed {
+  width: 210px;
+  display: flex;
+}
+
+.chain-fixed .tile {
+  width: 100%;
+  min-height: 60px;
+}
+
+.chain-branch {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.chain-branch__in,
+.chain-branch__out {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The three outputs side by side, under one label: one input, three things at once. */
+.chain-branch__outs {
+  display: flex;
+  gap: 10px;
+}
+
+.chain-branch__out .chain-space {
+  width: 176px;
+}
+
+.chain-branch__in .chain-fixed {
+  width: 190px;
+}
+
+.chain-next {
+  min-width: 150px;
+  justify-content: center;
+}
+
+.activity--chain .controls--end {
+  margin-left: auto;
+}
