@@ -435,11 +435,11 @@
 
 .lessons__row {
   break-inside: avoid;
-  padding-bottom: 8px;
+  padding-bottom: 5px;
 }
 
 .lessons__name {
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   display: flex;
   align-items: baseline;
   gap: 10px;
