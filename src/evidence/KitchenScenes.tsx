@@ -210,7 +210,10 @@ export function KitchenFindScene({ spotted, label }: FindSceneProps) {
         <path d="M76 346V400M154 346V400" strokeWidth="5" />
         <path d="M115 336V318M96 336h38" strokeWidth="5" />
         <circle cx="115" cy="280" r="38" fill={LIGHT} />
-        <path d="M115 280q-6-26 10-30 10 14-10 30zM115 280q26 4 26 20-16 6-26-20zM115 280q-20 14-32 4 4-16 32-4z" fill={DARK} />
+        <g className="fan-spin">
+          <circle cx="115" cy="280" r="34" fill="none" />
+          <path d="M115 280q-6-26 10-30 10 14-10 30zM115 280q26 4 26 20-16 6-26-20zM115 280q-20 14-32 4 4-16 32-4z" fill={DARK} />
+        </g>
         <circle cx="115" cy="280" r="5" fill={INK} />
         <path className="go-pulse" d="M70 252q-14 28 0 56M160 252q14 28 0 56" stroke={fx('movement')} strokeWidth="5" />
       </Thing>

@@ -90,7 +90,10 @@ const PICTURE: Record<PictureId, ReactNode> = {
       {/* A small fan, spinning */}
       <path d={`M330 ${FLOOR}V136M310 ${FLOOR}h40`} {...line} stroke={INK} strokeWidth="6" />
       <circle cx="330" cy="100" r="36" fill={PALE} stroke={INK} strokeWidth="4" />
-      <path d="M330 100q-5-24 9-28 7 13-9 28zM330 100q24-5 28 9-13 7-28-9zM330 100q5 24-9 28-7-13 9-28zM330 100q-24 5-28-9 13-7 28 9z" fill={MID} stroke={INK} strokeWidth="3" />
+      <g className="fan-spin">
+        <circle cx="330" cy="100" r="32" fill="none" />
+        <path d="M330 100q-5-24 9-28 7 13-9 28zM330 100q24-5 28 9-13 7-28-9zM330 100q5 24-9 28-7-13 9-28zM330 100q-24 5-28-9 13-7 28 9z" fill={MID} stroke={INK} strokeWidth="3" />
+      </g>
       <path d="M376 86q7-5 14 0t14 0M380 104q7-5 14 0t14 0" {...line} stroke={INK} strokeWidth="3.5" />
     </>
   ),

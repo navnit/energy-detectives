@@ -75,7 +75,8 @@ const MACHINE: Record<MachineId, (running: boolean) => ReactNode> = {
       <Plug toX={130} toY={186} />
       <path d="M130 186V136M104 188h52" {...line} stroke={INK} strokeWidth="6" />
       <circle cx="130" cy="88" r="50" fill={PALE} stroke={INK} strokeWidth="4.5" />
-      <g className={on ? 'shift-spin' : undefined} style={{ transformOrigin: '130px 88px' }}>
+      <g className={on ? 'fan-spin' : undefined}>
+        <circle cx="130" cy="88" r="46" fill="none" />
         <path d="M130 88q-6-34 12-40 10 18-12 40zM130 88q34-6 40 12-18 10-40-12zM130 88q6 34-12 40-10-18 12-40zM130 88q-34 6-40-12 18-10 40 12z" fill={MID} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
       </g>
       <circle cx="130" cy="88" r="7" fill={INK} />

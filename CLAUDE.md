@@ -92,7 +92,7 @@ Attention and accessibility (the user requires the design to work for children w
 - Nothing is locked: every step can be opened at any time. Steps are drawn as raised buttons, never as a flat progress bar, so they read as tappable.
 - One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback. Buttons never change places within a step; only the highlight may move.
 - The guide and its line sit in one row under the header on every step.
-- No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
+- No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. The one exception, asked for by the user: a fan that is switched on keeps turning (`.fan-spin` in `src/styles/activity.css`), as a running fan does, and Calm and reduced motion still stop it. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
 - The child can stop the voice. Reading aloud, movement, sound effects, support level and voice are separate settings in the Grown-ups panel.
 - Feedback is shown where the answer is, not only in the guide's line.
 - Nothing looks tappable unless it does something.

@@ -1598,6 +1598,24 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 24. A running fan keeps turning; Calm stops it ------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.goto(base + '#/scan/all')
+  await page.waitForTimeout(600)
+  const angle = () => page.evaluate(() => getComputedStyle(document.querySelector('.fan-spin')).transform)
+  await page.waitForTimeout(6000)
+  const a = await angle()
+  await page.waitForTimeout(170)
+  check(a !== (await angle()), 'a running fan is still turning after six seconds')
+  await page.evaluate(() => localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, motion: 'calm' })))
+  await page.reload()
+  await page.waitForTimeout(600)
+  check((await page.evaluate(() => getComputedStyle(document.querySelector('.fan-spin')).animationName)) === 'none', 'Calm stops the fan')
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

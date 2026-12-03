@@ -158,23 +158,3 @@
   bottom: 0;
   width: 484px;
 }
-
-/* The fan's blades turn for a few seconds when it appears, then rest. */
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(1080deg); }
-}
-
-.go-spin {
-  animation: spin 3s ease-out 1;
-}
-
-.activity--calm .go-spin {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .go-spin {
-    animation: none;
-  }
-}

@@ -399,7 +399,10 @@ const CARD_DRAWING: Record<CardId, (on: boolean, form: EnergyForm, calm: boolean
     <>
       <path d="M150 162v26M118 190h64" {...line} stroke={INK} strokeWidth="7" />
       <circle cx="150" cy="94" r="64" fill={PALE} stroke={INK} strokeWidth="5" />
-      <path d="M150 94q-8-44 14-50 14 22-14 50zM150 94q44-8 50 14-22 14-50-14zM150 94q8 44-14 50-14-22 14-50zM150 94q-44 8-50-14 22-14 50 14z" fill={MID} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      <g className="fan-spin">
+        <circle cx="150" cy="94" r="58" fill="none" />
+        <path d="M150 94q-8-44 14-50 14 22-14 50zM150 94q44-8 50 14-22 14-50-14zM150 94q8 44-14 50-14-22 14-50zM150 94q-44 8-50-14 22-14 50 14z" fill={MID} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
+      </g>
       <circle cx="150" cy="94" r="8" fill={INK} />
       <g {...line} stroke={tint(form, on)} strokeWidth="5">
         <path d="M78 54a80 80 0 0 1 30-26M222 134a80 80 0 0 1-30 26" />

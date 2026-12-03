@@ -1182,3 +1182,28 @@ button.tile:disabled {
   font-weight: 700;
   align-self: flex-start;
 }
+
+/* A fan that is switched on keeps turning, as a running fan does. Calm and reduced motion stop it,
+   like every other movement. The blades' group holds an invisible circle centred on the hub, so
+   turning about the group's centre turns the blades about the hub. */
+@keyframes fan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fan-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fan-spin 0.9s linear infinite;
+}
+
+.activity--calm .fan-spin {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-spin {
+    animation: none;
+  }
+}

@@ -128,9 +128,13 @@ function Cool({ working, t }: PlaceProps) {
       <path d={`M150 ${GROUND}V108M136 ${GROUND}h28`} {...line} stroke={INK} strokeWidth="5" />
       <circle cx="150" cy="84" r="26" fill={PALE} stroke={INK} strokeWidth="3.5" />
       <g transform={`rotate(${turn} 150 84)`}>
-        {[0, 120, 240].map((a) => (
-          <path key={a} transform={`rotate(${a} 150 84)`} d="M150 84q-8-18 2-22q10 8-2 22z" fill={MID} stroke={INK} strokeWidth="2.5" />
-        ))}
+        {/* Once it works, the fan keeps turning: it is switched on */}
+        <g className={working && t >= 1 ? 'fan-spin' : undefined}>
+          <circle cx="150" cy="84" r="24" fill="none" />
+          {[0, 120, 240].map((a) => (
+            <path key={a} transform={`rotate(${a} 150 84)`} d="M150 84q-8-18 2-22q10 8-2 22z" fill={MID} stroke={INK} strokeWidth="2.5" />
+          ))}
+        </g>
       </g>
       {working && (
         <g {...line} strokeWidth="3" style={{ stroke: TILE_COLOUR.kinetic }}>

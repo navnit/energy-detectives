@@ -386,7 +386,9 @@ const APPLIANCE_DRAWING: Record<ApplianceId, (found: boolean) => ReactNode> = {
       <path d="M250 300h80M290 296V176" {...line} stroke={INK} strokeWidth="8" />
       {/* Guard and blades, spinning */}
       <circle cx="290" cy="130" r="88" fill={PALE} stroke={INK} strokeWidth="5" />
-      <g className="go-spin" style={{ transformOrigin: '290px 130px' }}>
+      {/* The invisible circle centres the turning on the hub */}
+      <g className="fan-spin">
+        <circle cx="290" cy="130" r="80" fill="none" />
         <path d="M290 130q-10-60 20-70 20 30-20 70zM290 130q60-10 70 20-30 20-70-20zM290 130q10 60-20 70-20-30 20-70zM290 130q-60 10-70-20 30-20 70 20z" fill={MID} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
       </g>
       <circle cx="290" cy="130" r="12" fill={INK} />

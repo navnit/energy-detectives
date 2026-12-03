@@ -129,22 +129,3 @@
   justify-content: center;
 }
 
-/* The fan's blades turn for a few seconds once it is switched on, then rest. */
-@keyframes shift-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(1080deg); }
-}
-
-.shift-spin {
-  animation: shift-spin 3s ease-out 1;
-}
-
-.activity--calm .shift-spin {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shift-spin {
-    animation: none;
-  }
-}
