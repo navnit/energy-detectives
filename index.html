@@ -1,13 +1,86 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314202E' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5.5 5.5'/%3E%3C/svg%3E" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Energy Detectives</title>
+    <title>Energy Detectives: a science game about energy for ages 7 to 11</title>
+    <meta
+      name="description"
+      content="A free science game about energy for children aged 7 to 11. Test ramps and springs, follow energy chains and power a town. With voices, for home and class."
+    />
+    <link rel="canonical" href="https://science.navnit.me/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#14202e" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314202E' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5.5 5.5'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- How the page looks when a link to it is shared -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Energy Detectives" />
+    <meta property="og:title" content="Energy Detectives: a science game about energy for ages 7 to 11" />
+    <meta property="og:description" content="Find evidence of energy, test ramps and springs, follow energy chains and power a town. Free in the browser, with voices, for home and the classroom." />
+    <meta property="og:url" content="https://science.navnit.me/" />
+    <meta property="og:image" content="https://science.navnit.me/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Energy Detectives: the Ramp Challenge, where a child picks where a ball starts so it rolls to the flag" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Energy Detectives: a science game about energy for ages 7 to 11" />
+    <meta name="twitter:description" content="Find evidence of energy, test ramps and springs, follow energy chains and power a town. Free, with voices." />
+    <meta name="twitter:image" content="https://science.navnit.me/og.png" />
+
+    <!-- What the page is, for search engines: a free learning game for primary school -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["WebApplication", "LearningResource"],
+        "name": "Energy Detectives",
+        "url": "https://science.navnit.me/",
+        "image": "https://science.navnit.me/og.png",
+        "description": "A free science game about energy for children aged 7 to 11. Children find evidence of energy, learn the names of energy forms, test stored energy with ramps, springs and batteries, follow energy as it moves and changes, build energy chains, account for energy that seems to vanish, and power a town.",
+        "inLanguage": "en-GB",
+        "isAccessibleForFree": true,
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "learningResourceType": "Educational game",
+        "educationalLevel": "Primary school",
+        "typicalAgeRange": "7-11",
+        "audience": { "@type": "EducationalAudience", "educationalRole": "student" },
+        "teaches": [
+          "Evidence of energy",
+          "Forms of energy",
+          "Stored energy and energy in action",
+          "Gravitational potential, elastic potential and chemical energy",
+          "Energy transfer",
+          "Energy transformation",
+          "Energy chains",
+          "Conservation of energy",
+          "Choosing energy sources and devices"
+        ],
+        "keywords": "energy, science game, primary science, energy forms, potential energy, kinetic energy, energy transfer, energy chains, conservation of energy, kids"
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <!-- Read by anything that does not run the game: what it is, in words -->
+    <noscript>
+      <h1>Energy Detectives</h1>
+      <p>A free science game about energy for children aged 7 to 11, for home and the classroom. It needs JavaScript to play.</p>
+      <ul>
+        <li>Level 1, Find the Evidence: spot what energy does in a playground and a kitchen.</li>
+        <li>Level 2, Scan the Town: learn the names of energy forms.</li>
+        <li>Level 3, Unlock Hidden Energy: ramps, springs, a wind-up toy, a torch and food.</li>
+        <li>Level 4, Follow the Energy: where energy goes when things move and heat up.</li>
+        <li>Level 5, Energy Shapeshifter: machines that change energy into the form you need.</li>
+        <li>Level 6, Connect the Energy Chain: put energy stories in order.</li>
+        <li>Level 7, The Missing Energy Mystery: energy is never made or destroyed.</li>
+        <li>Level 8, Power the Town: choose energy sources and devices for a town.</li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
