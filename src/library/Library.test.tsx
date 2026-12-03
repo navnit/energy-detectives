@@ -41,13 +41,13 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '1Find the Evidence',
     '2Scan the Town',
     '3Unlock Hidden Energy',
-    '4Follow the Energysoon',
+    '4Follow the Energy',
     '5Energy Shapeshiftersoon',
     '6Connect the Energy Chainsoon',
     '7The Missing Energy Mysterysoon',
     '8Power the Townsoon',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(3)
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(4)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
@@ -91,6 +91,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
     '1Find the Evidence',
     '2Scan the Town',
     '3Unlock Hidden Energy',
+    '4Follow the Energy',
   ])
 })
 
@@ -269,4 +270,26 @@ test('with Levels 1 and 2 done alone, the library opens on Level 3 and points at
   expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
   expect(screen.getByRole('link', { name: /Waiting or Happening/ })).toHaveTextContent('Try this next')
   expect(screen.getByRole('link', { name: /Ramp Challenge/ })).not.toHaveTextContent('Try this next')
+})
+
+test('with Levels 1 to 3 done alone, the library opens on Level 4 and points at Where Did It Go?', () => {
+  const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
+  const alone = { completed: true, clean: true }
+  show({
+    ...DEFAULT_SAVED,
+    evidence: done,
+    kitchen: { ...done, tried: ['pan'] },
+    scan: { scanned: ['lamp' as const], named: [], solved: [], ...alone },
+    sort: { released: ['ball' as const], sorted: [], ...alone },
+    ramp: { tested: ['high' as const], ...alone },
+    launcher: { tried: ['more' as const], ...alone },
+    windup: { tried: [2 as const], ...alone },
+    torch: { tried: ['medium' as const], ...alone },
+    fuel: { tried: ['apple' as const], ...alone },
+  })
+  expect(level(/Follow the Energy/)).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByText('Level 4 · Experiment room')).toBeInTheDocument()
+  const card = screen.getByRole('link', { name: /Where Did It Go/ })
+  expect(card).toHaveAttribute('href', '#/follow')
+  expect(card).toHaveTextContent('Try this next')
 })

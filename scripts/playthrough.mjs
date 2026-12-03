@@ -1151,6 +1151,53 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 16. Level 4, Where Did It Go? -----------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: /Follow the Energy/ }).click()
+  await h.fits('library, level 4')
+  await h.link(/Where Did It Go/).click()
+  check(await h.sees('One marble is rolling towards one that is still. Tap Go and watch.'), 'Where Did It Go? opens on the marbles')
+  await h.targets('follow: marbles')
+  await h.textSizes('follow: marbles')
+  await h.fits('follow: marbles')
+  const things = () => page.getByRole('group', { name: 'Things in the picture' }).getByRole('button')
+  const tapThing = (i) => h.settle().then(() => things().nth(i).click())
+  const order = ['marbles', 'kick', 'spoon', 'spoonBack', 'torch', 'bell', 'sun']
+  const src = { marbles: 0, kick: 0, spoon: 0, spoonBack: 1, torch: 0, bell: 0, sun: 0 }
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)).join(' '))
+  for (const [i, c] of order.entries()) {
+    const before = await places()
+    await h.tap('Go')
+    await page.waitForTimeout(500)
+    check(before === (await places()), `${c}: Go moves no button`)
+    if (i === 0) {
+      // Wrong way round first, to see the mark and the hint.
+      await tapThing(1)
+      await tapThing(0)
+      check(await h.sees('Look again. Which marble was moving before they hit?'), 'an arrow the wrong way round gets a hint')
+      check(await h.sees('Tap where the energy came from, then where it went.'), 'the instruction stays on screen during the hint')
+    }
+    await tapThing(src[c])
+    await tapThing(1 - src[c])
+    check((await page.locator('[data-part=arrow]').count()) === 1, `${c}: the arrow is drawn once it is the right way`)
+    if (i === 3) await h.fits('follow: reversed spoon solved')
+    if (i < order.length - 1) await h.tap(/^Next/)
+  }
+  await page.waitForTimeout(5200)
+  check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'nothing is still moving five seconds after the last case')
+  check(await h.sees('Case closed'), 'seven arrows close the case')
+  await h.fits('follow: done')
+  await h.shot('p16-done')
+  await h.link('Back to the library').click()
+  check(await page.getByRole('link', { name: /Where Did It Go/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Where Did It Go? as practised')
+  check(h.problems.length === 0, `follow run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

@@ -18,14 +18,14 @@ export const LEVELS: Level[] = [
     place: 'Science laboratory',
     about: 'Discover energy that is stored even when nothing is moving.',
   },
-  { number: 4, title: 'Follow the Energy' },
+  { number: 4, title: 'Follow the Energy', place: 'Experiment room', about: 'Find where the energy goes.' },
   { number: 5, title: 'Energy Shapeshifter' },
   { number: 6, title: 'Connect the Energy Chain' },
   { number: 7, title: 'The Missing Energy Mystery' },
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -48,6 +48,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'windup', level: 3, title: 'Wind-up Toy', about: 'Wind it, guess, then let it go.', href: '#/windup', saved: 'windup' },
   { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.', href: '#/torch', saved: 'torch' },
   { id: 'fuel', level: 3, title: 'Fuel for the Detective', about: "Choose food for a detective's run.", href: '#/fuel', saved: 'fuel' },
+  { id: 'follow', level: 4, title: 'Where Did It Go?', about: 'Watch, then draw the arrow: where did the energy go?', href: '#/follow', saved: 'follow' },
 ]
 
 export const STATUS_LABEL: Record<ActivityStatus, string> = {

@@ -1,0 +1,130 @@
+/* Where Did It Go?: each case's event, played once (under five seconds); Calm shows the end at once. */
+
+@keyframes follow-slide {
+  from { transform: translate(var(--from-x), var(--from-y)); }
+  to { transform: none; }
+}
+
+@keyframes follow-kick {
+  0% { transform: rotate(22deg); }
+  45% { transform: rotate(-38deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes follow-ring {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+@keyframes follow-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes follow-dry {
+  from { transform: scale(1, 1); }
+  to { transform: scale(0.45, 0.6); }
+}
+
+@keyframes follow-column {
+  from { transform: scaleY(var(--from-scale)); }
+  to { transform: none; }
+}
+
+.follow-slide {
+  animation: follow-slide 0.8s ease-out 1 backwards;
+}
+
+.follow-slide--late {
+  animation-duration: 1.2s;
+}
+
+.follow-kick {
+  animation: follow-kick 0.6s ease-in-out 1;
+}
+
+.follow-ring {
+  animation: follow-ring 0.45s ease-in-out 4;
+}
+
+.follow-fade {
+  animation: follow-fade 0.8s ease-out 1;
+}
+
+.follow-dry {
+  animation: follow-dry 3s ease-in-out 0.6s 1 backwards;
+}
+
+.follow-column {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: follow-column 1.8s ease-in-out 0.8s 1 backwards;
+}
+
+.follow-travel {
+  animation: follow-slide 1.6s ease-in-out 0.2s 1 backwards;
+}
+
+.activity--calm .follow-slide,
+.activity--calm .follow-kick,
+.activity--calm .follow-ring,
+.activity--calm .follow-fade,
+.activity--calm .follow-dry,
+.activity--calm .follow-column,
+.activity--calm .follow-travel {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow-slide,
+  .follow-kick,
+  .follow-ring,
+  .follow-fade,
+  .follow-dry,
+  .follow-column,
+  .follow-travel {
+    animation: none;
+  }
+}
+
+/* The instruction stays on screen while the guide's line changes to feedback. */
+.follow-goal {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 18px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.follow-count {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.follow-go {
+  min-width: 190px;
+  justify-content: center;
+}
+
+.follow-next {
+  min-width: 190px;
+  justify-content: center;
+}
+
+.follow-done {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 620px;
+}

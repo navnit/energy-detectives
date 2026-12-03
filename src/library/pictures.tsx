@@ -23,6 +23,15 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  follow: (
+    <>
+      <path d="M24 66h152" />
+      {/* Two marbles, and an arrow from one to the other */}
+      <circle cx="56" cy="52" r="13" fill="#FFFFFF" />
+      <circle cx="148" cy="52" r="13" fill="#FFFFFF" />
+      <path d="M76 36h46m-8-8l8 8-8 8" strokeWidth="4" />
+    </>
+  ),
   scan: (
     <>
       <path d="M24 64h152" />
