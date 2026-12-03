@@ -273,7 +273,9 @@ function Floors({ state, dispatch, t }: StepProps & { t: number }) {
               ))}
             </div>
           </div>
-          <Question state={state} dispatch={dispatch} q="why" ready={state.compared} />
+          {/* Nothing that names the result shows before the push: first what was noticed, then why. */}
+          {state.compared && !state.answered.includes('stopped') && <Question state={state} dispatch={dispatch} q="stopped" ready />}
+          {state.answered.includes('stopped') && <Question state={state} dispatch={dispatch} q="why" ready />}
         </div>
       </div>
       <div ref={bottom} className="activity__bottom">

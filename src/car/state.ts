@@ -72,7 +72,8 @@ function canAnswer(state: CarState, q: QuestionId): boolean {
   if (state.answered.includes(q)) return false
   if (q === 'moving') return state.tokenRolled
   if (q === 'total') return state.tokenRolled && state.answered.includes('moving')
-  if (q === 'why') return state.compared
+  if (q === 'stopped') return state.compared
+  if (q === 'why') return state.compared && state.answered.includes('stopped')
   return state.step === 'explain' && QUESTIONS.explain[state.explainAt] === q
 }
 

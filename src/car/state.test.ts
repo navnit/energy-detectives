@@ -29,20 +29,27 @@ test('step 2: the second question waits for the first', () => {
   expect(s.answered).toEqual([])
 })
 
-test('step 3: a guess first, then both cars, then why', () => {
+test('step 3: a guess first, then both cars, then what was noticed, then why', () => {
   let s = run([{ type: 'goStep', step: 'floors' }, { type: 'push' }])
   expect(s.running).toBe(false)
   s = run([{ type: 'guess', guess: 'smooth' }, ...roll], s)
-  expect(carLine(s)).toBe(COPY.floors.guessedWrong)
+  // The guide does not say what happened: the child says what they noticed first.
+  expect(carLine(s)).toBe(COPY.floors.bothStopped)
+  s = run([{ type: 'answer', question: 'why', answer: 'rubs' }], s)
+  expect(s.answered).toEqual([])
+  s = run([{ type: 'answer', question: 'stopped', answer: 'onSmooth' }], s)
+  expect(carLine(s)).toBe(COPY.explain.hint('stopped', 'onSmooth'))
+  s = run([{ type: 'answer', question: 'stopped', answer: 'onCarpet' }], s)
+  expect(carLine(s)).toBe(COPY.explain.right('stopped'))
   s = run([{ type: 'answer', question: 'why', answer: 'weaker' }], s)
   expect(carLine(s)).toBe(COPY.explain.hint('why', 'weaker'))
   s = run([{ type: 'answer', question: 'why', answer: 'rubs' }], s)
   expect(carLine(s)).toBe(COPY.explain.right('why'))
 })
 
-test('a right guess is told so', () => {
-  const s = run([{ type: 'goStep', step: 'floors' }, { type: 'guess', guess: 'carpet' }, ...roll])
-  expect(carLine(s)).toBe(COPY.floors.guessedRight)
+test('the why question waits until the cars have been pushed and what happened has been said', () => {
+  const s = run([{ type: 'goStep', step: 'floors' }, { type: 'guess', guess: 'carpet' }, { type: 'answer', question: 'stopped', answer: 'onCarpet' }])
+  expect(s.answered).toEqual([])
 })
 
 test('step 4: the case closes only once the tokens are counted too', () => {
@@ -74,6 +81,7 @@ test('a return visit remembers what was done and opens on the first step not fin
   const s = initialCarState({ found: ['wheels', 'floor', 'sound'], rolled: true, counted: true, floors: false })
   expect(s.step).toBe('floors')
   expect(s.answered).toEqual(['moving', 'total'])
+  expect(initialCarState({ floors: true }).answered).toEqual(['stopped', 'why'])
   expect(carLine(s)).toBe(COPY.welcomeBack)
 })
 

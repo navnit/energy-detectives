@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { MARK_LABEL } from './copy'
 import { SceneLabel } from '../ui/SceneLabel'
 import { FLOOR_Y, PER_TURN, ROBOT_W, START_X, TURN_OPTIONS, markX, robotAt, walkDuration } from './model'
 import type { Turns } from './model'
@@ -76,12 +77,12 @@ export function WindupScene({ robotX, keyTurns, walking, label, keyLabel, dimmed
       {/* The long table top */}
       <rect x="20" y={FLOOR_Y} width="984" height="22" rx="4" fill={MID} stroke={INK} strokeWidth="4" />
       <path d={`M60 ${FLOOR_Y + 22}v86M964 ${FLOOR_Y + 22}v86`} {...line} stroke={INK} strokeWidth="8" />
-      {/* Three lines marked on the table, numbered */}
+      {/* Three lines marked on the table, named by place */}
       {TURN_OPTIONS.map((n) => (
         <g key={n}>
           <path d={`M${markX(n)} ${FLOOR_Y - 14}v36`} {...line} stroke={INK} strokeWidth="4" strokeDasharray="6 5" />
           <text x={markX(n)} y={FLOOR_Y + 54} fontSize="19" fontWeight="700" fill={INK} textAnchor="middle">
-            {n}
+            {MARK_LABEL[n]}
           </text>
         </g>
       ))}

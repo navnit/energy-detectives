@@ -52,12 +52,17 @@ test('counting the tokens: a wrong count gets a hint at the answer, then the rig
   expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ car: expect.objectContaining({ counted: true }) }))
 })
 
-test('two floors: Push both waits for a guess, and the why waits for the push', () => {
+// The why question names the answer (the carpet), so it must not be on screen before the cars are pushed.
+test('two floors: no question gives the result away before the push', () => {
   show({ ...DEFAULT_SAVED, car: { ...DEFAULT_SAVED.car, found: ['wheels', 'floor', 'sound'], rolled: true, counted: true } })
   expect(screen.getByRole('button', { name: 'Push both' })).toBeDisabled()
+  expect(screen.queryByText(COPY.explain.question('why'))).toBeNull()
+  expect(screen.queryByText(COPY.explain.question('stopped'))).toBeNull()
   tap('Carpet')
   tap('Push both')
-  expect(guide()).toHaveTextContent(COPY.floors.guessedRight)
+  expect(guide()).toHaveTextContent(COPY.floors.bothStopped)
+  expect(screen.queryByText(COPY.explain.question('why'))).toBeNull()
+  answer(COPY.explain.question('stopped'), 'Carpet')
   answer(COPY.explain.question('why'), 'The carpet rubs more')
   expect(guide()).toHaveTextContent(COPY.explain.right('why'))
 })

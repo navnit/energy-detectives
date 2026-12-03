@@ -142,7 +142,7 @@ const OUT_WRONG: Record<ApplianceId, Partial<Record<Form, string>>> = {
 export const COPY = {
   title: 'Scan the Town',
   scan: {
-    intro: 'Tap a thing to scan it with the lens. The lens shows the name of its energy.',
+    intro: 'Tap a thing to scan it with the lens. The lens names an energy you can find there.',
     welcomeBack: 'Welcome back, detective. Carry on scanning.',
     allScanned: 'You scanned them all and met six forms of energy. Tap Next to use their names.',
     thingsLabel: 'Things to scan',

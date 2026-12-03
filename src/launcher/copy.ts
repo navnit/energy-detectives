@@ -72,7 +72,7 @@ const HINT_MORE: Record<QuestionId, string> = {
 export const COPY = {
   title: 'Elastic Launcher',
   launch: {
-    intro: 'Which squash will stop the car on the mat? Pick one, then let it go.',
+    intro: 'How much should you squash the spring so the car stops on the mat? Pick one, then let it go.',
     welcomeBack: 'Welcome back, detective. Pick a squash and let it go.',
     result: (result: Result) => RESULT_LINE[result],
     allTried: 'You tried all three. Look closer to see why they went different distances.',

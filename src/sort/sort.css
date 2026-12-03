@@ -124,7 +124,7 @@
 
 /* "Let it go" and "Again" share one place and one width, so "Next" beside them never moves. */
 .release-go {
-  min-width: 190px;
+  min-width: 280px;
   justify-content: center;
 }
 

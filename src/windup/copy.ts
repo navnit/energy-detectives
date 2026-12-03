@@ -8,12 +8,13 @@ export const STEP_LABEL: Record<Step, string> = { wind: '1 Wind it', lens: '2 Lo
 export const MOMENT_LABEL: Record<Moment, string> = { wound: 'Wound up', walking: 'Walking', stopped: 'Stopped' }
 export const GUESS_LABEL: Record<Guess, string> = { walk: 'Walk along and whirr', still: 'Stay still' }
 export const TURNS_LABEL: Record<Turns, string> = { 1: '1 turn', 2: '2 turns', 3: '3 turns' }
-export const MARK_LABEL: Record<Turns, string> = { 1: '1', 2: '2', 3: '3' }
+/** The track's marks are named by place, not by number, so the turns are not simply matched to a mark. */
+export const MARK_LABEL: Record<Turns, string> = { 1: 'Near', 2: 'Middle', 3: 'Far' }
 
 const RESULT: Record<Turns, string> = {
-  1: 'One turn, and it walked to line 1.',
-  2: 'Two turns, and it walked to line 2.',
-  3: 'Three turns, and it walked to line 3. More winding, further.',
+  1: 'One turn, and it walked to the near line.',
+  2: 'Two turns, and it walked to the middle line.',
+  3: 'Three turns, and it walked to the far line. More winding, further.',
 }
 const FIRST: Record<Guess, string> = {
   walk: 'Yes. Wound up, the robot was storing energy. Let go, it walked and whirred.',
@@ -77,7 +78,7 @@ export const COPY = {
     guessLabel: 'What will it do?',
     tries: 'Tries',
     notYet: 'not tried yet',
-    reached: (turns: Turns) => `line ${turns}`,
+    reached: (turns: Turns) => `${MARK_LABEL[turns].toLowerCase()} line`,
     sceneLabel: (turns: number) => `A wind-up robot on a table, its key turned ${turns} ${turns === 1 ? 'time' : 'times'}, and three lines marked along the table`,
     walking: 'The robot is walking and whirring',
   },

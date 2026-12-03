@@ -15,6 +15,7 @@ const CLUE_LINE: Record<Clue, string> = {
 const QUESTION: Record<QuestionId, string> = {
   moving: 'How many tokens are still in Moving?',
   total: 'How many tokens are there altogether?',
+  stopped: 'Which car stopped sooner?',
   why: 'Why did the car on the carpet stop sooner?',
   less: 'When the car slowed down, which energy did it have less of?',
   most: 'Where did that energy go? Your clues will tell you.',
@@ -24,6 +25,7 @@ const QUESTION: Record<QuestionId, string> = {
 const RIGHT_LINE: Record<QuestionId, string> = {
   moving: 'Yes, none. The car is not moving now, so there are no tokens in Moving.',
   total: 'Yes, still ten. Eight went into warming and two into sound. Every token is still here.',
+  stopped: 'Yes. The car on the carpet stopped much sooner. Why?',
   why: 'Yes. The rough carpet rubs more on the wheels, so the moving energy goes into warming sooner. Both cars still have all ten tokens.',
   less: 'Yes. As it slowed, it had less kinetic energy, and none once it stopped.',
   most: 'Yes. Your clues showed it: warmer wheels, a warmer floor and a quiet rumble.',
@@ -34,6 +36,10 @@ const RIGHT_LINE: Record<QuestionId, string> = {
 const HINT: Partial<Record<QuestionId, Partial<Record<AnswerId, string>>>> = {
   moving: { n2: 'Those two are in Sound. Look at the Moving box.', n10: 'That was at the start. Look at the Moving box now.' },
   total: { n0: 'Count every box: Moving, Warming and Sound.', n8: 'Count the Sound box too.' },
+  stopped: {
+    onSmooth: 'Look again at where each car stopped. Which one went less far?',
+    bothSame: 'Look again. Did they stop in the same place?',
+  },
   why: { weaker: 'Both cars got the same push. They started with the same ten tokens.', heavier: 'They are the same kind of car. What is different under the wheels?' },
   less: {
     thermal: 'Warming went up, not down. Which energy does a moving thing have?',
@@ -54,6 +60,7 @@ const HINT: Partial<Record<QuestionId, Partial<Record<AnswerId, string>>>> = {
 const HINT_MORE: Record<QuestionId, string> = {
   moving: 'Count the tokens in the Moving box. Is the car still moving?',
   total: 'Add them up: Warming has eight and Sound has two.',
+  stopped: 'The car that stopped sooner is the one that went less far.',
   why: 'Look at the two floors. Which one is rough?',
   less: 'It is the energy of moving things.',
   most: 'Your clues were warmer wheels, a warmer floor and a quiet rumble.',
@@ -98,8 +105,7 @@ export const COPY = {
     guessQuestion: 'Which car will stop sooner?',
     guess: { smooth: 'Smooth floor', carpet: 'Carpet', same: 'Both the same' } as Record<Guess, string>,
     afterGuess: 'Now push both cars and watch.',
-    guessedRight: 'You were right. The car on the carpet stopped much sooner. Why?',
-    guessedWrong: 'The car on the carpet stopped much sooner. That is why detectives test. Why did it?',
+    bothStopped: 'Both cars have stopped. What did you notice?',
     smoothFloor: 'Smooth floor',
     carpet: 'Carpet',
     questionsLabel: 'Questions about the two floors',
@@ -121,6 +127,9 @@ export const COPY = {
       warmSound: 'Into warming and sound',
       light: 'Into light',
       electrical: 'Into electricity',
+      onSmooth: 'Smooth floor',
+      onCarpet: 'Carpet',
+      bothSame: 'Both the same',
       rubs: 'The carpet rubs more',
       weaker: 'It had less energy',
       heavier: 'It was heavier',
@@ -158,7 +167,8 @@ export function carLine(state: CarState): string {
       return state.tokenRolled ? COPY.tokens.afterRoll : COPY.tokens.ask
     case 'floors':
       if (state.answered.includes('why')) return COPY.explain.right('why')
-      if (state.compared) return state.guess === 'carpet' ? COPY.floors.guessedRight : COPY.floors.guessedWrong
+      if (state.answered.includes('stopped')) return COPY.explain.right('stopped')
+      if (state.compared) return COPY.floors.bothStopped
       return state.guess ? COPY.floors.afterGuess : COPY.floors.ask
     case 'explain': {
       if (closed) return COPY.explain.doneLine
@@ -183,8 +193,7 @@ export function allCarLines(): string[] {
       COPY.tokens.afterRoll,
       COPY.floors.ask,
       COPY.floors.afterGuess,
-      COPY.floors.guessedRight,
-      COPY.floors.guessedWrong,
+      COPY.floors.bothStopped,
       ...questions.flatMap((q) => [QUESTION[q], RIGHT_LINE[q], HINT_MORE[q], ...Object.values(HINT[q] ?? {})]),
       COPY.explain.nearly,
       COPY.explain.doneLine,

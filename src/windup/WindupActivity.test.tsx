@@ -39,7 +39,7 @@ test('wind, guess once, let go: the guess is answered, and the key unwinds', () 
   tap(COPY.wind.letGo)
   expect(guide()).toHaveTextContent(COPY.wind.first('still'))
   expect(screen.getByText(COPY.wind.turnsNow(0))).toBeInTheDocument()
-  expect(screen.getByText('2 turns: line 2')).toBeInTheDocument()
+  expect(screen.getByText('2 turns: middle line')).toBeInTheDocument()
   // No second guess is asked.
   tap(COPY.wind.turnKey)
   expect(screen.queryByRole('group', { name: COPY.wind.guessLabel })).not.toBeInTheDocument()

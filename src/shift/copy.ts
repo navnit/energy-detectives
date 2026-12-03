@@ -5,7 +5,7 @@ import type { ShiftState } from './state'
 
 /** Every piece of text in Shapeshifter Workshop. Components never hold their own wording. */
 
-export const STEP_LABEL: Record<Step, string> = { machine: '1 Machines', main: '2 Wanted', which: '3 Which kind?' }
+export const STEP_LABEL: Record<Step, string> = { machine: '1 Machines', main: '2 What we want', which: '3 Which kind?' }
 export const MACHINE_LABEL: Record<MachineId, string> = { lamp: 'Lamp', heater: 'Heater', fan: 'Fan', speaker: 'Speaker', solar: 'Solar panel' }
 export const KIND_LABEL: Record<Kind, string> = {
   transfer: 'Transfer: it moves to another thing',
@@ -94,7 +94,7 @@ export const COPY = {
   machinesLabel: 'Machines',
   answersLabel: 'Answers',
   goesIn: 'Goes in',
-  wanted: 'Wanted',
+  wanted: 'What we want',
   notThis: 'Not this one',
   next: 'Next',
   count: (n: number, of: number) => `${n} of ${of}`,

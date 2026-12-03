@@ -25,6 +25,6 @@ export type TileId = 'kinetic' | 'light' | 'sound' | 'thermal' | 'electrical' | 
 export const TILE_ORDER: TileId[] = ['kinetic', 'light', 'sound', 'thermal', 'electrical', 'chemical']
 export const RUNNING_MAX = 3
 
-/** Explain, part 2: after the run, where is the snack's energy? */
+/** Explain, part 2: after the run, where is the energy the body used? */
 export type AfterAnswer = 'became' | 'usedUp' | 'inside'
 export const AFTER_ORDER: AfterAnswer[] = ['usedUp', 'became', 'inside']

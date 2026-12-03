@@ -201,7 +201,7 @@ function LetItGo({ state, dispatch, caption, allReleased, calm }: StepProps & { 
             ) : (
               <ChunkyButton size="big" className="release-go" variant={allReleased ? 'secondary' : 'primary'} disabled={active === null || state.guess === null} onClick={() => dispatch({ type: 'letGo' })}>
                 <PlayIcon />
-                {COPY.release.letItGo}
+                {COPY.release.go(active)}
               </ChunkyButton>
             )}
             {/* On screen from the start, so nothing moves when the last thing is let go. */}

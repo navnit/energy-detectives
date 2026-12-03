@@ -17,7 +17,7 @@ export const PICTURE_LABEL: Record<PictureId, string> = {
 }
 
 const ASK: Record<RoundId, string> = {
-  lamp: 'Build the chain for the lamp. Put the tiles in order, then check.',
+  lamp: 'Build the chain for the light we want from the lamp. Put the tiles in order, then check.',
   fall: 'Build the chain for the falling ball. Put the tiles in order, then check.',
   torch: 'Now three tiles. Build the chain for the torch, then check.',
   drum: 'Build the chain for the drum, then check. Where does the drummer get the energy?',

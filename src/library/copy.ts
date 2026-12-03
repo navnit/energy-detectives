@@ -64,7 +64,7 @@ export const STATUS_LABEL: Record<ActivityStatus, string> = {
 /** The lesson links page: one link to every step of every activity, for grown-ups planning a lesson. */
 export const LESSONS = {
   title: 'Lesson links',
-  about: 'Each link opens an activity on that step. Progress saves for the student using this device.',
+  about: 'Each link opens an activity on that step. Look closer shows the last trial, so run one in step 1 first. Progress saves for the student using this device.',
   back: 'Back to the activity library',
   level: (n: number) => `Level ${n}`,
 } as const

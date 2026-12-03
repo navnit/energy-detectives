@@ -22,7 +22,7 @@ test('a still thing asks for a prediction before it can be let go', () => {
   show()
   fireEvent.click(thing('Ball up high'))
   expect(guide()).toHaveTextContent(COPY.release.ask('ball'))
-  const letGo = screen.getByRole('button', { name: COPY.release.letItGo })
+  const letGo = screen.getByRole('button', { name: COPY.release.go('ball') })
   expect(letGo).toBeDisabled()
   fireEvent.click(screen.getByRole('button', { name: PREDICTION.ball.could }))
   expect(letGo).toBeEnabled()
@@ -37,7 +37,7 @@ test('after all four, Next leads to the sort, and the guide has explained potent
   for (const [name, id] of [['Ball up high', 'ball'], ['Stretched band', 'band'], ['Battery', 'battery'], ['Banana', 'banana']] as const) {
     fireEvent.click(thing(name))
     fireEvent.click(screen.getByRole('button', { name: PREDICTION[id].could }))
-    fireEvent.click(screen.getByRole('button', { name: COPY.release.letItGo }))
+    fireEvent.click(screen.getByRole('button', { name: COPY.release.go(id) }))
   }
   expect(guide()).toHaveTextContent(COPY.release.allDone)
   fireEvent.click(screen.getByRole('button', { name: /^Next/ }))
@@ -83,7 +83,7 @@ test('letting the band go does not replay the ball', () => {
   const go = (name: string, id: 'ball' | 'band') => {
     fireEvent.click(thing(name))
     fireEvent.click(screen.getByRole('button', { name: PREDICTION[id].could }))
-    fireEvent.click(screen.getByRole('button', { name: COPY.release.letItGo }))
+    fireEvent.click(screen.getByRole('button', { name: COPY.release.go(id) }))
   }
   go('Ball up high', 'ball')
   const ball = document.querySelector('[data-stored=ball]')

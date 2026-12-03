@@ -15,6 +15,8 @@ export const STORED_LABEL: Record<StoredId, string> = {
 }
 
 /** The question asked about each still thing. */
+const GO: Record<StoredId, string> = { ball: 'Let it roll', band: 'Let the band go', battery: 'Put it in the torch', banana: 'Eat the banana' }
+
 const ASK: Record<StoredId, string> = {
   ball: 'The ball is still, up high. What could it do if you let it go?',
   band: 'The band is stretched and still. What could it do if you let it go?',
@@ -148,6 +150,8 @@ export const COPY = {
     predictLabel: 'What could it do?',
     sceneLabel: 'A lab bench with a ball at the top of a slope, a catapult with its band pulled back, a battery beside a torch, and a banana beside the detective',
     letItGo: 'Let it go',
+    /** The action is named for each thing: you do not let a battery or a banana go. */
+    go: (thing: StoredId | null) => (thing === null ? 'Let it go' : GO[thing]),
     again: 'Again',
     stored: 'Stored energy',
     next: 'Next',

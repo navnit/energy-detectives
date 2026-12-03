@@ -81,12 +81,15 @@ export type Guess = 'smooth' | 'carpet' | 'same'
 export const GUESS_ORDER: Guess[] = ['smooth', 'carpet', 'same']
 
 /** Questions in steps 2, 3 and 4, each with one right answer. */
-export type QuestionId = 'moving' | 'total' | 'why' | 'less' | 'most' | 'claim'
+export type QuestionId = 'moving' | 'total' | 'stopped' | 'why' | 'less' | 'most' | 'claim'
 export type AnswerId =
   | 'n0'
   | 'n2'
   | 'n8'
   | 'n10'
+  | 'onSmooth'
+  | 'onCarpet'
+  | 'bothSame'
   | 'rubs'
   | 'weaker'
   | 'heavier'
@@ -101,15 +104,16 @@ export type AnswerId =
   | 'spread'
   | 'still'
 
-export const QUESTIONS = { tokens: ['moving', 'total'], floors: ['why'], explain: ['less', 'most', 'claim'] } as const satisfies Record<Exclude<Step, 'roll'>, readonly QuestionId[]>
+export const QUESTIONS = { tokens: ['moving', 'total'], floors: ['stopped', 'why'], explain: ['less', 'most', 'claim'] } as const satisfies Record<Exclude<Step, 'roll'>, readonly QuestionId[]>
 
 export const ANSWERS: Record<QuestionId, AnswerId[]> = {
   moving: ['n0', 'n2', 'n10'],
   total: ['n0', 'n8', 'n10'],
+  stopped: ['onSmooth', 'onCarpet', 'bothSame'],
   why: ['rubs', 'weaker', 'heavier'],
   less: ['kinetic', 'thermal', 'sound', 'chemical'],
   most: ['warmSound', 'light', 'electrical'],
   claim: ['vanished', 'spread', 'still'],
 }
 
-export const RIGHT: Record<QuestionId, AnswerId> = { moving: 'n0', total: 'n10', why: 'rubs', less: 'kinetic', most: 'warmSound', claim: 'spread' }
+export const RIGHT: Record<QuestionId, AnswerId> = { moving: 'n0', total: 'n10', stopped: 'onCarpet', why: 'rubs', less: 'kinetic', most: 'warmSound', claim: 'spread' }
