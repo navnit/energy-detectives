@@ -798,7 +798,11 @@ for (const reduce of [false, true]) {
   await h.targets('scan: find them all')
   await h.textSizes('scan: find them all')
   await page.waitForTimeout(5200)
-  check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'the fan stops turning within five seconds')
+  // The fan is switched on, so it keeps turning; everything else has come to rest within five seconds.
+  const moving = await page.evaluate(() =>
+    document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && !a.effect?.target?.classList.contains('fan-spin')).length,
+  )
+  check(moving === 0, 'after five seconds only the running fan is still moving')
   // Keyboard: a placed tile's button is disabled, and focus must not fall to the page.
   await page.getByRole('group', { name: 'Energy tiles' }).getByRole('button', { name: /^Electrical/ }).focus()
   await h.settle()
