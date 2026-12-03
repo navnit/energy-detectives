@@ -418,26 +418,27 @@
 }
 
 .lessons__body {
-  padding: 14px 28px 0;
+  padding: 8px 28px 0;
 }
 
 .lessons__about {
-  margin: 0 0 10px;
-  font-size: 17px;
+  margin: 0 0 6px;
+  font-size: 16px;
   color: var(--ink);
 }
 
+/* One row per activity, tight enough for every activity to fit on the stage without scrolling. */
 .lessons__rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .lessons__row {
   display: grid;
   grid-template-columns: 74px 236px 1fr;
   align-items: center;
-  min-height: 46px;
+  min-height: 48px;
 }
 
 .lessons__level {
