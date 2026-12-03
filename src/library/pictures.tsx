@@ -23,6 +23,18 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <path d="M146 42V32M146 42l7 5M136 22l-4-5M156 22l4-5" />
     </>
   ),
+  shift: (
+    <>
+      <path d="M24 66h152" />
+      {/* A lamp with rays, and a plug wire going in: electricity in, light out */}
+      <path d="M34 50h30" strokeWidth="4" />
+      <rect x="20" y="42" width="16" height="16" rx="3" fill="#FFFFFF" />
+      <path d="M86 66V46M76 66h20M74 46h24l-6-18H80z" fill="#FFFFFF" />
+      <path d="M64 50h8" strokeWidth="4" />
+      <path d="M112 24l14-8M116 38h16M112 52l14 8" />
+      <path d="M150 38h20m-6-6l6 6-6 6" strokeWidth="3" />
+    </>
+  ),
   follow: (
     <>
       <path d="M24 66h152" />

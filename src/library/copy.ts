@@ -19,13 +19,13 @@ export const LEVELS: Level[] = [
     about: 'Discover energy that is stored even when nothing is moving.',
   },
   { number: 4, title: 'Follow the Energy', place: 'Experiment room', about: 'Find where the energy goes.' },
-  { number: 5, title: 'Energy Shapeshifter' },
+  { number: 5, title: 'Energy Shapeshifter', place: 'Invention workshop', about: 'Make energy change into the form you need.' },
   { number: 6, title: 'Connect the Energy Chain' },
   { number: 7, title: 'The Missing Energy Mystery' },
   { number: 8, title: 'Power the Town' },
 ]
 
-export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
+export type ActivityId = 'evidence' | 'kitchen' | 'scan' | 'follow' | 'shift' | 'ramp' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'sort'
 
 export interface Activity {
   id: ActivityId
@@ -49,6 +49,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'torch', level: 3, title: 'Battery and Torch', about: 'Put the battery in and switch on.', href: '#/torch', saved: 'torch' },
   { id: 'fuel', level: 3, title: 'Fuel for the Detective', about: "Choose food for a detective's run.", href: '#/fuel', saved: 'fuel' },
   { id: 'follow', level: 4, title: 'Where Did It Go?', about: 'Watch, then draw the arrow: where did the energy go?', href: '#/follow', saved: 'follow' },
+  { id: 'shift', level: 5, title: 'Shapeshifter Workshop', about: 'Pick the machine that changes energy into what you need.', href: '#/shift', saved: 'shift' },
 ]
 
 export const STATUS_LABEL: Record<ActivityStatus, string> = {

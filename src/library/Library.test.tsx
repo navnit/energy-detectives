@@ -42,12 +42,12 @@ test('the library lists eight levels: the built ones can be opened, the others a
     '2Scan the Town',
     '3Unlock Hidden Energy',
     '4Follow the Energy',
-    '5Energy Shapeshiftersoon',
+    '5Energy Shapeshifter',
     '6Connect the Energy Chainsoon',
     '7The Missing Energy Mysterysoon',
     '8Power the Townsoon',
   ])
-  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(4)
+  expect(within(screen.getByRole('list', { name: 'Levels' })).getAllByRole('button')).toHaveLength(5)
   expect(screen.getByText('More levels are coming soon.')).toBeInTheDocument()
 })
 
@@ -92,6 +92,7 @@ test('nothing in the library looks tappable unless it opens something', () => {
     '2Scan the Town',
     '3Unlock Hidden Energy',
     '4Follow the Energy',
+    '5Energy Shapeshifter',
   ])
 })
 
@@ -292,4 +293,11 @@ test('with Levels 1 to 3 done alone, the library opens on Level 4 and points at 
   const card = screen.getByRole('link', { name: /Where Did It Go/ })
   expect(card).toHaveAttribute('href', '#/follow')
   expect(card).toHaveTextContent('Try this next')
+})
+
+test('Level 5 opens on the Shapeshifter Workshop', () => {
+  show()
+  fireEvent.click(level(/Energy Shapeshifter/))
+  expect(screen.getByText('Level 5 · Invention workshop')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Shapeshifter Workshop/ })).toHaveAttribute('href', '#/shift')
 })

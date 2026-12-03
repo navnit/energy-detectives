@@ -77,6 +77,7 @@ test('round trip', () => {
     torch: { tried: ['big', 'medium'], completed: false, clean: false },
     fuel: { tried: ['apple'], completed: false, clean: false },
     follow: { solved: ['marbles'], completed: false, clean: false },
+    shift: { done: ['machine:light'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -141,6 +142,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     torch: { tried: ['tiny'], completed: false, clean: false },
     fuel: { tried: ['banana'], completed: false, clean: false },
     follow: { solved: ['kick'], completed: false, clean: false },
+    shift: { done: ['which:fall'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -155,6 +157,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     torch: { tried: [], completed: false, clean: false },
     fuel: { tried: [], completed: false, clean: false },
     follow: { solved: [], completed: false, clean: false },
+    shift: { done: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -307,4 +310,10 @@ test('Where Did It Go? progress keeps only the seven cases', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, follow: { solved: ['bell', 'kettle', 'bell'], completed: false, clean: false } })))
   expect(loaded.follow).toEqual({ solved: ['bell'], completed: false, clean: false })
   expect(activityStatus(loaded, 'follow')).toBe('practising')
+})
+
+test('Shapeshifter Workshop progress keeps only rounds it knows', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, shift: { done: ['main:fan', 'main:toaster', 'machine:light'], completed: false, clean: false } })))
+  expect(loaded.shift).toEqual({ done: ['main:fan', 'machine:light'], completed: false, clean: false })
+  expect(activityStatus(loaded, 'shift')).toBe('practising')
 })

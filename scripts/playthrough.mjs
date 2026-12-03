@@ -1198,6 +1198,54 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 17. Level 5, Shapeshifter Workshop -------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: /Energy Shapeshifter/ }).click()
+  await h.fits('library, level 5')
+  await h.link(/Shapeshifter Workshop/).click()
+  check(await h.sees('You have electricity. Make light. Which machine will do it?'), 'Shapeshifter Workshop opens on the first job')
+  await h.targets('shift: machines')
+  await h.textSizes('shift: machines')
+  await h.fits('shift: machines')
+  const machine = (name) => h.settle().then(() => page.getByRole('group', { name: 'Machines' }).getByRole('button', { name }).click())
+  await machine(/^Heater/)
+  check(await h.sees('A heater changes electrical energy into warming. Try another machine.'), 'a wrong machine runs and says what it makes')
+  for (const name of [/^Lamp/, /^Fan/, /^Speaker/, /^Heater/, /^Solar/]) {
+    await machine(name)
+    if (name.source !== '^Solar') await h.tap(/^Next/)
+  }
+  check(await h.sees('Yes. A solar panel changes light into electrical energy.'), 'the last job is the solar panel')
+  await h.tap(/^Next/)
+  await h.targets('shift: wanted')
+  await h.fits('shift: wanted')
+  const answer = (name) => h.settle().then(() => page.getByRole('group', { name: 'Answers' }).getByRole('button', { name }).click())
+  await answer(/^Sound/)
+  check(await h.sees('That happens too, but is it what you want here? Think about the job.'), 'an unwanted output is acknowledged, not called wrong')
+  for (const name of [/^Kinetic/, /^Light/, /^Sound/]) {
+    await answer(name)
+    await h.tap(/^Next/)
+  }
+  check(await h.sees('Is this a transfer, a change of form, or both?'), 'the last step asks transfer, change or both')
+  await h.targets('shift: which kind')
+  for (const [i, name] of ['Transfer: it moves to another thing', 'Change: it becomes another form', 'Both', 'Both'].entries()) {
+    await h.tap(name)
+    if (i < 3) await h.tap(/^Next/)
+  }
+  check(await h.sees('Case closed'), 'twelve right answers close the case')
+  await h.fits('shift: done')
+  await h.shot('p17-done')
+  await page.waitForTimeout(3200)
+  check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'nothing is still moving a few seconds after the last answer')
+  await h.link('Back to the library').click()
+  check(await page.getByRole('link', { name: /Shapeshifter Workshop/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows the workshop as practised')
+  check(h.problems.length === 0, `shift run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

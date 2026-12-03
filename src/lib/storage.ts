@@ -14,6 +14,8 @@ import { FOOD_ORDER } from '../fuel/model'
 import type { FoodId } from '../fuel/model'
 import { CASE_ORDER } from '../follow/model'
 import type { CaseId } from '../follow/model'
+import { ALL_ROUNDS } from '../shift/model'
+import type { RoundKey } from '../shift/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -99,6 +101,13 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 5, Shapeshifter Workshop. */
+  shift: {
+    /** Rounds answered right, as `step:round`. */
+    done: RoundKey[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -131,6 +140,7 @@ export const DEFAULT_SAVED: Saved = {
   torch: { tried: [], completed: false, clean: false },
   fuel: { tried: [], completed: false, clean: false },
   follow: { solved: [], completed: false, clean: false },
+  shift: { done: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -147,6 +157,7 @@ function freshSaved(): Saved {
     torch: { ...DEFAULT_SAVED.torch, tried: [] },
     fuel: { ...DEFAULT_SAVED.fuel, tried: [] },
     follow: { ...DEFAULT_SAVED.follow, solved: [] },
+    shift: { ...DEFAULT_SAVED.shift, done: [] },
   }
 }
 
@@ -240,6 +251,11 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.follow.completed = parsed.follow.completed === true
     fresh.follow.clean = parsed.follow.clean === true
   }
+  if (isRecord(parsed.shift)) {
+    fresh.shift.done = known(parsed.shift.done, ALL_ROUNDS)
+    fresh.shift.completed = parsed.shift.completed === true
+    fresh.shift.clean = parsed.shift.clean === true
+  }
   return fresh
 }
 
@@ -253,8 +269,8 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | SettingKey
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow']
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | SettingKey
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
@@ -263,6 +279,8 @@ export function activityStatus(saved: Saved, activity: ActivityKey): ActivitySta
       ? saved.ramp.tested.length > 0
       : activity === 'follow'
         ? saved.follow.solved.length > 0
+        : activity === 'shift'
+          ? saved.shift.done.length > 0
       : activity === 'launcher' || activity === 'windup' || activity === 'torch' || activity === 'fuel'
         ? saved[activity].tried.length > 0
       : activity === 'scan'

@@ -1,0 +1,150 @@
+/* Shapeshifter Workshop: the job chain, the machine cards, the wanted output and the last step. */
+
+.explain--shift {
+  align-items: center;
+}
+
+.shift-chain {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 2px 0 16px;
+}
+
+.shift-chain__end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.shift-chain__end .tile {
+  min-width: 170px;
+  min-height: 60px;
+}
+
+.shift-chain__gap {
+  min-width: 170px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.shift-chain__gap--done {
+  border-style: solid;
+}
+
+.shift-machines {
+  display: flex;
+  gap: 22px;
+}
+
+.shift-machine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 10px 8px;
+  border: 3px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--edge);
+  cursor: pointer;
+}
+
+.shift-machine--on {
+  border-color: var(--ink);
+}
+
+.shift-machine:disabled {
+  cursor: default;
+}
+
+.shift-machine__name {
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.machine-picture {
+  display: block;
+  border-radius: 14px;
+}
+
+.shift-wanted {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 4px;
+}
+
+.shift-wanted .machine-picture {
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+}
+
+.shift-wanted__side {
+  width: 470px;
+}
+
+.shift-wanted__side .name__question {
+  text-align: left;
+}
+
+.shift-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shift-tiles .tile {
+  flex: 1;
+}
+
+.shift-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 940px;
+}
+
+.shift-kinds .answer {
+  flex: 1;
+  min-height: 72px;
+}
+
+.activity--shift .controls--end {
+  margin-left: auto;
+}
+
+.shift-next {
+  min-width: 150px;
+  justify-content: center;
+}
+
+/* The fan's blades turn for a few seconds once it is switched on, then rest. */
+@keyframes shift-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(1080deg); }
+}
+
+.shift-spin {
+  animation: shift-spin 3s ease-out 1;
+}
+
+.activity--calm .shift-spin {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shift-spin {
+    animation: none;
+  }
+}
