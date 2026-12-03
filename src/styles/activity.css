@@ -1114,3 +1114,38 @@ button.tile:disabled {
   min-width: 172px;
   justify-content: center;
 }
+
+/* The detective running: the body bobs and the legs step in turn, a little over two seconds. */
+@keyframes detective-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes detective-step {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.detective-bob {
+  animation: detective-bob 0.28s ease-in-out 8;
+}
+
+.detective-step {
+  animation: detective-step 0.28s ease-in-out 8;
+}
+
+.detective-step--late {
+  animation-delay: 0.14s;
+}
+
+.activity--calm .detective-bob,
+.activity--calm .detective-step {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detective-bob,
+  .detective-step {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Apple, Sandwich } from '../scan/Scenes'
 import { Banana } from '../sort/Scenes'
-import { Badger } from '../ui/Badger'
+import { Detective } from '../ui/Detective'
 import { SceneLabel } from '../ui/SceneLabel'
 import { DETECTIVE_W, END_X, FOOD_ORDER, GROUND_Y, RUN_TIME, START_X, TREE_X, detectiveAt } from './model'
 import type { FoodId, Moment } from './model'
@@ -83,20 +83,7 @@ export function ParkScene({ eaten, x, running, warm, label, treeLabel, dimmed = 
       <path d={`M226 ${GROUND_Y + 2}H640L612 ${GROUND_Y + 34}H254Z`} fill={PALE} stroke={INK} strokeWidth="4" strokeLinejoin="round" />
       <path d={`M296 ${GROUND_Y + 2}l-8 32M366 ${GROUND_Y + 2}l-4 32M436 ${GROUND_Y + 2}v32M506 ${GROUND_Y + 2}l4 32M576 ${GROUND_Y + 2}l8 32M240 ${GROUND_Y + 18}H626`} {...line} stroke={MID} strokeWidth="3" />
       {FOOD_ORDER.map((f) => (f === eaten ? <Crumbs key={f} id={f} /> : <g key={f} data-food={f}><Food id={f} /></g>))}
-      {/* The detective: the guide's head on a little coat and legs, bobbing while it runs */}
-      <g className={running ? 'dash-bob' : undefined} data-part="detective">
-        <g className={running ? 'dash-step' : undefined}>
-          <rect x={x + 30} y={GROUND_Y - 30} width="12" height="30" rx="5" fill="#3B4D6C" stroke={INK} strokeWidth="3" />
-        </g>
-        <g className={running ? 'dash-step dash-step--late' : undefined}>
-          <rect x={x + 54} y={GROUND_Y - 30} width="12" height="30" rx="5" fill="#3B4D6C" stroke={INK} strokeWidth="3" />
-        </g>
-        <rect x={x + 20} y={GROUND_Y - 68} width="56" height="44" rx="14" fill={MID} stroke={INK} strokeWidth="4" />
-        <path d={`M${x + 48} ${GROUND_Y - 66}v38`} {...line} stroke={INK} strokeWidth="2.5" />
-        <svg x={x + 8} y={GROUND_Y - 146} width="80" height="86" viewBox="0 0 104 112" aria-hidden="true">
-          <Badger label="" size={104} />
-        </svg>
-      </g>
+      <Detective x={x} ground={GROUND_Y} running={running} />
       {running && <path d={`M${x - 10} ${GROUND_Y - 70}h-30M${x - 4} ${GROUND_Y - 50}h-40M${x - 10} ${GROUND_Y - 30}h-30`} {...line} stroke={INK} strokeWidth="5" />}
       {warm && (
         <g {...line} stroke={INK} strokeWidth="4" data-part="warm">

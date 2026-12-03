@@ -52,8 +52,13 @@ function Car({ x, ghost = false }: { x: number; ghost?: boolean }) {
         strokeLinejoin="round"
       />
       <path d={`M38 ${y - 52}h22l10 14H30z`} fill={MID} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <circle cx="20" cy={y - 9} r="9" fill={DARK} stroke={INK} strokeWidth="4" />
-      <circle cx={CAR_W - 20} cy={y - 9} r="9" fill={DARK} stroke={INK} strokeWidth="4" />
+      {/* Wheels with a spoke each, turned by how far the car has rolled, so they can be seen to roll */}
+      {[20, CAR_W - 20].map((wx) => (
+        <g key={wx} transform={`rotate(${((x - LAUNCH_X) / 9) * (180 / Math.PI)} ${wx} ${y - 9})`} data-part="wheel">
+          <circle cx={wx} cy={y - 9} r="9" fill={DARK} stroke={INK} strokeWidth="4" />
+          <path d={`M${wx - 6} ${y - 9}H${wx + 6}`} stroke={PALE} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      ))}
     </g>
   )
 }

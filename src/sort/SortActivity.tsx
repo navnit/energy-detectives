@@ -106,7 +106,7 @@ export function SortActivity({ saved: savedProp, onSave = saveSaved }: SortActiv
       <GuideRow line={line} strong={state.step === 'sort' && state.message === null} voice={voice} wordsRef={guideWords} />
 
       {state.step === 'release' ? (
-        <LetItGo state={state} dispatch={dispatch} caption={caption} allReleased={allReleased} />
+        <LetItGo state={state} dispatch={dispatch} caption={caption} allReleased={allReleased} calm={calm} />
       ) : (
         <SortThem state={state} dispatch={dispatch} calm={calm} closed={allSorted && (caseClosed(state.released, state.sorted) || completedBefore)} isSettling={isSettling} />
       )}
@@ -146,7 +146,7 @@ interface StepProps {
 }
 
 /** Step 1: predict what each still thing could do, then let it go. */
-function LetItGo({ state, dispatch, caption, allReleased }: StepProps & { caption: boolean; allReleased: boolean }) {
+function LetItGo({ state, dispatch, caption, allReleased, calm }: StepProps & { caption: boolean; allReleased: boolean; calm: boolean }) {
   const { active } = state
   const done = active !== null && state.released.includes(active)
   const bottom = useRef<HTMLDivElement>(null)
@@ -154,7 +154,7 @@ function LetItGo({ state, dispatch, caption, allReleased }: StepProps & { captio
   return (
     <>
       <div className="activity__scene">
-        <ReleaseScene released={state.released} plays={state.plays} label={COPY.release.sceneLabel} />
+        <ReleaseScene released={state.released} plays={state.plays} label={COPY.release.sceneLabel} calm={calm} />
         <div role="group" aria-label={COPY.release.thingsLabel}>
           {STORED_ORDER.map((id) => (
             <button

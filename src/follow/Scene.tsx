@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Badger } from '../ui/Badger'
+import { Detective } from '../ui/Detective'
 import { SceneLabel } from '../ui/SceneLabel'
 import { CARRIED, SOURCE } from './model'
 import type { CaseId, Side } from './model'
@@ -48,7 +48,8 @@ export function spotBox(c: CaseId, side: Side, played: boolean): Box {
       return played ? { x: 752, y: 306, w: 104, h: 94 } : { x: 312, y: 306, w: 104, h: 94 }
     case 'spoon':
     case 'spoonBack':
-      return side === 'a' ? { x: 160, y: 200, w: 250, h: 200 } : { x: 420, y: 110, w: 200, h: 180 }
+      if (side === 'a') return { x: 186, y: 262, w: 190, h: 138 }
+      return played ? { x: 412, y: 96, w: 76, h: 108 } : { x: 412, y: 12, w: 76, h: 108 }
     case 'torch':
       return side === 'a' ? { x: 90, y: 300, w: 220, h: 100 } : { x: 770, y: 80, w: 170, h: 320 }
     case 'bell':
@@ -135,6 +136,10 @@ function Arrow({ from: p, to: q, colour = INK, wrong = false, blocks = false, la
   )
 }
 
+/** Turns a ball as it rolls: the same time as its slide, a turn of `degrees` back to rest. */
+const spin = (degrees: number, seconds: number, delay = 0): CSSProperties =>
+  ({ '--spin': `${degrees}deg`, animationDuration: `${seconds}s`, animationDelay: `${delay}s` }) as CSSProperties
+
 /** A glass marble: a ball with a swirl inside. */
 function Marble({ cx }: { cx: number }) {
   return (
@@ -183,37 +188,48 @@ function Thermometer({ x, before, after, played }: { x: number; before: number; 
   )
 }
 
-/** A glass of water, with a spoon going into it. */
+/**
+ * A glass of water with a spoon standing in it. Drawn back to front so the spoon is inside: the
+ * glass's back, then the spoon, then the water over the part of the spoon under it, then the
+ * glass's front edge. The spoon leans on the rim, with its handle out over the top.
+ */
 function SpoonInWater({ warmWater, played, names }: { warmWater: boolean; played: boolean; names: { water: string; spoon: string } }) {
   const water = { before: warmWater ? 0.8 : 0.2, after: warmWater ? 0.68 : 0.34 }
   const spoon = { before: warmWater ? 0.2 : 0.85, after: warmWater ? 0.6 : 0.5 }
+  const glass = 'M180 210H400L384 400H196Z'
+  const waterTop = 250
   return (
     <>
-      {/* The glass and its water */}
-      <path d={`M190 210h200l-14 190H204z`} fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      <path d="M195 250h190l-11 146H206z" fill={MID} opacity="0.7" />
+      {/* The glass, from behind */}
+      <path d={glass} fill={PALE} />
+      {/* The spoon: held above, then lowered in until it leans on the rim */}
+      <g className={played ? 'follow-slide' : undefined} style={played ? from(0, -100) : undefined} transform={played ? undefined : 'translate(0 -100)'} data-part="spoon">
+        <path d="M258 340L414 120" {...line} stroke={INK} strokeWidth="14" />
+        <path d="M258 340L414 120" {...line} stroke={MID} strokeWidth="7" />
+        <ellipse cx="250" cy="352" rx="17" ry="26" transform="rotate(-35 250 352)" fill={MID} stroke={INK} strokeWidth="4" />
+      </g>
+      {/* The water, over the spoon where the spoon is under it */}
+      <path d={`M${183 + (waterTop - 210) * 0.084} ${waterTop}H${397 - (waterTop - 210) * 0.084}L384 400H196Z`} fill={MID} opacity="0.62" />
+      <path d={`M${184} ${waterTop}H${396}`} {...line} stroke={DARK} strokeWidth="3" />
+      {/* The glass's outline, in front of everything */}
+      <path d={glass} fill="none" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M176 210H404" {...line} stroke={INK} strokeWidth="6" />
       {warmWater && (
         <g {...line} stroke={INK} strokeWidth="4">
-          <path d="M250 196q-6-8 0-16t0-16M290 196q-6-8 0-16t0-16M330 196q-6-8 0-16t0-16" />
+          <path d="M226 196q-6-8 0-16t0-16M266 196q-6-8 0-16t0-16M306 196q-6-8 0-16t0-16" />
         </g>
       )}
       {!warmWater && (
         <g fill="#FFFFFF" stroke={DARK} strokeWidth="3">
-          <rect x="222" y="262" width="26" height="26" rx="4" transform="rotate(-12 235 275)" />
-          <rect x="300" y="270" width="26" height="26" rx="4" transform="rotate(10 313 283)" />
+          <rect x="212" y="258" width="26" height="26" rx="4" transform="rotate(-12 225 271)" />
+          <rect x="330" y="262" width="26" height="26" rx="4" transform="rotate(10 343 275)" />
         </g>
       )}
-      {/* The spoon: held above, then lowered in */}
-      <g className={played ? 'follow-slide' : undefined} style={played ? from(0, -70) : undefined} transform={played ? undefined : 'translate(0 -70)'}>
-        <path d="M352 340L560 150" {...line} stroke={INK} strokeWidth="14" />
-        <path d="M352 340L560 150" {...line} stroke={MID} strokeWidth="7" />
-        <ellipse cx="344" cy="350" rx="16" ry="24" transform="rotate(-48 344 350)" fill={MID} stroke={INK} strokeWidth="4" />
-      </g>
       <Thermometer x={110} before={water.before} after={water.after} played={played} />
-      <Thermometer x={700} before={spoon.before} after={spoon.after} played={played} />
+      <Thermometer x={560} before={spoon.before} after={spoon.after} played={played} />
       {/* The guide says to watch the thermometers, so each one says what it measures. */}
       <SceneLabel x={110} y={138} text={names.water} />
-      <SceneLabel x={700} y={138} text={names.spoon} />
+      <SceneLabel x={560} y={138} text={names.spoon} />
     </>
   )
 }
@@ -223,10 +239,14 @@ const DRAW: Record<CaseId, (played: boolean, names: { water: string; spoon: stri
     played ? (
       <>
         <g className="follow-slide" style={from(-302)}>
-          <Marble cx={522} />
+          <g className="follow-spin" style={spin(-432, 0.8)}>
+            <Marble cx={522} />
+          </g>
         </g>
         <g className="follow-slide follow-slide--late" style={from(-258, 0, 0.8)}>
-          <Marble cx={860} />
+          <g className="follow-spin" style={spin(-370, 1.2, 0.8)}>
+            <Marble cx={860} />
+          </g>
         </g>
       </>
     ) : (
@@ -247,7 +267,9 @@ const DRAW: Record<CaseId, (played: boolean, names: { water: string; spoon: stri
       </g>
       {played ? (
         <g className="follow-slide follow-slide--late" style={from(-440, 0, 0.35)}>
-          <Football cx={804} />
+          <g className="follow-spin" style={spin(-600, 1.2, 0.35)}>
+            <Football cx={804} />
+          </g>
         </g>
       ) : (
         <Football cx={364} />
@@ -292,11 +314,7 @@ const DRAW: Record<CaseId, (played: boolean, names: { water: string; spoon: stri
         </g>
       )}
       {/* The detective, listening */}
-      <rect x="770" y="322" width="70" height="56" rx="16" fill={MID} stroke={INK} strokeWidth="4" />
-      <path d="M786 378v22M824 378v22" {...line} stroke="#3B4D6C" strokeWidth="12" />
-      <svg x="750" y="226" width="104" height="112" viewBox="0 0 104 112" aria-hidden="true">
-        <Badger label="" size={104} />
-      </svg>
+      <Detective x={758} ground={FLOOR_Y} scale={1.1} />
     </>
   ),
   sun: (played) => (

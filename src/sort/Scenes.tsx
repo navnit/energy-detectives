@@ -1,8 +1,9 @@
 import { useId } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { Hand } from '../evidence/Scenes'
+import { along, usePlayback } from '../ui/usePlayback'
 import type { EnergyForm } from '../ui/shared-copy'
-import { Badger } from '../ui/Badger'
+import { Detective } from '../ui/Detective'
 import { CARD_FORM } from './model'
 import type { CardId, StoredId } from './model'
 
@@ -55,10 +56,12 @@ interface ReleaseProps {
   /** How often each thing has been let go on this visit. A new count plays that thing again; zero shows it at rest. */
   plays: Record<StoredId, number>
   label: string
+  /** Movement switched off: things let go are shown where they end up. */
+  calm?: boolean
 }
 
 /** Step 1: a lab bench with four still things, each drawn let go once it has been. */
-export function ReleaseScene({ released, plays, label }: ReleaseProps) {
+export function ReleaseScene({ released, plays, label, calm = false }: ReleaseProps) {
   const done = (id: StoredId) => released.includes(id)
   // Only a thing let go on this visit moves; one let go before is simply shown where it ended up.
   const moving = (id: StoredId) => plays[id] > 0
@@ -68,11 +71,11 @@ export function ReleaseScene({ released, plays, label }: ReleaseProps) {
       <rect x="0" y="400" width="1024" height="108" fill="#DCE3EC" />
       <path d="M0 400H1024" stroke={INK} strokeWidth="5" />
       <g key={`ball${plays.ball}`}>
-        <BallOnSlope done={done('ball')} moving={moving('ball')} />
+        <BallOnSlope done={done('ball')} moving={moving('ball')} calm={calm} />
       </g>
       {/* Drawn larger than life, scaled about the foot of each set-up, so small parts read. */}
       <g key={`band${plays.band}`} transform="translate(395 400) scale(1.4) translate(-395 -400)">
-        <BandAndCar done={done('band')} moving={moving('band')} />
+        <BandAndCar done={done('band')} moving={moving('band')} calm={calm} />
       </g>
       <g key={`battery${plays.battery}`} transform="translate(645 400) scale(1.15) translate(-645 -400)">
         <BatteryAndTorch done={done('battery')} moving={moving('battery')} />
@@ -84,18 +87,30 @@ export function ReleaseScene({ released, plays, label }: ReleaseProps) {
   )
 }
 
-function BallOnSlope({ done, moving }: { done: boolean; moving: boolean }) {
+/** The ball's path: along the top of the block, down the slope's surface, and a little way along the bench. */
+const BALL_PATH = [
+  { x: 80, y: 228 },
+  { x: 112, y: 228 },
+  { x: 122, y: 233 },
+  { x: 258, y: 389 },
+  { x: 300, y: 384 },
+]
+const BALL_R = 16
+
+function BallOnSlope({ done, moving, calm }: { done: boolean; moving: boolean; calm: boolean }) {
+  // Rolls faster as it goes down: a gentle start, then quicker.
+  const p = usePlayback(done && moving, 0, 1.3, calm)
+  const at = done ? along(BALL_PATH, p * p) : { ...BALL_PATH[0], distance: 0 }
+  const turn = (at.distance / BALL_R) * (180 / Math.PI)
   return (
     <g data-stored="ball" data-done={done}>
       {/* A tall block with a slope down to the bench */}
       <path d="M44 400V244H110L246 400Z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-      {done ? (
-        <g className={moving ? 'go-from' : undefined} style={from(-150, -158)}>
-          <circle cx="232" cy="382" r="16" fill={wash('gravitational', true)} stroke={tint('gravitational', true)} strokeWidth="5" />
-        </g>
-      ) : (
-        <circle cx="80" cy="226" r="16" fill={PALE} stroke={INK} strokeWidth="5" />
-      )}
+      {/* The ball, with a stripe so it can be seen to roll */}
+      <g transform={`translate(${at.x} ${at.y}) rotate(${turn})`} data-part="ball">
+        <circle r={BALL_R} fill={wash('gravitational', done)} stroke={tint('gravitational', done)} strokeWidth="5" />
+        <path d={`M${-BALL_R + 5} 0H${BALL_R - 5}`} {...line} stroke={tint('gravitational', done)} strokeWidth="3" />
+      </g>
     </g>
   )
 }
@@ -151,38 +166,75 @@ function Bitten({ x, y, scale, colour }: { x: number; y: number; scale: number; 
  * A catapult: a Y-shaped frame on a little stand, its rubber band pulled back to a pouch
  * holding a soft ball. Let go, the band snaps straight and flings the ball forward.
  */
-function Catapult({ cx, base, done, moving, pullX, pullY, land, band }: { cx: number; base: number; done: boolean; moving: boolean; pullX: number; pullY: number; land: { x: number; y: number }; band: string }) {
+function Catapult({
+  cx,
+  base,
+  done,
+  moving,
+  calm = false,
+  pullX,
+  pullY,
+  land,
+  band,
+}: {
+  cx: number
+  base: number
+  done: boolean
+  moving: boolean
+  calm?: boolean
+  pullX: number
+  pullY: number
+  land: { x: number; y: number }
+  band: string
+}) {
   const fork = base - 50
   const tips = { l: { x: cx - 22, y: base - 92 }, r: { x: cx + 22, y: base - 92 } }
+  const mid = { x: cx, y: tips.l.y }
+  const p = usePlayback(done && moving, 0, 1.4, calm)
+  // Not yet let go: the band pulled back to the pouch, holding the ball.
+  let pouch = { x: pullX + 8, y: pullY }
+  let ball = { x: pullX, y: pullY }
+  if (done) {
+    const RELEASE = 0.16
+    if (p < RELEASE) {
+      // The band snaps forward, carrying the ball in its pouch past the frame.
+      const t = p / RELEASE
+      const e = t * t
+      pouch = { x: pullX + 8 + (mid.x + 22 - pullX - 8) * e, y: pullY + (mid.y - pullY) * e }
+      ball = { x: pouch.x - 8, y: pouch.y }
+    } else {
+      // The ball flies on in an arc; the band twangs back and forth, then rests straight.
+      const t = (p - RELEASE) / (1 - RELEASE)
+      const start = { x: mid.x + 14, y: mid.y }
+      const top = { x: (start.x + land.x) / 2, y: Math.min(start.y, land.y) - 70 }
+      ball = {
+        x: (1 - t) * (1 - t) * start.x + 2 * (1 - t) * t * top.x + t * t * land.x,
+        y: (1 - t) * (1 - t) * start.y + 2 * (1 - t) * t * top.y + t * t * land.y,
+      }
+      const wobble = 22 * Math.cos(t * 22) * Math.exp(-t * 6)
+      pouch = { x: mid.x + wobble, y: mid.y }
+    }
+  }
   return (
-    <g>
+    <g data-part="catapult">
       {/* The frame: a handle on a stand, forking into two arms */}
       <rect x={cx - 18} y={base - 10} width="36" height="10" rx="3" fill={MID} stroke={INK} strokeWidth="4" />
       <path d={`M${cx} ${base - 10}V${fork}L${tips.l.x} ${tips.l.y}M${cx} ${fork}L${tips.r.x} ${tips.r.y}`} {...line} stroke={INK} strokeWidth="14" />
       <path d={`M${cx} ${base - 10}V${fork}L${tips.l.x} ${tips.l.y}M${cx} ${fork}L${tips.r.x} ${tips.r.y}`} {...line} stroke={MID} strokeWidth="6" />
-      {done ? (
-        <>
-          <path d={`M${tips.l.x} ${tips.l.y}L${tips.r.x} ${tips.r.y}`} {...line} stroke={band} strokeWidth="5" />
-          <g className={moving ? 'go-from' : undefined} style={from(pullX - land.x, pullY - land.y)}>
-            <circle cx={land.x} cy={land.y} r="13" fill={PALE} stroke={INK} strokeWidth="4" />
-          </g>
-        </>
-      ) : (
-        <>
-          {/* The band, stretched back from both arms to the pouch */}
-          <path d={`M${tips.l.x} ${tips.l.y}L${pullX + 8} ${pullY}L${tips.r.x} ${tips.r.y}`} {...line} stroke={band} strokeWidth="5" />
-          <circle cx={pullX} cy={pullY} r="13" fill={PALE} stroke={INK} strokeWidth="4" />
-          <path d={`M${pullX + 6} ${pullY - 14}q10 14 0 28`} {...line} stroke={DARK} strokeWidth="5" />
-        </>
-      )}
+      {/* The band, from both arms to its pouch: stretched back, snapping forward, then straight */}
+      <path d={`M${tips.l.x} ${tips.l.y}L${pouch.x} ${pouch.y}L${tips.r.x} ${tips.r.y}`} {...line} stroke={band} strokeWidth="5" data-part="band" />
+      <g data-part="stone">
+        <circle cx={ball.x} cy={ball.y} r="13" fill={PALE} stroke={INK} strokeWidth="4" />
+      </g>
+      {!done && <path d={`M${pullX + 6} ${pullY - 14}q10 14 0 28`} {...line} stroke={DARK} strokeWidth="5" />}
     </g>
   )
 }
 
-function BandAndCar({ done, moving }: { done: boolean; moving: boolean }) {
+function BandAndCar({ done, moving, calm }: { done: boolean; moving: boolean; calm: boolean }) {
   return (
     <g data-stored="band" data-done={done}>
-      <Catapult cx={360} base={400} done={done} moving={moving} pullX={308} pullY={326} land={{ x: 450, y: 387 }} band={tint('elastic', done)} />
+      <Catapult cx={360} base={400} done={done} moving={moving} calm={calm} pullX={308} pullY={326} land={{ x: 450, y: 387 }} band={tint('elastic', done)} />
     </g>
   )
 }
@@ -223,11 +275,9 @@ function BananaAndDetective({ done, moving }: { done: boolean; moving: boolean }
         {done ? <Bitten x={790} y={334} scale={0.62} colour={tint('chemical', true)} /> : <Banana x={790} y={334} scale={0.62} />}
       </g>
       <g className={done && moving ? 'go-from' : undefined} style={done ? from(-60, 0) : undefined}>
-        <svg x={done ? 934 : 920} y="296" width="84" height="100" viewBox="0 0 104 112" aria-hidden="true">
-          <Badger label="" size={104} />
-        </svg>
+        <Detective x={done ? 924 : 908} ground={400} scale={0.9} running={done && moving} />
       </g>
-      {done && <path d="M930 300h-16M924 316h-22M930 332h-16" {...line} stroke={FORM_COLOUR.kinetic} strokeWidth="5" />}
+      {done && <path d="M922 318h-16M916 334h-22M922 350h-16" {...line} stroke={FORM_COLOUR.kinetic} strokeWidth="5" />}
     </g>
   )
 }

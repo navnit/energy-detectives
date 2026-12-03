@@ -6,42 +6,6 @@
 }
 
 
-/* The detective bobs as it runs; the run lasts a little over two seconds. */
-@keyframes dash-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-.dash-bob {
-  animation: dash-bob 0.28s ease-in-out 8;
-}
-
-/* Legs step in turn while it runs. */
-@keyframes dash-step {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-.dash-step {
-  animation: dash-step 0.28s ease-in-out 8;
-}
-
-.dash-step--late {
-  animation-delay: 0.14s;
-}
-
-.activity--calm .dash-bob,
-.activity--calm .dash-step {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dash-bob,
-  .dash-step {
-    animation: none;
-  }
-}
-
 .explain--fuel {
   align-items: center;
 }
