@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, NextIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
@@ -40,6 +41,8 @@ function Collection({ found, label }: { found: Kind[]; label: string }) {
 }
 
 interface EvidenceActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   /** Which hunt this is: its things, wording, rules and pictures. The playground unless told otherwise. */
   pack?: HuntPack
   /** Progress so far. Left out, it is read from the browser's storage. */
@@ -49,11 +52,11 @@ interface EvidenceActivityProps {
 }
 
 /** A Level 1 hunt: tap things to see what energy can do, find the same evidence elsewhere, then answer one question. */
-export function EvidenceActivity({ pack = PLAYGROUND_PACK, saved: savedProp, onSave = saveSaved }: EvidenceActivityProps) {
+export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: savedProp, onSave = saveSaved }: EvidenceActivityProps) {
   const { key, setting, copy } = pack
   const [opened] = useState(() => savedProp ?? loadSaved())
   const [state, rawDispatch] = useReducer(pack.reducer, undefined, () =>
-    initialEvidenceState({ tried: opened[key].tried, spotted: opened[key].spotted }),
+    openOnStep(initialEvidenceState({ tried: opened[key].tried, spotted: opened[key].spotted }), pack.reducer, STEPS, startStep),
   )
   const [completedBefore, setCompletedBefore] = useState(opened[key].completed)
   const [restarts, setRestarts] = useState(0)

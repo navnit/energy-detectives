@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -16,14 +17,16 @@ import { initialShiftState, roundKey, shiftReducer } from './state'
 import type { ShiftAction, ShiftState } from './state'
 
 interface ShiftActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 5: pick the machine that changes energy into what you need, then tell transfer from transformation. */
-export function ShiftActivity({ saved: savedProp, onSave = saveSaved }: ShiftActivityProps) {
+export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved }: ShiftActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(shiftReducer, undefined, () => initialShiftState(opened.shift))
+  const [state, rawDispatch] = useReducer(shiftReducer, undefined, () => openOnStep(initialShiftState(opened.shift), shiftReducer, STEP_ORDER, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.shift.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

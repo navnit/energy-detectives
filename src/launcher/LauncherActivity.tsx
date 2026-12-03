@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -20,14 +21,16 @@ const STEPS: Step[] = ['launch', 'lens', 'explain']
 const STORED_TILES = new Set<AnswerId>(['gravitational', 'elastic', 'chemical'])
 
 interface LauncherActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 3, Experiment B: squash a spring, launch a toy car, and explain where its energy came from and went. */
-export function LauncherActivity({ saved: savedProp, onSave = saveSaved }: LauncherActivityProps) {
+export function LauncherActivity({ startStep, saved: savedProp, onSave = saveSaved }: LauncherActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(launcherReducer, undefined, () => initialLauncherState(opened.launcher))
+  const [state, rawDispatch] = useReducer(launcherReducer, undefined, () => openOnStep(initialLauncherState(opened.launcher), launcherReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.launcher.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

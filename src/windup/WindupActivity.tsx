@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -21,14 +22,16 @@ const STEPS: Step[] = ['wind', 'lens', 'explain']
 const GUESSES: Guess[] = ['walk', 'still']
 
 interface WindupActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 3, Experiment C: wind a robot, let it go, and explain what it stored, what it did and where the winding came from. */
-export function WindupActivity({ saved: savedProp, onSave = saveSaved }: WindupActivityProps) {
+export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved }: WindupActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(windupReducer, undefined, () => initialWindupState(opened.windup))
+  const [state, rawDispatch] = useReducer(windupReducer, undefined, () => openOnStep(initialWindupState(opened.windup), windupReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.windup.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

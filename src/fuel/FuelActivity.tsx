@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, LensIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -22,14 +23,16 @@ const STEPS: Step[] = ['fuel', 'lens', 'explain']
 const over = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: b.x, top: b.y, width: b.w, height: b.h })
 
 interface FuelActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 3, Experiment E: choose a snack, run to the tree, and follow the food's energy. */
-export function FuelActivity({ saved: savedProp, onSave = saveSaved }: FuelActivityProps) {
+export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }: FuelActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(fuelReducer, undefined, () => initialFuelState(opened.fuel))
+  const [state, rawDispatch] = useReducer(fuelReducer, undefined, () => openOnStep(initialFuelState(opened.fuel), fuelReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.fuel.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

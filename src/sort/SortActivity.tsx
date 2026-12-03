@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -36,14 +37,16 @@ function StoredCard({ thing, caption }: { thing: StoredId; caption: boolean }) {
 }
 
 interface SortActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 3: let stored energy go and see what it does, then sort cards into waiting and happening now. */
-export function SortActivity({ saved: savedProp, onSave = saveSaved }: SortActivityProps) {
+export function SortActivity({ startStep, saved: savedProp, onSave = saveSaved }: SortActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(sortReducer, undefined, () => initialSortState(opened.sort))
+  const [state, rawDispatch] = useReducer(sortReducer, undefined, () => openOnStep(initialSortState(opened.sort), sortReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.sort.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

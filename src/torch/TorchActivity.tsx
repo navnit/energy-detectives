@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, LensIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -22,14 +23,16 @@ const GUESSES: Guess[] = ['yes', 'no']
 const over = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: b.x, top: b.y, width: b.w, height: b.h })
 
 interface TorchActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 3, Experiment D: make a torch shine, follow the energy from the battery to the bulb, and explain it. */
-export function TorchActivity({ saved: savedProp, onSave = saveSaved }: TorchActivityProps) {
+export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved }: TorchActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(torchReducer, undefined, () => initialTorchState(opened.torch))
+  const [state, rawDispatch] = useReducer(torchReducer, undefined, () => openOnStep(initialTorchState(opened.torch), torchReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.torch.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

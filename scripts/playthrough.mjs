@@ -1314,6 +1314,70 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 19. Steps look tappable, every step has its own address, and the lesson links page ---------------
+{
+  // The same list as ACTIVITY_STEPS in src/lib/route.ts.
+  const STEPS = {
+    evidence: ['try', 'find', 'say'],
+    kitchen: ['try', 'find', 'say'],
+    scan: ['scan', 'name', 'all'],
+    sort: ['release', 'sort'],
+    ramp: ['predict', 'test', 'lens', 'explain'],
+    launcher: ['launch', 'lens', 'explain'],
+    windup: ['wind', 'lens', 'explain'],
+    torch: ['shine', 'lens', 'explain'],
+    fuel: ['fuel', 'lens', 'explain'],
+    follow: ['moving', 'heating', 'carried', 'new'],
+    shift: ['machine', 'main', 'which'],
+    chain: ['build', 'gap', 'fix', 'branch'],
+  }
+  const h = await open()
+  const { page } = h
+  for (const [activity, steps] of Object.entries(STEPS)) {
+    for (const [i, step] of steps.entries()) {
+      await page.goto(`${base}#/${activity}/${step}`)
+      const pills = page.getByRole('list', { name: 'Steps' }).getByRole('button')
+      await pills.first().waitFor()
+      await page.waitForTimeout(150)
+      const ok = (await pills.count()) === steps.length && (await pills.nth(i).getAttribute('aria-current')) === 'step'
+      check(ok, `#/${activity}/${step} opens on step ${i + 1}`)
+    }
+    await h.fits(`${activity}: header with raised steps`)
+    // A step not yet opened is drawn with the raised edge every other button has, so it reads as tappable.
+    const edge = await page.getByRole('list', { name: 'Steps' }).getByRole('button').first().evaluate((el) => getComputedStyle(el).boxShadow)
+    check(edge !== 'none', `${activity}: the steps have a raised edge like other buttons`)
+  }
+  check(h.problems.length === 0, `step links: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+{
+  const h = await open()
+  const { page } = h
+  const grown = h.button(/Grown-ups/)
+  const box = await grown.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(1700)
+  await page.mouse.up()
+  await h.link('Open lesson links').click()
+  const opened = await page.getByRole('heading', { level: 1, name: 'Lesson links' }).waitFor({ timeout: 2000 }).then(() => true, () => false)
+  check(opened, 'the grown-ups panel opens the lesson links page')
+  await h.fits('lesson links')
+  await h.targets('lesson links')
+  await h.textSizes('lesson links')
+  check((await page.getByRole('link', { name: /^\d / }).count()) === 38, 'lesson links lists all 38 steps')
+  // From the keyboard: focus a step link and press Enter.
+  await page.getByRole('list', { name: 'Chain Builder' }).getByRole('link', { name: '3 Fix it' }).focus()
+  await page.keyboard.press('Enter')
+  check(await h.sees('This chain is in the wrong order. Tap two tiles to swap them, then check.'), 'a lesson link opens Chain Builder on Fix it, from the keyboard')
+  await page.goto(`${base}#/lessons`)
+  await h.link('Back to the activity library').click()
+  const back = await page.getByRole('button', { name: /^Grown-ups/ }).waitFor({ timeout: 2000 }).then(() => true, () => false)
+  check(back, 'lesson links has a way back to the library')
+  check(h.problems.length === 0, `lesson links: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

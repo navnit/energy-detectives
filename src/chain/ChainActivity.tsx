@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from '
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { ArrowIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -15,14 +16,16 @@ import { chainReducer, initialChainState } from './state'
 import type { ChainAction, ChainState } from './state'
 
 interface ChainActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 6: build energy chains, fill a missing link, fix a chain, and build a branch. */
-export function ChainActivity({ saved: savedProp, onSave = saveSaved }: ChainActivityProps) {
+export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved }: ChainActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(chainReducer, undefined, () => initialChainState(opened.chain))
+  const [state, rawDispatch] = useReducer(chainReducer, undefined, () => openOnStep(initialChainState(opened.chain), chainReducer, STEP_ORDER, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.chain.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

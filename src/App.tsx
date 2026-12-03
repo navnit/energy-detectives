@@ -18,11 +18,12 @@ import { FuelActivity } from './fuel/FuelActivity'
 import { FollowActivity } from './follow/FollowActivity'
 import { ShiftActivity } from './shift/ShiftActivity'
 import { ChainActivity } from './chain/ChainActivity'
+import { Lessons } from './library/Lessons'
 import { Stage } from './ui/Stage'
 import { VOICES, resolveVoice, speakWithVoice } from './voice/voices'
 
 /** The level an activity belongs to, so the library can open where the child just was. */
-const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5, chain: 6 }
+const LEVEL_OF: Record<Route['screen'], number | undefined> = { library: undefined, lessons: undefined, evidence: 1, kitchen: 1, scan: 2, sort: 3, ramp: 3, launcher: 3, windup: 3, torch: 3, fuel: 3, follow: 4, shift: 5, chain: 6 }
 const levelOf = (route: Route): number | undefined => LEVEL_OF[route.screen]
 
 export default function App() {
@@ -65,33 +66,36 @@ export default function App() {
     <Stage>
       {route.screen === 'ramp' ? (
         // The key gives demo mode and normal play separate, fresh activity state.
-        <RampActivity key={route.demo ? 'demo' : 'play'} demo={route.demo} saved={saved} onSave={save} />
+        <RampActivity key={`${route.demo ? 'demo' : 'play'}/${route.step ?? ''}`} demo={route.demo} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'evidence' || route.screen === 'kitchen' ? (
         // The key gives each hunt its own, fresh activity state.
         <EvidenceActivity
-          key={route.screen}
+          key={`${route.screen}/${route.step ?? ''}`}
+          startStep={route.step}
           pack={route.screen === 'kitchen' ? KITCHEN_PACK : PLAYGROUND_PACK}
           saved={saved}
           onSave={save}
         />
       ) : route.screen === 'scan' ? (
-        <ScanActivity saved={saved} onSave={save} />
+        <ScanActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'sort' ? (
-        <SortActivity saved={saved} onSave={save} />
+        <SortActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'launcher' ? (
-        <LauncherActivity saved={saved} onSave={save} />
+        <LauncherActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'windup' ? (
-        <WindupActivity saved={saved} onSave={save} />
+        <WindupActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'torch' ? (
-        <TorchActivity saved={saved} onSave={save} />
+        <TorchActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'fuel' ? (
-        <FuelActivity saved={saved} onSave={save} />
+        <FuelActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'follow' ? (
-        <FollowActivity saved={saved} onSave={save} />
+        <FollowActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'shift' ? (
-        <ShiftActivity saved={saved} onSave={save} />
+        <ShiftActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
       ) : route.screen === 'chain' ? (
-        <ChainActivity saved={saved} onSave={save} />
+        <ChainActivity key={route.step ?? ''} startStep={route.step} saved={saved} onSave={save} />
+      ) : route.screen === 'lessons' ? (
+        <Lessons />
       ) : (
         <Library
           level={lastLevel}

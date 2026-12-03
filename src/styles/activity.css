@@ -62,8 +62,11 @@
   height: 44px;
   padding: 2px 15px 0;
   border-radius: 999px;
-  border: 2px solid var(--pill-line);
-  background: transparent;
+  /* Drawn like the app's other buttons, with a raised edge, so a step reads as something to tap
+     and not as a progress bar. The edge is a shadow, so nothing moves. */
+  border: 2px solid var(--line-strong);
+  box-shadow: 0 4px 0 var(--edge);
+  background: var(--paper);
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -73,12 +76,14 @@
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 60ms;
 }
 
 .pill svg {
   margin-top: -2px;
 }
 
+/* A step the child has been to reads darker than one not yet opened. */
 .pill--done {
   border-color: var(--ink);
   color: var(--ink);
@@ -87,7 +92,23 @@
 .pill[aria-current='step'] {
   border-color: var(--ink);
   background: var(--ink);
+  box-shadow: 0 4px 0 var(--edge-ink);
   color: #ffffff;
+}
+
+.pill:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--edge);
+}
+
+.pill[aria-current='step']:active {
+  box-shadow: 0 2px 0 var(--edge-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
 }
 
 .activity__scene {

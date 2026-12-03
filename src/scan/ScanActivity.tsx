@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { AgainIcon, ArrowIcon, BulbIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -47,14 +48,16 @@ function FormsMet({ met, current }: { met: Form[]; current: Form | null }) {
 }
 
 interface ScanActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 2: scan things with the lens to meet six forms, name them on new pictures, then find several in one thing. */
-export function ScanActivity({ saved: savedProp, onSave = saveSaved }: ScanActivityProps) {
+export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }: ScanActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(scanReducer, undefined, () => initialScanState(opened.scan))
+  const [state, rawDispatch] = useReducer(scanReducer, undefined, () => openOnStep(initialScanState(opened.scan), scanReducer, STEPS, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.scan.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

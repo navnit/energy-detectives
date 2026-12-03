@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { AgainIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { useSettling } from '../ui/settle'
@@ -18,14 +19,16 @@ const SIDES: Side[] = ['a', 'b']
 const over = (b: { x: number; y: number; w: number; h: number }): CSSProperties => ({ left: b.x, top: b.y, width: b.w, height: b.h })
 
 interface FollowActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   saved?: Saved
   onSave?: (saved: Saved) => void
 }
 
 /** Level 4: watch something happen, then draw the arrow from where the energy came from to where it went. */
-export function FollowActivity({ saved: savedProp, onSave = saveSaved }: FollowActivityProps) {
+export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved }: FollowActivityProps) {
   const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(followReducer, undefined, () => initialFollowState(opened.follow))
+  const [state, rawDispatch] = useReducer(followReducer, undefined, () => openOnStep(initialFollowState(opened.follow), followReducer, STEP_ORDER, startStep))
   const [completedBefore, setCompletedBefore] = useState(opened.follow.completed)
   const [restarts, setRestarts] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)

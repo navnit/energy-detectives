@@ -35,7 +35,7 @@ The two Level 1 hunts share one screen (`EvidenceActivity`) and one set of rules
 
 Check new drawings in close-up, not at screen size (a 2x clipped screenshot of each object, idle and acting, with its label hidden): would a seven-year-old name it without the label? Many first drafts did not read as the thing they were meant to be (a banana drawn as a thin crescent, a sandwich as stacked planks, a stretched band as a dumbbell). Animations must move the way the real thing would: parts that move together are drawn from one frame-by-frame value (`usePlayback` in `src/ui/usePlayback.ts`: a catapult's band carries its stone, a ball rolls along a slope's surface, not through it), rolling things turn as they roll, and something inside a container is drawn back to front (container back, the thing, the water over it, the container's front edge). Check them as a strip of frames, not only the start and end. Label an object in a picture only where the guide or a button names it and the picture alone does not (`src/ui/SceneLabel.tsx`, plain text, never a pill).
 
-To add an activity: add its key and progress shape to `src/lib/storage.ts` (`Saved`, `ActivityKey`, `activityStatus`, validation in `loadSaved`), a route in `src/lib/route.ts` and `App.tsx`, an entry with `href` and `saved` in `ACTIVITIES` in `src/library/copy.ts`, its lines in `allVoiceLines()`, and a section in `scripts/playthrough.mjs`.
+To add an activity: add its key and progress shape to `src/lib/storage.ts` (`Saved`, `ActivityKey`, `activityStatus`, validation in `loadSaved`), its steps in `ACTIVITY_STEPS` (`src/lib/route.ts`), a route in `App.tsx` passing `startStep`, its step labels in `src/library/Lessons.tsx`, an entry with `href` and `saved` in `ACTIVITIES` in `src/library/copy.ts`, its lines in `allVoiceLines()`, and a section in `scripts/playthrough.mjs`.
 
 The Ramp Challenge in particular:
 
@@ -49,7 +49,7 @@ The Ramp Challenge in particular:
 
 **The stage.** `src/ui/Stage.tsx` draws everything at a fixed 1024×768 and scales it to fit the window. Modal dialogs (`src/ui/Dialog.tsx`, native `<dialog>`) render outside that transform, so they apply `--stage-scale` themselves.
 
-**Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. Each activity takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). The library opens on the level the child just came from, otherwise on the first level with an activity not yet done alone. Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library.
+**Progress.** `App.tsx` holds saved progress in memory and copies it to `localStorage`, so the library stays current even where storage is blocked. Each activity takes `saved`/`onSave` props (and loads by itself when rendered alone, as tests do). The library opens on the level the child just came from, otherwise on the first level with an activity not yet done alone. Teacher demo mode (`#/ramp/demo`) starts empty and saves nothing. Routes are hash-based (`src/lib/route.ts`); anything unknown is the library. Every step has its own address (`#/chain/fix`, from `ACTIVITY_STEPS`): the activity opens on that step through `openOnStep` (`src/ui/openOnStep.ts`), as if the step had been tapped, without "Welcome back". An unknown step opens the activity at its usual start. `#/lessons` (`src/library/Lessons.tsx`, opened from the Grown-ups panel) lists every step as a link for teachers. A new activity adds its steps to `ACTIVITY_STEPS`, its step labels to `Lessons.tsx`, and its `startStep` prop.
 
 **Voice.** Every line the guide can say has a recorded clip per voice in `public/voice/<voice>/`, named by a hash of the line's text, listed in `src/voice/manifest.json`. `src/lib/speech.ts` plays the clip and falls back to the browser's `speechSynthesis` for a line with no clip. Because lines are recorded, `guideLine` must only ever return a line from the fixed set in `allSpokenLines()` (`src/ramp/copy.ts`): nothing is generated at run time.
 
@@ -85,7 +85,7 @@ Science:
 
 Attention and accessibility (the user requires the design to work for children with ADHD):
 
-- Nothing is locked: every step can be opened at any time.
+- Nothing is locked: every step can be opened at any time. Steps are drawn as raised buttons, never as a flat progress bar, so they read as tappable.
 - One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback. Buttons never change places within a step; only the highlight may move.
 - The guide and its line sit in one row under the header on every step.
 - No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.

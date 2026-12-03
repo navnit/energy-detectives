@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved, Support } from '../lib/storage'
 import { ActivityHeader, GuideRow, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { useSettling } from '../ui/settle'
 import { AgainIcon, LensIcon } from '../ui/icons'
@@ -31,6 +32,8 @@ function doneSteps(tested: boolean, completed: boolean): Step[] {
 }
 
 interface RampActivityProps {
+  /** The step a link asked to open on, as in `#/chain/fix`. Left out, the usual start. */
+  startStep?: string
   /** Teacher demo: starts on hold, starts empty, and saves nothing. */
   demo?: boolean
   /** Progress so far. Left out, it is read from the browser's storage. */
@@ -39,14 +42,14 @@ interface RampActivityProps {
   onSave?: (saved: Saved) => void
 }
 
-export function RampActivity({ demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
+export function RampActivity({ startStep, demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
   const [opened] = useState(() => {
     const saved = savedProp ?? loadSaved()
     // A demo starts with no tries and saves nothing, but keeps how this device likes to read and move.
     return demo ? { ...DEFAULT_SAVED, readAloud: saved.readAloud, motion: saved.motion } : saved
   })
   const [state, rawDispatch] = useReducer(rampReducer, undefined, () =>
-    initialRampState({ tested: opened.ramp.tested, hold: demo }),
+    openOnStep(initialRampState({ tested: opened.ramp.tested, hold: demo }), rampReducer, STEPS, startStep),
   )
   // Completed now, or on an earlier visit: the notebook and the step pills remember both.
   const [completedBefore, setCompletedBefore] = useState(opened.ramp.completed)

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from './App'
+import { ACTIVITY_STEPS } from './lib/route'
 
 vi.mock('./ramp/useRun', async () => {
   const { useEffect } = await import('react')
@@ -234,4 +235,49 @@ test('Kitchen Clues opens from Level 1 and comes back to it', async () => {
   await follow('Back to the activity library')
   expect(await screen.findByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Practising with clues')
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Not tried yet')
+})
+
+// A teacher plans a lesson around one part of an activity, so every step has its own address.
+const STEP_LINKS = Object.entries(ACTIVITY_STEPS).flatMap(([activity, steps]) => steps.map((step, i) => [activity, step, i, steps.length] as const))
+
+test.each(STEP_LINKS)('#/%s/%s opens the activity on that step', async (activity, step, index, count) => {
+  window.location.hash = `#/${activity}/${step}`
+  render(<App />)
+  const steps = within(await screen.findByRole('list', { name: 'Steps' })).getAllByRole('button')
+  expect(steps).toHaveLength(count)
+  expect(steps[index]).toHaveAttribute('aria-current', 'step')
+})
+
+test('a step link opens on that step’s question, not "Welcome back", for a child who has been before', async () => {
+  window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, chain: { done: ['lamp'], completed: false, clean: false } }))
+  window.location.hash = '#/chain/fix'
+  render(<App />)
+  expect(await screen.findByText('This chain is in the wrong order. Tap two tiles to swap them, then check.')).toBeInTheDocument()
+})
+
+test('following another step link while in the activity opens that step', async () => {
+  window.location.hash = '#/chain/gap'
+  render(<App />)
+  await screen.findByText('One link is missing. Which energy goes in the gap?')
+  act(() => {
+    window.location.hash = '#/chain/branch'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  expect(await screen.findByText('The mixer gives out three things at once. Fill all three branches, then check.')).toBeInTheDocument()
+})
+
+test('the lessons page lists every step of every activity as a link, and is reached from the grown-ups panel', async () => {
+  vi.useFakeTimers()
+  render(<App />)
+  fireEvent.pointerDown(screen.getByRole('button', { name: /^Grown-ups/ }))
+  act(() => vi.advanceTimersByTime(1500))
+  expect(screen.getByRole('link', { name: 'Open lesson links' })).toHaveAttribute('href', '#/lessons')
+  vi.useRealTimers()
+  act(() => {
+    window.location.hash = '#/lessons'
+    window.dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  const chain = await screen.findByRole('list', { name: 'Chain Builder' })
+  expect(within(chain).getByRole('link', { name: '3 Fix it' })).toHaveAttribute('href', '#/chain/fix')
+  expect(screen.getAllByRole('link', { name: /^\d / })).toHaveLength(STEP_LINKS.length)
 })

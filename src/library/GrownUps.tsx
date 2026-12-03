@@ -182,6 +182,11 @@ export function GrownUps({ settings, onSettingsChange, voices, voice, onVoiceCha
               </ChunkyButton>
               <p className="dialog__note">{copy.demoAbout}</p>
             </section>
+            <section className="setting">
+              <h3>{copy.lessons}</h3>
+              <ChunkyButton href="#/lessons">{copy.lessonsOpen}</ChunkyButton>
+              <p className="dialog__note">{copy.lessonsAbout}</p>
+            </section>
             <NewStudent onReset={onReset} />
           </div>
         </Dialog>

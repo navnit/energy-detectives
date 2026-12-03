@@ -411,3 +411,57 @@
   flex-wrap: wrap;
   gap: 4px 20px;
 }
+
+/* Lesson links: one row per activity, its steps as links. */
+.lessons .library__header {
+  gap: 14px;
+}
+
+.lessons__body {
+  padding: 14px 28px 0;
+}
+
+.lessons__about {
+  margin: 0 0 10px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.lessons__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lessons__row {
+  display: grid;
+  grid-template-columns: 74px 236px 1fr;
+  align-items: center;
+  min-height: 46px;
+}
+
+.lessons__level {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.lessons__title {
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.lessons__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.lessons__steps .pill {
+  height: 44px;
+  font-size: 16px;
+  text-decoration: none;
+}

@@ -59,6 +59,14 @@ export const STATUS_LABEL: Record<ActivityStatus, string> = {
   alone: 'Can do alone',
 }
 
+/** The lesson links page: one link to every step of every activity, for grown-ups planning a lesson. */
+export const LESSONS = {
+  title: 'Lesson links',
+  about: 'Each link opens an activity on that step. Progress saves for the student using this device.',
+  back: 'Back to the activity library',
+  level: (n: number) => `Level ${n}`,
+} as const
+
 export const LIBRARY = {
   title: 'Energy Detectives',
   heading: 'Activity library',
@@ -100,5 +108,8 @@ export const LIBRARY = {
     teacherDemo: 'Teacher demo',
     demo: 'Start teacher demo',
     demoAbout: 'For showing the Ramp Challenge to a class. It starts on hold and saves nothing.',
+    lessons: 'Lesson links',
+    lessonsOpen: 'Open lesson links',
+    lessonsAbout: 'Open one step of any activity straight away, for a lesson on that part.',
   },
 } as const
