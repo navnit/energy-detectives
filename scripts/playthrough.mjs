@@ -1631,7 +1631,8 @@ for (const reduce of [false, true]) {
   await h.targets('credits')
   await h.textSizes('credits')
   await h.link('Back to the activity library').click()
-  check(await page.getByRole('link', { name: 'Credits' }).isVisible(), 'the credits lead back to the library')
+  const back = await page.getByRole('link', { name: 'Credits' }).waitFor({ timeout: 2000 }).then(() => true, () => false)
+  check(back, 'the credits lead back to the library')
   await h.close()
 }
 
