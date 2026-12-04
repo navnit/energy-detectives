@@ -285,3 +285,13 @@ test('the lessons page lists every step of every activity as a link, and is reac
   expect(within(chain).getByRole('link', { name: '3 Fix it' })).toHaveAttribute('href', '#/chain/fix')
   expect(screen.getAllByRole('link', { name: /^\d / })).toHaveLength(STEP_LINKS.length)
 })
+
+test('the credits page names the maker, the fonts and the voices, with a way back', async () => {
+  window.location.hash = '#/credits'
+  render(<App />)
+  expect(await screen.findByText('Energy Detectives was made by Navnit.')).toBeInTheDocument()
+  expect(screen.getByText(/Baloo 2, by the Baloo 2 Project Authors/)).toBeInTheDocument()
+  expect(screen.getByText(/Atkinson Hyperlegible, by the Braille Institute/)).toBeInTheDocument()
+  expect(screen.getByText(/Qwen3-TTS/)).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Back to the activity library' })).toHaveAttribute('href', '#/')
+})

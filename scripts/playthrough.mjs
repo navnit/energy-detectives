@@ -1620,6 +1620,21 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 25. Credits ----------------------------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await h.link('Credits').click()
+  check(await h.sees('Energy Detectives was made by Navnit.'), 'the library opens the credits')
+  check(await h.sees('Atkinson Hyperlegible, by the Braille Institute of America. SIL Open Font License 1.1.'), 'the credits name the fonts and their licence')
+  await h.fits('credits')
+  await h.targets('credits')
+  await h.textSizes('credits')
+  await h.link('Back to the activity library').click()
+  check(await page.getByRole('link', { name: 'Credits' }).isVisible(), 'the credits lead back to the library')
+  await h.close()
+}
+
 // 15. Buttons stay put when Look closer becomes the next thing to do ------------------------------
 {
   const h = await open()

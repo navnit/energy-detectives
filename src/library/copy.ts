@@ -62,6 +62,38 @@ export const STATUS_LABEL: Record<ActivityStatus, string> = {
   alone: 'Can do alone',
 }
 
+/** Who and what made the game. The fonts' licence asks for them to be credited. */
+export const CREDITS = {
+  title: 'Credits',
+  link: 'Credits',
+  back: 'Back to the activity library',
+  madeBy: 'Energy Detectives was made by Navnit.',
+  sections: [
+    {
+      heading: 'Fonts',
+      lines: [
+        'Baloo 2, by the Baloo 2 Project Authors (EkType). SIL Open Font License 1.1.',
+        'Atkinson Hyperlegible, by the Braille Institute of America. SIL Open Font License 1.1.',
+      ],
+    },
+    {
+      heading: 'Voices',
+      lines: [
+        'Hazel, Bramble and Meera are made-up voices, not recordings of real people.',
+        'They were made with Qwen3-TTS by the Qwen team at Alibaba, run with mlx-audio, and every line was checked with Whisper by OpenAI.',
+      ],
+    },
+    {
+      heading: 'Pictures and sounds',
+      lines: ['Every picture was drawn for this game. The sounds are made in your browser as you play.'],
+    },
+    {
+      heading: 'Built with',
+      lines: ['React, Vite and TypeScript.'],
+    },
+  ],
+} as const
+
 /** The lesson links page: one link to every step of every activity, for grown-ups planning a lesson. */
 export const LESSONS = {
   title: 'Lesson links',

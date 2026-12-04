@@ -23,6 +23,7 @@ const isActivity = (name: string): name is ActivityScreen => Object.hasOwn(ACTIV
 export type Route =
   | { screen: 'library' }
   | { screen: 'lessons' }
+  | { screen: 'credits' }
   | { screen: 'ramp'; demo: boolean; step?: string }
   | { screen: Exclude<ActivityScreen, 'ramp'>; step?: string }
 
@@ -33,6 +34,7 @@ export type Route =
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#/, '').split('/').filter(Boolean)
   if (parts.length === 1 && parts[0] === 'lessons') return { screen: 'lessons' }
+  if (parts.length === 1 && parts[0] === 'credits') return { screen: 'credits' }
   const [name, part] = parts
   if (parts.length > 2 || name === undefined || !isActivity(name)) return { screen: 'library' }
   const step = part !== undefined && (ACTIVITY_STEPS[name] as readonly string[]).includes(part) ? { step: part } : {}

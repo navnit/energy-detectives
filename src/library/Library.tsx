@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { activityStatus } from '../lib/storage'
 import type { ActivityStatus, Saved } from '../lib/storage'
 import type { VoiceInfo } from '../voice/voices'
-import { ACTIVITIES, LEVELS, LIBRARY, STATUS_LABEL } from './copy'
+import { ACTIVITIES, CREDITS, LEVELS, LIBRARY, STATUS_LABEL } from './copy'
 import { GrownUps } from './GrownUps'
 import type { Settings } from './GrownUps'
 import './library.css'
@@ -104,6 +104,9 @@ export function Library({
           </ol>
           {/* Only while a level still has nothing in it: once all are built, it would not be true. */}
           {LEVELS.some((l) => !BUILT_LEVELS.includes(l.number)) && <p className="levels__note">{LIBRARY.levelsNote}</p>}
+          <a className="library__credits" href="#/credits">
+            {CREDITS.link}
+          </a>
         </nav>
 
         <main className="library__main">

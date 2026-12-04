@@ -472,3 +472,54 @@
   font-size: 15px;
   text-decoration: none;
 }
+
+/* Credits: the maker, then what made the game, two sections to a row. */
+.credits .library__header {
+  gap: 14px;
+}
+
+.credits__body {
+  padding: 22px 40px 0;
+}
+
+.credits__maker {
+  margin: 0 0 22px;
+  font-family: var(--font-title);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.credits__sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 40px;
+}
+
+.credits__section h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.credits__section p {
+  margin: 0 0 6px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* The way to the credits, under the levels: plain, and a full-size target. */
+.library__credits {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 10px 4px 0;
+  padding: 0 12px;
+  border: 2px solid var(--line-strong);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--edge);
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 16px;
+  font-weight: 700;
+}

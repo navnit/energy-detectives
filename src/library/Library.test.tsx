@@ -86,7 +86,8 @@ test('choosing Level 3 shows its activity and what is still to come there', asyn
 test('nothing in the library looks tappable unless it opens something', () => {
   // Dead ends cost attention: only built levels, their activities and the grown-ups button can be pressed.
   show()
-  expect(screen.getAllByRole('link')).toHaveLength(2)
+  // The two Level 1 hunts, and the credits.
+  expect(screen.getAllByRole('link')).toHaveLength(3)
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
     'Grown-ups· press and hold',
     '1Find the Evidence',
@@ -326,4 +327,10 @@ test('Level 8 opens on Spark Town', () => {
   fireEvent.click(level(/Power the Town/))
   expect(screen.getByText('Level 8 · Spark Town')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: /Spark Town/ })).toHaveAttribute('href', '#/town')
+})
+
+// The fonts' licence asks for credit, and the maker is named: the credits are one tap from the library.
+test('the library links to the credits, which name the maker, the fonts and the voices', () => {
+  show()
+  expect(screen.getByRole('link', { name: 'Credits' })).toHaveAttribute('href', '#/credits')
 })
