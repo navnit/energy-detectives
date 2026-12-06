@@ -94,8 +94,9 @@ describe('explain', () => {
   })
 })
 
-test('a returning child sees their last saved go in the lens', () => {
-  const s = run([{ type: 'goStep', step: 'lens' }], initialWindupState({ tried: [1, 3] }))
+test('a returning child sees their last saved go in the lens, in chronological order', () => {
+  const s = run([{ type: 'goStep', step: 'lens' }], initialWindupState({ tried: [3, 1] }))
+  expect(s.tried).toEqual([3, 1])
   expect(windupLine(s)).toBe(COPY.lens.line('wound'))
 })
 
@@ -112,4 +113,14 @@ test('answering Explain without trying every winding leaves the case open, and s
   ])
   expect(s.completed).toBe(false)
   expect(windupLine({ ...s, message: null })).toBe(COPY.explain.nearly)
+  // Trying one, two and three turns afterwards closes the case.
+  const go = (turns: number, first = false) => [
+    { type: 'goStep' as const, step: 'wind' as const },
+    ...Array.from({ length: turns }, () => ({ type: 'turnKey' as const })),
+    ...(first ? [{ type: 'predict' as const, guess: 'walk' as const }] : []),
+    { type: 'letGo' as const },
+    { type: 'walkEnded' as const },
+  ]
+  const done = run([...go(1, true), ...go(2), ...go(3)], s)
+  expect(done.completed).toBe(true)
 })

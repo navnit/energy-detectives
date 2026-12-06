@@ -90,3 +90,13 @@ test('the car cannot be pushed again while it is rolling, and steps wait for it 
   expect(s.step).toBe('roll')
   expect(s.running).toBe(true)
 })
+
+test('returning after closing welcomes the child back as done, and saved floors can still be pushed again', () => {
+  const done = initialCarState({ found: ['wheels', 'floor', 'sound'], rolled: true, counted: true, floors: true, completed: true })
+  expect(done.completed).toBe(true)
+  expect(carLine(done)).toBe(COPY.welcomeBackDone)
+  // Switching to step 3 clears "Welcome back" and still allows pushing both cars to watch again.
+  const atFloors = run([{ type: 'goStep', step: 'floors' }], done)
+  expect(carLine(atFloors)).not.toBe(COPY.welcomeBack)
+  expect(run([{ type: 'push' }], atFloors).running).toBe(true)
+})

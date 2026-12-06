@@ -29,8 +29,9 @@ export type FollowAction =
 
 export const caseOf = (state: Pick<FollowState, 'step' | 'index'>): CaseId => CASES[state.step][state.index]
 
-export function initialFollowState(saved: { solved?: CaseId[] } = {}): FollowState {
+export function initialFollowState(saved: { solved?: CaseId[]; completed?: boolean } = {}): FollowState {
   const solved = CASE_ORDER.filter((c) => saved.solved?.includes(c))
+  const completed = saved.completed === true || solved.length === CASE_ORDER.length
   // Open where the child got to: the first step with a case still to do.
   const step = STEP_ORDER.find((s) => CASES[s].some((c) => !solved.includes(c))) ?? 'new'
   const index = Math.max(CASES[step].findIndex((c) => !solved.includes(c)), 0)
@@ -44,8 +45,8 @@ export function initialFollowState(saved: { solved?: CaseId[] } = {}): FollowSta
     solved,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: solved.length > 0, wrongOnCase: 0 },
+    completed,
+    memory: { returning: solved.length > 0 || completed, wrongOnCase: 0 },
   }
 }
 
@@ -59,7 +60,7 @@ export function followReducer(state: FollowState, action: FollowAction): FollowS
     case 'goStep': {
       // A step opens on its first case still to do.
       const index = Math.max(CASES[action.step].findIndex((c) => !state.solved.includes(c)), 0)
-      return freshCase({ ...state, step: action.step, index })
+      return freshCase({ ...state, step: action.step, index, memory: acted })
     }
 
     case 'play': {
@@ -100,7 +101,9 @@ export function followReducer(state: FollowState, action: FollowAction): FollowS
     case 'nextCase': {
       if (!state.solved.includes(caseOf(state))) return state
       if (state.index < CASES[state.step].length - 1) return freshCase({ ...state, index: state.index + 1 })
-      const nextStep = STEP_ORDER[STEP_ORDER.indexOf(state.step) + 1]
+      const nextStep =
+        STEP_ORDER[STEP_ORDER.indexOf(state.step) + 1] ??
+        STEP_ORDER.find((s) => CASES[s].some((c) => !state.solved.includes(c)))
       if (!nextStep) return state
       return freshCase({ ...state, step: nextStep, index: Math.max(CASES[nextStep].findIndex((c) => !state.solved.includes(c)), 0) })
     }

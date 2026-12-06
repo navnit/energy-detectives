@@ -102,9 +102,10 @@ test('reset clears everything', () => {
   expect(run([{ type: 'reset' }], launched('lot'))).toEqual(initialLauncherState())
 })
 
-test('a returning child who launched before sees that launch in the lens', () => {
-  const s = run([{ type: 'goStep', step: 'lens' }], initialLauncherState({ tried: ['little', 'lot'] }))
-  expect(lensSquash(s)).toBe('lot')
+test('a returning child who launched before sees their last saved launch in the lens', () => {
+  const s = run([{ type: 'goStep', step: 'lens' }], initialLauncherState({ tried: ['lot', 'little'] }))
+  expect(s.tried).toEqual(['lot', 'little'])
+  expect(lensSquash(s)).toBe('little')
   expect(launcherLine(s)).toBe(COPY.lens.line('squashed'))
 })
 
@@ -118,6 +119,11 @@ test('the case closes only once every squash has been tried, and Explain says so
   }
   expect(s.completed).toBe(false)
   expect(launcherLine({ ...s, message: null })).toBe(COPY.explain.nearly)
+  // Going back and launching all three squashes closes the case.
+  for (const squash of ['little', 'more', 'lot'] as const) {
+    s = run([{ type: 'goStep', step: 'launch' }, { type: 'choose', squash }, { type: 'launch' }, { type: 'launchEnded' }], s)
+  }
+  expect(s.completed).toBe(true)
   const tried = initialLauncherState({ tried: ['little', 'more', 'lot'] })
   let t = launcherReducer(tried, { type: 'goStep', step: 'explain' })
   for (const q of QUESTION_ORDER) {

@@ -44,6 +44,7 @@ export function PredictPanel({ state, dispatch }: { state: RampState; dispatch: 
         ) : (
           <ChunkyButton
             size="big"
+            className="let-go"
             variant={lookCloserFirst ? undefined : 'primary'}
             disabled={state.chosen === null}
             onClick={() => dispatch({ type: 'release' })}
@@ -55,6 +56,7 @@ export function PredictPanel({ state, dispatch }: { state: RampState; dispatch: 
         {triedAll && (
           <ChunkyButton
             size="big"
+            className="look-closer"
             variant={lookCloserFirst ? 'primary' : undefined}
             onClick={() => dispatch({ type: 'goStep', step: 'lens' })}
           >

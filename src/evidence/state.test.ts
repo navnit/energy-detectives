@@ -191,6 +191,20 @@ test('reset forgets everything', () => {
   expect(evidenceReducer(run([...allTried, ...answer('moving')]), { type: 'reset' })).toEqual(initialEvidenceState())
 })
 
+test('finishing Find it after answering Say it closes the case', () => {
+  // A child who answers Say it from a lesson link and then goes back to find the five clues must not get stuck.
+  let s = run(answer('does'), atSay())
+  expect(s.completed).toBe(false)
+  s = run(
+    [
+      { type: 'goStep', step: 'find' },
+      ...(['roundabout', 'lamp', 'radio', 'mug', 'trampoline'] as const).map((spot) => ({ type: 'tapSpot' as const, spot })),
+    ],
+    s,
+  )
+  expect(s.completed).toBe(true)
+})
+
 test('every line the guide can say in this activity is in the list that gets recorded', () => {
   const lines = settingLines(PLAYGROUND_COPY)
   expect(new Set(lines).size).toBe(lines.length)

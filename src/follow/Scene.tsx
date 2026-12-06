@@ -102,7 +102,7 @@ function Picked({ box, words }: { box: Box; words: { from: string } }) {
   return (
     <g data-part="picked">
       <rect x={box.x - 8} y={box.y - 8} width={box.w + 16} height={box.h + 16} rx="16" fill="none" stroke={INK} strokeWidth="4" strokeDasharray="10 7" />
-      <SceneLabel x={box.x + box.w / 2} y={box.y - 16} text={words.from} />
+      <SceneLabel x={box.x + box.w / 2} y={Math.max(22, box.y - 16)} text={words.from} />
     </g>
   )
 }
@@ -128,7 +128,7 @@ function Arrow({ from: p, to: q, colour = INK, wrong = false, blocks = false, la
         // Three blocks travel along the arrow once: the energy moving from one thing to the other.
         <g className="follow-travel" style={from(s.x - e.x, s.y - e.y)} data-part="travelling">
           {[-34, 0, 34].map((off) => (
-            <rect key={off} x={e.x - ux * 60 + uy * 0 - 15 + off * ux} y={e.y - uy * 60 - 10 + off * uy} width="30" height="20" rx="10" fill={colour} stroke={INK} strokeWidth="2.5" />
+            <rect key={off} x={e.x - ux * 60 - 15 + off * ux} y={e.y - uy * 60 - 10 + off * uy} width="30" height="20" rx="10" fill={colour} stroke={INK} strokeWidth="2.5" />
           ))}
         </g>
       )}
@@ -285,8 +285,8 @@ const DRAW: Record<CaseId, (played: boolean, names: { water: string; spoon: stri
       <path d="M780 140h150M780 190h150M780 240h150M780 290h150M780 340h150M830 90v50M880 140v50M830 190v50M880 240v50M830 290v50M880 340v60" {...line} stroke={MID} strokeWidth="3" />
       {played && (
         <g className="follow-fade">
-          <path d="M296 330L780 240V420L296 352Z" fill="#FFFFFF" opacity="0.8" />
-          <ellipse cx="790" cy="330" rx="16" ry="80" fill="#FFFFFF" stroke={INK} strokeWidth="3" strokeDasharray="6 6" />
+          <path d="M296 330L780 240V400L296 352Z" fill="#FFFFFF" opacity="0.8" />
+          <ellipse cx="790" cy="320" rx="16" ry="74" fill="#FFFFFF" stroke={INK} strokeWidth="3" strokeDasharray="6 6" />
         </g>
       )}
       {/* A torch lying on a little stand, pointing at the wall */}

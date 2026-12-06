@@ -54,12 +54,12 @@ export function TokensActivity({ startStep, saved: savedProp, onSave = saveSaved
       fan: QUESTIONS.fan.every((q) => state.answered.includes(q)),
       fans: QUESTIONS.fans.every((q) => state.answered.includes(q)),
       completed: state.completed || before.tokens.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.tokens.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.tokens.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.tokens)) return
     latest.current = { ...before, tokens: progress }
     onSave(latest.current)
-  }, [onSave, state.watched, state.answered, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.watched, state.answered, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'tokens')
@@ -246,7 +246,7 @@ function TwoFans({ state, dispatch, t }: StepProps & { t: number }) {
   return (
     <>
       <div className="activity__scene">
-        <FansScene t={shownTime(state.running, t, state.fansRan)} running={state.running} plans={FAN_PLAN} names={COPY.fans.name} label={COPY.fans.scene} boxLabel={FAN_BOXES} />
+        <FansScene t={shownTime(state.running, t, state.fansRan)} running={state.running} plans={FAN_PLAN} names={COPY.fans.name} label={COPY.fans.scene} boxLabel={FAN_BOXES} model={COPY.model} />
         <div className="tokens-card tokens-card--fans" role="group" aria-label={COPY.fans.questionsLabel}>
           {QUESTIONS.fans.map((q, i) => (
             <Question key={q} state={state} dispatch={dispatch} q={q} ready={state.fansRan && QUESTIONS.fans.slice(0, i).every((p) => state.answered.includes(p))} />

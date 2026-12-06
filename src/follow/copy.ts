@@ -85,7 +85,7 @@ export const COPY = {
 /** What the guide says now: feedback if there is some, otherwise what to do next in this case. */
 export function followLine(state: FollowState): string {
   if (state.message !== null) return state.message
-  if (state.solved.length === CASE_ORDER.length && state.step === 'new') return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
+  if (state.solved.length === CASE_ORDER.length) return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
   const c = CASES[state.step][state.index]
   if (state.solved.includes(c)) return COPY.right(c)
   if (state.memory.returning) return COPY.welcomeBack

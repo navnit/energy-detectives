@@ -61,6 +61,12 @@ const USE_NOT_WANTED: Partial<Record<EnergyForm, string>> = {
   kinetic: 'Think about the job. What do you want this machine to give you?',
   light: 'Think about the job. What do you want this machine to give you?',
 }
+/** Unwanted outputs each machine really produces, so we never tell a child a lamp makes sound. */
+const ACTUALLY_HAPPENS: Record<UseId, EnergyForm[]> = {
+  fan: ['sound', 'thermal'],
+  lamp: ['thermal'],
+  speaker: ['thermal'],
+}
 
 const SCENE_ASK = 'Is this a transfer, a change of form, or both?'
 const SCENE_RIGHT: Record<SceneId, string> = {
@@ -84,7 +90,10 @@ export const COPY = {
     job === 'charge' && machine === 'lamp' ? LAMP_BACKWARDS : job === 'charge' && machine === 'fan' ? FAN_NEEDS_ELECTRICITY : MACHINE_DOES[machine],
   wantAsk: (use: UseId) => USE_ASK[use],
   wantRight: (use: UseId) => USE_RIGHT[use],
-  wantNot: (form: EnergyForm) => USE_NOT_WANTED[form] ?? USE_NOT_WANTED.kinetic!,
+  wantNot: (form: EnergyForm, use?: UseId) =>
+    use !== undefined && !ACTUALLY_HAPPENS[use].includes(form)
+      ? USE_NOT_WANTED.kinetic!
+      : (USE_NOT_WANTED[form] ?? USE_NOT_WANTED.kinetic!),
   sceneAsk: SCENE_ASK,
   sceneRight: (scene: SceneId) => SCENE_RIGHT[scene],
   sceneHint: (scene: SceneId) => SCENE_HINT[scene],
@@ -111,7 +120,7 @@ export const COPY = {
 export function shiftLine(state: ShiftState): string {
   if (state.message !== null) return state.message
   const round = ROUNDS[state.step][state.index]
-  if (state.completed && state.step === 'which') return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
+  if (state.completed) return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
   if (state.memory.returning) return COPY.welcomeBack
   if (state.step === 'machine') return COPY.jobAsk(round as JobId)
   if (state.step === 'main') return COPY.wantAsk(round as UseId)

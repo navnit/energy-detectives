@@ -81,7 +81,7 @@ export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const line = fuelLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.eaten ?? ''}|${state.chain.running.length}`, restarts)
 
   const doneSteps: Step[] = []
   if (state.tried.length > 0) doneSteps.push('fuel')
@@ -178,14 +178,15 @@ function Fuel({ state, dispatch, dashX }: StepProps & { dashX: number | null }) 
 }
 
 function Lens({ state, dispatch }: StepProps) {
-  const food = state.eaten ?? state.tried[state.tried.length - 1] ?? null
+  // Only show a snack that has actually been run: never reveal results before the child has seen them.
+  const food = state.tried.length === 0 ? null : state.eaten && state.tried.includes(state.eaten) ? state.eaten : state.tried[state.tried.length - 1]
   return (
     <>
       <div className="activity__scene">
         <ParkScene
           eaten={food !== null && state.moment !== 'food' ? food : null}
           x={lensX(state.moment)}
-          running={false}
+          running={food !== null && state.moment === 'running'}
           warm={state.moment === 'tree'}
           label={food ? COPY.lens.sceneLabel(state.moment) : COPY.lens.notRun}
           treeLabel={COPY.fuel.tree}
@@ -306,26 +307,28 @@ function ChainSpaces({ state, dispatch, caption }: StepProps & { caption: boolea
         <p id={foodId} className="story__label">
           {SPACE_LABEL.food}
         </p>
-        <button
-          type="button"
-          className={`space${chain.food ? ' space--filled' : ''}${state.armed === 'food' ? ' space--armed' : ''}${mark('food') ? ' space--wrong' : ''}`}
-          aria-labelledby={foodId}
-          disabled={done}
-          onClick={() => {
-            if (chain.food) dispatch({ type: 'takeOutTile', space: 'food', tile: chain.food })
-            dispatch({ type: 'arm', space: 'food' })
-          }}
-        >
-          <span className="space__content">
-            {chain.food ? <EnergyTile info={tileInfo(chain.food)} caption={caption} /> : COPY.explain.emptyFood}
-            {mark('food') && <span className="mark mark--wrong">{COPY.explain.tryAnother}</span>}
-            {done && (
-              <span className="mark mark--right">
-                <TickIcon />
-              </span>
-            )}
-          </span>
-        </button>
+        <div role="group" aria-labelledby={foodId}>
+          <button
+            type="button"
+            className={`space${chain.food ? ' space--filled' : ''}${state.armed === 'food' ? ' space--armed' : ''}${mark('food') ? ' space--wrong' : ''}`}
+            disabled={done}
+            onClick={() => {
+              if (chain.food) dispatch({ type: 'takeOutTile', space: 'food', tile: chain.food })
+              dispatch({ type: 'arm', space: 'food' })
+            }}
+          >
+            <span className="visually-hidden">{SPACE_LABEL.food}: </span>
+            <span className="space__content">
+              {chain.food ? <EnergyTile info={tileInfo(chain.food)} caption={caption} /> : COPY.explain.emptyFood}
+              {mark('food') && <span className="mark mark--wrong">{COPY.explain.tryAnother}</span>}
+              {done && (
+                <span className="mark mark--right">
+                  <TickIcon />
+                </span>
+              )}
+            </span>
+          </button>
+        </div>
       </div>
       <div className="story__arrow chain__arrow" aria-hidden="true" style={{ gridColumn: 2 }}>
         <ArrowIcon />

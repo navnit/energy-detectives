@@ -58,12 +58,12 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
     const progress = {
       solved: state.solved,
       completed: state.completed || before.follow.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.follow.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.follow.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.follow)) return
     latest.current = { ...before, follow: progress }
     onSave(latest.current)
-  }, [onSave, state.solved, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.solved, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'follow')
@@ -79,9 +79,8 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
   const guideWords = useFocusOnGuide(`${state.step}|${state.index}`, screenKey, restarts)
 
   const cases = CASES[state.step]
-  const lastStep = state.step === STEP_ORDER[STEP_ORDER.length - 1]
   const lastHere = state.index === cases.length - 1
-  const closed = state.solved.length === CASE_ORDER.length && lastStep
+  const closed = state.solved.length === CASE_ORDER.length
   const doneSteps = STEP_ORDER.filter((s) => CASES[s].every((x) => state.solved.includes(x)))
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, screenKey)
@@ -152,7 +151,7 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
               {COPY.backToLibrary}
             </ChunkyButton>
           ) : (
-            <ChunkyButton size="big" className="follow-next" variant="primary" disabled={!solved || (lastStep && lastHere)} onClick={() => dispatch({ type: 'nextCase' })}>
+            <ChunkyButton size="big" className="follow-next" variant="primary" disabled={!solved || closed} onClick={() => dispatch({ type: 'nextCase' })}>
               {lastHere ? COPY.next : COPY.nextCase}
               <NextIcon />
             </ChunkyButton>

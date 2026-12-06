@@ -11,7 +11,7 @@ import { useSoundCues } from '../ui/useSoundCues'
 import { tileInfo } from '../ui/tiles'
 import { shiftCues } from './sounds'
 import { COPY, KIND_LABEL, MACHINE_LABEL, SCENE_LABEL, STEP_LABEL, shiftLine } from './copy'
-import { ALL_ROUNDS, JOB, KIND_ORDER, ROUNDS, STEP_ORDER, USE } from './model'
+import { ALL_ROUNDS, JOB, KIND_ORDER, MACHINE_IN, ROUNDS, SCENE_KIND, STEP_ORDER, USE } from './model'
 import type { JobId, MachineId, SceneId, UseId } from './model'
 import { MachinePicture, ScenePicture } from './Scenes'
 import './shift.css'
@@ -56,12 +56,12 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
     const progress = {
       done: state.done,
       completed: state.completed || before.shift.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.shift.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.shift.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.shift)) return
     latest.current = { ...before, shift: progress }
     onSave(latest.current)
-  }, [onSave, state.done, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.done, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'shift')
@@ -79,9 +79,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
   useFocusStaysIn(bottom, screenKey)
 
   const rounds = ROUNDS[state.step]
-  const lastStep = state.step === STEP_ORDER[STEP_ORDER.length - 1]
-  const last = lastStep && state.index === rounds.length - 1
-  const closed = state.done.length === ALL_ROUNDS.length && lastStep
+  const closed = state.done.length === ALL_ROUNDS.length
   const doneSteps = STEP_ORDER.filter((s) => ROUNDS[s].every((r) => state.done.includes(`${s}:${r}` as typeof key)))
 
   return (
@@ -97,7 +95,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
       <div className="explain explain--shift">
-        <p className="name__count">{COPY.count(state.index + 1, rounds.length)}</p>
+        {!closed && <p className="name__count">{COPY.count(state.index + 1, rounds.length)}</p>}
         {closed ? (
           <div className="done" data-testid="done">
             <span className="done__stamp" aria-hidden="true">
@@ -124,7 +122,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
               {COPY.backToLibrary}
             </ChunkyButton>
           ) : (
-            <ChunkyButton size="big" variant="primary" className="shift-next" disabled={!answered || last} onClick={() => dispatch({ type: 'next' })}>
+            <ChunkyButton size="big" variant="primary" className="shift-next" disabled={!answered || closed} onClick={() => dispatch({ type: 'next' })}>
               {COPY.next}
               <NextIcon />
             </ChunkyButton>
@@ -182,7 +180,8 @@ function PickMachine({ state, dispatch, caption, answered }: PartProps & { capti
       </div>
       <div role="group" aria-label={COPY.machinesLabel} className="shift-machines">
         {choices.map((m: MachineId) => {
-          const running = state.picked === m
+          // A machine only runs when it is given the kind of energy it takes (a fan will not run on sunlight).
+          const running = state.picked === m && MACHINE_IN[m] === input
           const isWrong = state.wrong.includes(m)
           return (
             <div key={m} className="tray__slot">
@@ -240,14 +239,22 @@ function TransferOrChange({ state, dispatch, answered }: PartProps) {
       <ScenePicture id={scene} label={SCENE_LABEL[scene]} />
       <p className="name__question">{COPY.sceneAsk}</p>
       <div role="group" aria-label={COPY.answersLabel} className="shift-kinds">
-        {KIND_ORDER.map((k) => (
-          <div key={k} className="tray__slot">
-            <button type="button" className="answer" disabled={answered} aria-pressed={state.picked === k && answered} onClick={() => dispatch({ type: 'pick', value: k })}>
-              <span>{KIND_LABEL[k]}</span>
-            </button>
-            {state.wrong.includes(k) && <span className="mark mark--wrong">{COPY.notThis}</span>}
-          </div>
-        ))}
+        {KIND_ORDER.map((k) => {
+          const right = answered && k === SCENE_KIND[scene]
+          return (
+            <div key={k} className="tray__slot">
+              <button type="button" className="answer" disabled={answered} aria-pressed={answered ? right : state.picked === k} onClick={() => dispatch({ type: 'pick', value: k })}>
+                <span>{KIND_LABEL[k]}</span>
+              </button>
+              {state.wrong.includes(k) && <span className="mark mark--wrong">{COPY.notThis}</span>}
+              {right && (
+                <span className="mark mark--right">
+                  <TickIcon />
+                </span>
+              )}
+            </div>
+          )
+        })}
       </div>
     </>
   )

@@ -157,7 +157,8 @@ export function rampReducer(state: RampState, action: RampAction): RampState {
     case 'runEnded': {
       if (!state.running || state.lastRun === null) return state
       const tested = state.tested.includes(state.lastRun) ? state.tested : [...state.tested, state.lastRun]
-      return { ...state, running: false, tested }
+      const completed = state.completed || (state.why.checked === 'right' && experimentDone({ tested }))
+      return { ...state, running: false, tested, completed }
     }
 
     case 'watchAgain':

@@ -43,8 +43,9 @@ function enter(state: ChainState, round: RoundId): ChainState {
   }
 }
 
-export function initialChainState(saved: { done?: RoundId[] } = {}): ChainState {
+export function initialChainState(saved: { done?: RoundId[]; completed?: boolean } = {}): ChainState {
   const done = ROUND_ORDER.filter((r) => saved.done?.includes(r))
+  const completed = saved.completed === true || done.length === ROUND_ORDER.length
   const step = STEP_ORDER.find((s) => ROUNDS[s].some((r) => !done.includes(r))) ?? 'branch'
   const base: ChainState = {
     step,
@@ -55,8 +56,8 @@ export function initialChainState(saved: { done?: RoundId[] } = {}): ChainState 
     wrongAt: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: done.length > 0 },
+    completed,
+    memory: { returning: done.length > 0 || completed },
   }
   return enter(base, openRound(step, done))
 }
@@ -87,7 +88,7 @@ export function chainReducer(state: ChainState, action: ChainAction): ChainState
   const step = ROUND[state.round].step
   switch (action.type) {
     case 'goStep':
-      return enter(state, openRound(action.step, state.done))
+      return enter({ ...state, memory: { returning: false } }, openRound(action.step, state.done))
 
     case 'place': {
       if (solved || step === 'fix') return state
@@ -127,7 +128,7 @@ export function chainReducer(state: ChainState, action: ChainAction): ChainState
     case 'next': {
       if (!solved) return state
       const at = ROUND_ORDER.indexOf(state.round)
-      const nextRound = ROUND_ORDER[at + 1]
+      const nextRound = ROUND_ORDER[at + 1] ?? ROUND_ORDER.find((r) => !state.done.includes(r))
       if (!nextRound) return state
       return enter(state, nextRound)
     }

@@ -77,3 +77,11 @@ test('nothing else happens while something is playing', () => {
   expect(s.step).toBe('slow')
   expect(s.caseAt).toBe(0)
 })
+
+test('returning after closing welcomes the child back as done, and tapping another step clears Welcome back', () => {
+  const done = initialTokensState({ watched: ['swing', 'bell', 'ball'], fan: true, fans: true, completed: true })
+  expect(done.completed).toBe(true)
+  expect(tokensLine(done)).toBe(COPY.welcomeBackDone)
+  const atFan = run([{ type: 'goStep', step: 'fan' }], done)
+  expect(tokensLine(atFan)).not.toBe(COPY.welcomeBack)
+})

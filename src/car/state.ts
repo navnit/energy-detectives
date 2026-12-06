@@ -11,6 +11,7 @@ export interface CarSaved {
   counted?: boolean
   /** Step 3's question answered. */
   floors?: boolean
+  completed?: boolean
 }
 
 export interface CarState {
@@ -47,8 +48,9 @@ export type CarAction =
 
 export function initialCarState(saved: CarSaved = {}): CarState {
   const found = CLUE_ORDER.filter((c) => saved.found?.includes(c))
-  const answered: QuestionId[] = [...(saved.counted ? QUESTIONS.tokens : []), ...(saved.floors ? QUESTIONS.floors : [])]
-  const done: Record<Step, boolean> = { roll: found.length === CLUE_ORDER.length, tokens: saved.counted === true, floors: saved.floors === true, explain: false }
+  const completed = saved.completed === true
+  const answered: QuestionId[] = [...(saved.counted ? QUESTIONS.tokens : []), ...(saved.floors ? QUESTIONS.floors : []), ...(completed ? QUESTIONS.explain : [])]
+  const done: Record<Step, boolean> = { roll: found.length === CLUE_ORDER.length, tokens: saved.counted === true, floors: saved.floors === true, explain: completed }
   return {
     step: STEP_ORDER.find((s) => !done[s]) ?? 'explain',
     running: false,
@@ -58,12 +60,12 @@ export function initialCarState(saved: CarSaved = {}): CarState {
     guess: null,
     compared: saved.floors === true,
     answered,
-    explainAt: 0,
+    explainAt: completed ? QUESTIONS.explain.length - 1 : 0,
     wrong: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: found.length > 0 || saved.rolled === true || answered.length > 0, wrongOnQuestion: 0 },
+    completed,
+    memory: { returning: found.length > 0 || saved.rolled === true || answered.length > 0 || completed, wrongOnQuestion: 0 },
   }
 }
 
@@ -83,10 +85,10 @@ export function carReducer(state: CarState, action: CarAction): CarState {
   switch (action.type) {
     case 'goStep':
       if (state.running) return state
-      return { ...state, step: action.step, wrong: null, message: null }
+      return { ...state, step: action.step, wrong: null, message: null, memory: { ...state.memory, returning: false } }
 
     case 'push':
-      if (state.running || state.step === 'explain' || (state.step === 'floors' && state.guess === null)) return state
+      if (state.running || state.step === 'explain' || (state.step === 'floors' && state.guess === null && !state.compared)) return state
       return { ...state, running: true, wrong: null, message: null, memory: { ...state.memory, returning: false } }
 
     case 'rollEnded':

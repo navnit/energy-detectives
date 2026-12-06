@@ -58,6 +58,16 @@ test('the lens counts the same blocks at each moment of the launch', () => {
   expect(guide()).toHaveTextContent(COPY.lens.line('stopped'))
 })
 
+test('the lens lets a child switch between tested squashes to count blocks for each', () => {
+  show({ ...DEFAULT_SAVED, launcher: { tried: ['little', 'lot'], completed: false, clean: false } })
+  fireEvent.click(step(/Look closer/))
+  expect(screen.getByTestId('blocks-squashed').querySelectorAll('[data-block=stored]')).toHaveLength(3)
+  const switcher = within(screen.getByRole('group', { name: COPY.launch.chooseLabel }))
+  expect(switcher.getByRole('button', { name: 'More' })).toBeDisabled()
+  fireEvent.click(switcher.getByRole('button', { name: 'A little' }))
+  expect(screen.getByTestId('blocks-squashed').querySelectorAll('[data-block=stored]')).toHaveLength(1)
+})
+
 test('before any launch, the lens asks for one and has no blocks', () => {
   show()
   fireEvent.click(step(/Look closer/))

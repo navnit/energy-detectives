@@ -45,8 +45,8 @@ export interface Box {
 
 /** Where each still thing stands on the bench, in scene units (stage pixels). */
 export const STORED_BOX: Record<StoredId, Box> = {
-  ball: { x: 30, y: 196, w: 230, h: 204 },
-  band: { x: 240, y: 256, w: 260, h: 144 },
+  ball: { x: 24, y: 196, w: 248, h: 204 },
+  band: { x: 276, y: 256, w: 226, h: 144 },
   battery: { x: 510, y: 320, w: 270, h: 80 },
   banana: { x: 792, y: 262, w: 226, h: 138 },
 }
@@ -74,7 +74,7 @@ export function ReleaseScene({ released, plays, label, calm = false }: ReleasePr
         <BallOnSlope done={done('ball')} moving={moving('ball')} calm={calm} />
       </g>
       {/* Drawn larger than life, scaled about the foot of each set-up, so small parts read. */}
-      <g key={`band${plays.band}`} transform="translate(395 400) scale(1.4) translate(-395 -400)">
+      <g key={`band${plays.band}`} transform="translate(409 400) scale(1.4) translate(-395 -400)">
         <BandAndCar done={done('band')} moving={moving('band')} calm={calm} />
       </g>
       <g key={`battery${plays.battery}`} transform="translate(645 400) scale(1.15) translate(-645 -400)">
@@ -89,11 +89,11 @@ export function ReleaseScene({ released, plays, label, calm = false }: ReleasePr
 
 /** The ball's path: along the top of the block, down the slope's surface, and a little way along the bench. */
 const BALL_PATH = [
-  { x: 80, y: 228 },
-  { x: 112, y: 228 },
-  { x: 122, y: 233 },
-  { x: 258, y: 389 },
-  { x: 300, y: 384 },
+  { x: 66, y: 228 },
+  { x: 96, y: 228 },
+  { x: 106, y: 234 },
+  { x: 231, y: 384 },
+  { x: 254, y: 384 },
 ]
 const BALL_R = 16
 
@@ -105,7 +105,7 @@ function BallOnSlope({ done, moving, calm }: { done: boolean; moving: boolean; c
   return (
     <g data-stored="ball" data-done={done}>
       {/* A tall block with a slope down to the bench */}
-      <path d="M44 400V244H110L246 400Z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M32 400V244H94L224 400Z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       {/* The ball, with a stripe so it can be seen to roll */}
       <g transform={`translate(${at.x} ${at.y}) rotate(${turn})`} data-part="ball">
         <circle r={BALL_R} fill={wash('gravitational', done)} stroke={tint('gravitational', done)} strokeWidth="5" />
@@ -307,17 +307,25 @@ function ParticleBubble({ cx, cy, fast, on }: { cx: number; cy: number; fast: bo
   return (
     <g data-testid={fast ? 'particles-fast' : 'particles-slow'}>
       <circle cx={cx} cy={cy} r="44" fill="#FFFFFF" stroke={tint('thermal', on)} strokeWidth="4" />
-      {dots.map(([dx, dy], i) => (
-        <circle
-          key={i}
-          className={fast ? 'jig-fast' : 'jig-slow'}
-          style={{ animationDelay: `${-0.07 * i}s` }}
-          cx={cx + dx}
-          cy={cy + dy}
-          r="6"
-          fill={tint('thermal', on)}
-        />
-      ))}
+      {dots.map(([dx, dy], i) => {
+        const x = cx + dx
+        const y = cy + dy
+        // Static motion marks keep warm particles reading fast and cool particles reading slow even under Calm.
+        const marks = fast ? `M${x + 9} ${y - 6}q4 6 0 12M${x - 9} ${y - 6}q-4 6 0 12` : `M${x + 9} ${y - 4}q3 4 0 8`
+        return (
+          <g key={i}>
+            <path d={marks} fill="none" stroke={tint('thermal', on)} strokeWidth="1.8" strokeLinecap="round" strokeOpacity="0.75" />
+            <circle
+              className={fast ? 'jig-fast' : 'jig-slow'}
+              style={{ animationDelay: `${-0.07 * i}s` }}
+              cx={x}
+              cy={y}
+              r="6"
+              fill={tint('thermal', on)}
+            />
+          </g>
+        )
+      })}
     </g>
   )
 }

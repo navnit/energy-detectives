@@ -48,12 +48,12 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
     const progress = {
       done: state.done,
       completed: state.completed || before.chain.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.chain.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.chain.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.chain)) return
     latest.current = { ...before, chain: progress }
     onSave(latest.current)
-  }, [onSave, state.done, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.done, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'chain')
@@ -72,8 +72,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
 
   const r = ROUND[state.round]
   const rounds = ROUNDS[state.step]
-  const last = state.round === ROUND_ORDER[ROUND_ORDER.length - 1]
-  const closed = state.done.length === ROUND_ORDER.length && last
+  const closed = state.done.length === ROUND_ORDER.length
   const doneSteps = STEP_ORDER.filter((s) => ROUNDS[s].every((x) => state.done.includes(x)))
   const usesTray = !closed && r.step !== 'fix'
 
@@ -90,7 +89,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
       <div className="explain explain--chain">
-        <p className="name__count">{COPY.count(rounds.indexOf(state.round) + 1, rounds.length)}</p>
+        {!closed && <p className="name__count">{COPY.count(rounds.indexOf(state.round) + 1, rounds.length)}</p>}
         {closed ? (
           <div className="done" data-testid="done">
             <span className="done__stamp" aria-hidden="true">
@@ -136,7 +135,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
               {COPY.backToLibrary}
             </ChunkyButton>
           ) : solved || r.step === 'gap' ? (
-            <ChunkyButton size="big" variant="primary" className="chain-next" disabled={!solved || last} onClick={() => dispatch({ type: 'next' })}>
+            <ChunkyButton size="big" variant="primary" className="chain-next" disabled={!solved || closed} onClick={() => dispatch({ type: 'next' })}>
               {COPY.next}
               <NextIcon />
             </ChunkyButton>
@@ -192,7 +191,7 @@ function ChainRow({ state, dispatch, caption }: { state: ChainState; dispatch: (
         key={i}
         type="button"
         className={`space chain-space${f ? ' space--filled' : ''}${state.aimed === i && r.step !== 'fix' ? ' space--armed' : ''}${wrong ? ' space--wrong' : ''}${picked ? ' chain-space--picked' : ''}${r.step === 'gap' && i === r.gap ? ' chain-space--gap' : ''}`}
-        aria-label={`${COPY.space(i + 1)}${f ? `: ${f}` : ''}${picked ? `, ${COPY.picked}` : ''}`}
+        aria-label={`${COPY.space(i + 1)}${f ? `: ${tileInfo(f).name}` : ''}${picked ? `, ${COPY.picked}` : ''}`}
         aria-pressed={r.step === 'fix' ? picked : undefined}
         disabled={solved || r.step === 'gap'}
         onClick={() => dispatch({ type: 'tapSpace', index: i })}

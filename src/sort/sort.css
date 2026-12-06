@@ -16,6 +16,11 @@
   gap: 12px;
 }
 
+/* Wide enough for the tick when selected, so choosing one never shifts the other. */
+.predictions .chunky {
+  min-width: 244px;
+}
+
 /* Something let go travels from where it was to where it is drawn, once, then rests. */
 @keyframes from-start {
   from { transform: translate(var(--from-x), var(--from-y)); }

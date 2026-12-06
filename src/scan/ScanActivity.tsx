@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'rea
 import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -336,26 +336,28 @@ function FindAll({
               <p id={inLabel} className="story__label">
                 {COPY.all.goesIn}
               </p>
-              <button
-                type="button"
-                className={`space${placed.in ? ' space--filled' : ''}${state.armed === 'in' ? ' space--armed' : ''}${wrongIn ? ' space--wrong' : ''}`}
-                aria-labelledby={inLabel}
-                disabled={solvedHere}
-                onClick={() => {
-                  if (placed.in) dispatch({ type: 'takeOut', slot: 'in', form: placed.in })
-                  dispatch({ type: 'arm', slot: 'in' })
-                }}
-              >
-                <span className="space__content">
-                  {placed.in ? <EnergyTile info={tileInfo(placed.in)} caption={caption} /> : COPY.all.emptyIn}
-                  {wrongIn && <span className="mark mark--wrong">{COPY.all.tryAnother}</span>}
-                  {solvedHere && (
-                    <span className="mark mark--right">
-                      <TickIcon />
-                    </span>
-                  )}
-                </span>
-              </button>
+              <div role="group" aria-labelledby={inLabel}>
+                <button
+                  type="button"
+                  className={`space${placed.in ? ' space--filled' : ''}${state.armed === 'in' ? ' space--armed' : ''}${wrongIn ? ' space--wrong' : ''}`}
+                  disabled={solvedHere}
+                  onClick={() => {
+                    if (placed.in) dispatch({ type: 'takeOut', slot: 'in', form: placed.in })
+                    dispatch({ type: 'arm', slot: 'in' })
+                  }}
+                >
+                  <span className="visually-hidden">{COPY.all.goesIn}: </span>
+                  <span className="space__content">
+                    {placed.in ? <EnergyTile info={tileInfo(placed.in)} caption={caption} /> : COPY.all.emptyIn}
+                    {wrongIn && <span className="mark mark--wrong">{COPY.all.tryAnother}</span>}
+                    {solvedHere && (
+                      <span className="mark mark--right">
+                        <TickIcon />
+                      </span>
+                    )}
+                  </span>
+                </button>
+              </div>
             </div>
             <div className="story__arrow find-all__arrow" aria-hidden="true">
               <ArrowIcon />
@@ -401,7 +403,7 @@ function FindAll({
               </div>
             </div>
           </div>
-          {closed && (
+          {closed ? (
             <div className="done find-all__done" data-testid="done">
               <span className="done__stamp" aria-hidden="true">
                 <TickIcon />
@@ -411,6 +413,8 @@ function FindAll({
                 <p className="done__found">{COPY.all.doneFound}</p>
               </div>
             </div>
+          ) : (
+            allSolved && <NearlyNote text={COPY.all.nameFirst} />
           )}
         </div>
       </div>

@@ -27,8 +27,9 @@ function firstOpen(step: Step, done: readonly RoundKey[]): number {
   return Math.max(ROUNDS[step].findIndex((r) => !done.includes(`${step}:${r}` as RoundKey)), 0)
 }
 
-export function initialShiftState(saved: { done?: string[] } = {}): ShiftState {
+export function initialShiftState(saved: { done?: string[]; completed?: boolean } = {}): ShiftState {
   const done = ALL_ROUNDS.filter((r) => saved.done?.includes(r))
+  const completed = saved.completed === true || done.length === ALL_ROUNDS.length
   const step = STEP_ORDER.find((s) => ROUNDS[s].some((r) => !done.includes(`${s}:${r}` as RoundKey))) ?? 'which'
   return {
     step,
@@ -38,8 +39,8 @@ export function initialShiftState(saved: { done?: string[] } = {}): ShiftState {
     wrong: [],
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: done.length > 0 },
+    completed,
+    memory: { returning: done.length > 0 || completed },
   }
 }
 
@@ -52,7 +53,7 @@ function judge(state: ShiftState, value: string): { right: boolean; text: string
   }
   if (state.step === 'main') {
     const use = round as UseId
-    return value === USE[use].answer ? { right: true, text: COPY.wantRight(use) } : { right: false, text: COPY.wantNot(value as EnergyForm) }
+    return value === USE[use].answer ? { right: true, text: COPY.wantRight(use) } : { right: false, text: COPY.wantNot(value as EnergyForm, use) }
   }
   const scene = round as SceneId
   return value === SCENE_KIND[scene] ? { right: true, text: COPY.sceneRight(scene) } : { right: false, text: COPY.sceneHint(scene) }
@@ -61,7 +62,7 @@ function judge(state: ShiftState, value: string): { right: boolean; text: string
 export function shiftReducer(state: ShiftState, action: ShiftAction): ShiftState {
   switch (action.type) {
     case 'goStep':
-      return { ...state, step: action.step, index: firstOpen(action.step, state.done), picked: null, wrong: [], message: null }
+      return { ...state, step: action.step, index: firstOpen(action.step, state.done), picked: null, wrong: [], message: null, memory: { returning: false } }
 
     case 'pick': {
       const key = roundKey(state)
@@ -85,7 +86,9 @@ export function shiftReducer(state: ShiftState, action: ShiftAction): ShiftState
     case 'next': {
       if (!state.done.includes(roundKey(state))) return state
       if (state.index < ROUNDS[state.step].length - 1) return { ...state, index: state.index + 1, picked: null, wrong: [], message: null }
-      const nextStep = STEP_ORDER[STEP_ORDER.indexOf(state.step) + 1]
+      const nextStep =
+        STEP_ORDER[STEP_ORDER.indexOf(state.step) + 1] ??
+        STEP_ORDER.find((s) => ROUNDS[s].some((r) => !state.done.includes(`${s}:${r}` as RoundKey)))
       if (!nextStep) return state
       return { ...state, step: nextStep, index: firstOpen(nextStep, state.done), picked: null, wrong: [], message: null }
     }

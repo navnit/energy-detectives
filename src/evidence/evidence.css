@@ -15,8 +15,12 @@
   box-shadow: 0 0 0 3px var(--ink);
 }
 
-.thing:hover {
+.thing:hover:not(:disabled) {
   box-shadow: 0 0 0 2px var(--line-strong);
+}
+
+.thing:disabled {
+  cursor: default;
 }
 
 .thing__label {

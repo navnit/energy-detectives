@@ -59,12 +59,12 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
     const progress = {
       tried: state.tried,
       completed: state.completed || before.windup.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.windup.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.windup.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.windup)) return
     latest.current = { ...before, windup: progress }
     onSave(latest.current)
-  }, [onSave, state.tried, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.tried, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'windup')
@@ -80,7 +80,7 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
 
   const line = windupLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.question}`, screenKey, restarts)
 
   const doneSteps: Step[] = []
   if (state.tried.length > 0) doneSteps.push('wind')
@@ -242,6 +242,12 @@ function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepP
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, `${state.question}|${answered}`)
   const mark = (id: string) => state.wrong === id && <span className="mark mark--wrong">{COPY.explain.notThis}</span>
+  const rightMark = (
+    <span className="mark mark--right" data-testid="right-mark">
+      <TickIcon />
+      <span className="visually-hidden">Right</span>
+    </span>
+  )
   return (
     <>
       <div className="explain explain--windup">
@@ -264,8 +270,9 @@ function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepP
               {q === 'store' &&
                 STORE_TILES.map((t) => (
                   <div key={t} className="tray__slot">
-                    <EnergyTile info={tileInfo(t)} caption={caption} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: t })} />
+                    <EnergyTile info={tileInfo(t)} caption={caption} selected={answered && t === 'elastic'} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: t })} />
                     {mark(t)}
+                    {answered && t === 'elastic' && rightMark}
                   </div>
                 ))}
               {q === 'walking' &&
@@ -273,15 +280,17 @@ function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepP
                   <div key={t} className="tray__slot">
                     <EnergyTile info={tileInfo(t)} caption={caption} selected={state.picked.includes(t)} disabled={answered} onClick={() => dispatch({ type: 'toggle', tile: t })} />
                     {mark(t)}
+                    {answered && state.picked.includes(t) && rightMark}
                   </div>
                 ))}
               {q === 'source' &&
                 SOURCE_ORDER.map((a) => (
                   <div key={a} className="tray__slot">
-                    <button type="button" className="answer" disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })}>
+                    <button type="button" className="answer" aria-pressed={answered && a === 'you'} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })}>
                       <span>{SOURCE_LABEL[a]}</span>
                     </button>
                     {mark(a)}
+                    {answered && a === 'you' && rightMark}
                   </div>
                 ))}
             </div>

@@ -131,7 +131,11 @@ export function torchReducer(state: TorchState, action: TorchAction): TorchState
 
     case 'insert': {
       const tried = (b: BatteryId) => (state.tried.includes(b) ? state.tried : [...state.tried, b])
-      if (BATTERY_FIT[action.battery] === 'tooBig') return { ...state, tried: tried('big'), message: COPY.shine.tooBig, memory: acted }
+      if (BATTERY_FIT[action.battery] === 'tooBig') {
+        const nextTried = tried('big')
+        const completed = state.completed || (state.chainRight && state.offRight && experimentDone({ tried: nextTried }))
+        return { ...state, tried: nextTried, completed, message: COPY.shine.tooBig, memory: acted }
+      }
       if (state.inTorch === action.battery) return state
       return { ...state, inTorch: action.battery, on: false, guess: null, message: null, memory: acted }
     }
@@ -149,11 +153,13 @@ export function torchReducer(state: TorchState, action: TorchAction): TorchState
       if (state.guess === null) return state
       const tried = state.tried.includes(state.inTorch) ? state.tried : [...state.tried, state.inTorch]
       const works = BATTERY_FIT[state.inTorch] === 'works'
+      const completed = state.completed || (state.chainRight && state.offRight && experimentDone({ tried }))
       return {
         ...state,
         on: true,
         tried,
         lit: state.lit || works,
+        completed,
         message: works ? COPY.shine.works(state.guess) : COPY.shine.tooShort(state.guess),
         memory: acted,
       }

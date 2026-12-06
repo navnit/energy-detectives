@@ -185,12 +185,16 @@ interface FloorsProps {
   t: number
   label: string
   laneLabel: Record<Floor, string>
+  model: string
 }
 
-export function FloorsScene({ t, label, laneLabel }: FloorsProps) {
+export function FloorsScene({ t, label, laneLabel, model }: FloorsProps) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height="508" fill={WALL} />
+      <text x={1006} y="236" fontSize="16" fontWeight="700" fill={INK} textAnchor="end">
+        {model}
+      </text>
       {(['smooth', 'carpet'] as Floor[]).map((floor) => {
         const y = LANE[floor]
         const d = travelled(floor, t)

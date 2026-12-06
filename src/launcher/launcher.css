@@ -27,3 +27,12 @@
 .activity--launcher .controls--end {
   margin-left: auto;
 }
+
+/* Tested squashes can be switched in Look closer so a child can compare their blocks. */
+.launcher-lens-squashes {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  display: flex;
+  gap: 8px;
+}

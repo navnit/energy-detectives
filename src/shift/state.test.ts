@@ -28,8 +28,11 @@ test('making electricity from light: the lamp is said to do the opposite', () =>
 
 test('an unwanted output is acknowledged as happening, not called wrong', () => {
   const s = run([{ type: 'goStep', step: 'main' }, { type: 'pick', value: 'sound' }])
-  expect(shiftLine(s)).toBe(COPY.wantNot('sound'))
-  expect(COPY.wantNot('sound')).toMatch(/happens too/)
+  expect(shiftLine(s)).toBe(COPY.wantNot('sound', 'fan'))
+  expect(COPY.wantNot('sound', 'fan')).toMatch(/happens too/)
+  // A lamp does not make sound, so picking Sound for the lamp must never say "That happens too".
+  const lamp = run([{ type: 'goStep', step: 'main' }, { type: 'pick', value: 'kinetic' }, { type: 'next' }, { type: 'pick', value: 'sound' }])
+  expect(shiftLine(lamp)).not.toMatch(/happens too/)
 })
 
 test('Next only moves on once the round is right, then into the next step', () => {
@@ -60,4 +63,18 @@ test('a returning child opens on the first round still to do', () => {
   const s = initialShiftState({ done: ['machine:light', 'machine:move'] })
   expect(roundKey(s)).toBe('machine:sound')
   expect(shiftLine(s)).toBe(COPY.welcomeBack)
+})
+
+test('finishing step 3 first wraps Next to an open step instead of dead-ending', () => {
+  let s = run([{ type: 'goStep', step: 'which' }])
+  s = run([{ type: 'pick', value: 'transfer' }, { type: 'next' }, { type: 'pick', value: 'change' }, { type: 'next' }, { type: 'pick', value: 'both' }, { type: 'next' }, { type: 'pick', value: 'both' }], s)
+  expect(s.completed).toBe(false)
+  s = run([{ type: 'next' }], s)
+  expect(s.step).toBe('machine')
+})
+
+test('returning after closing welcomes the child back as done', () => {
+  const done = initialShiftState({ done: [...ALL_ROUNDS], completed: true })
+  expect(done.completed).toBe(true)
+  expect(shiftLine(done)).toBe(COPY.welcomeBackDone)
 })

@@ -95,3 +95,31 @@ test('the lens waits until the torch has shone', () => {
 test('the lens words never name a form', () => {
   for (const m of ['off', 'wire', 'bulb'] as const) expect(COPY.lens.line(m)).not.toMatch(/chemical|electrical|light |thermal/i)
 })
+
+test('answering Explain before trying all three batteries leaves the case open, then trying them closes it', () => {
+  let s = run([
+    { type: 'goStep', step: 'explain' },
+    { type: 'place', tile: 'chemical' },
+    { type: 'place', tile: 'electrical' },
+    { type: 'place', tile: 'light' },
+    { type: 'checkChain' },
+    { type: 'nextPart' },
+    { type: 'answerOff', answer: 'storing' },
+  ])
+  expect(s.completed).toBe(false)
+  // Trying medium, tiny, then big (which is too big on insert) must close the case.
+  s = run(
+    [
+      { type: 'goStep', step: 'shine' },
+      { type: 'insert', battery: 'medium' },
+      { type: 'predict', guess: 'yes' },
+      { type: 'switch' },
+      { type: 'insert', battery: 'tiny' },
+      { type: 'predict', guess: 'no' },
+      { type: 'switch' },
+      { type: 'insert', battery: 'big' },
+    ],
+    s,
+  )
+  expect(s.completed).toBe(true)
+})

@@ -62,6 +62,7 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
   )
   const [completedBefore, setCompletedBefore] = useState(opened[key].completed)
   const [restarts, setRestarts] = useState(0)
+  const [actCount, setActCount] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
 
@@ -141,7 +142,7 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
       {step === 'try' && (
         <>
           <div className="activity__scene">
-            <pack.TryScene active={active} tried={tried} label={copy.scene.tryIt} />
+            <pack.TryScene key={actCount} active={active} tried={tried} label={copy.scene.tryIt} />
             <div role="group" aria-label={HUNT.try.thingsLabel}>
               {pack.objectAcross.map((id) => (
                 <button
@@ -150,7 +151,10 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
                   className={`thing${tried.includes(id) ? ' thing--found' : ''}`}
                   style={over(pack.objectBox[id])}
                   aria-pressed={active === id}
-                  onClick={() => dispatch({ type: 'act', object: id })}
+                  onClick={() => {
+                    setActCount((n) => n + 1)
+                    dispatch({ type: 'act', object: id })
+                  }}
                 >
                   <span className="thing__label">
                     {tried.includes(id) && <TickIcon />}

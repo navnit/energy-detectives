@@ -303,8 +303,23 @@ test('warming and sound together in the last space is right', () => {
 })
 
 // Answering Explain from a lesson link is not the same as doing the experiment.
-test('checkWhy right before every start is tested leaves the case open', () => {
-  const s = run([...storyRight, { type: 'nextPart' }, { type: 'chooseWhy', answer: 'more-stored' }, { type: 'checkWhy' }], initialRampState({ tested: ['medium'] }))
+test('checkWhy right before every start is tested leaves the case open, then finishing the starts closes it', () => {
+  let s = run([...storyRight, { type: 'nextPart' }, { type: 'chooseWhy', answer: 'more-stored' }, { type: 'checkWhy' }], initialRampState({ tested: ['medium'] }))
   expect(s.why.checked).toBe('right')
   expect(s.completed).toBe(false)
+  // Testing the remaining starts afterwards closes the case without needing to re-answer Explain.
+  s = run(
+    [
+      { type: 'goStep', step: 'predict' },
+      { type: 'choose', start: 'low' },
+      { type: 'release' },
+      { type: 'runEnded' },
+      { type: 'goStep', step: 'predict' },
+      { type: 'choose', start: 'high' },
+      { type: 'release' },
+      { type: 'runEnded' },
+    ],
+    s,
+  )
+  expect(s.completed).toBe(true)
 })

@@ -56,6 +56,8 @@ test('counting the tokens: a wrong count gets a hint at the answer, then the rig
 test('two floors: no question gives the result away before the push', () => {
   show({ ...DEFAULT_SAVED, car: { ...DEFAULT_SAVED.car, found: ['wheels', 'floor', 'sound'], rolled: true, counted: true } })
   expect(screen.getByRole('button', { name: 'Push both' })).toBeDisabled()
+  // Every token split must say on screen that it is a model, not a measurement.
+  expect(screen.getByText(COPY.tokens.model)).toBeInTheDocument()
   expect(screen.queryByText(COPY.explain.question('why'))).toBeNull()
   expect(screen.queryByText(COPY.explain.question('stopped'))).toBeNull()
   tap('Carpet')

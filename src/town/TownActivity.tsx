@@ -58,12 +58,12 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
     const progress = {
       fixed: state.chained,
       completed: state.completed || before.town.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.town.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.town.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.town)) return
     latest.current = { ...before, town: progress }
     onSave(latest.current)
-  }, [onSave, state.chained, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.chained, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'town')

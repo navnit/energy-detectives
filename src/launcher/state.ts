@@ -48,8 +48,10 @@ export function lensSquash(state: LauncherState): Squash | null {
   return state.lastRun ?? state.tried[state.tried.length - 1] ?? null
 }
 
-export function initialLauncherState(saved: { tried?: Squash[] } = {}): LauncherState {
-  const tried = SQUASH_ORDER.filter((s) => saved.tried?.includes(s))
+export function initialLauncherState(saved: { tried?: Squash[]; completed?: boolean } = {}): LauncherState {
+  // Keep the chronological order in which squashes were first tried, so Look closer opens on the last one.
+  const tried = (saved.tried ?? []).filter((s, i, all) => SQUASH_ORDER.includes(s) && all.indexOf(s) === i)
+  const completed = saved.completed === true
   return {
     step: 'launch',
     chosen: null,
@@ -57,13 +59,13 @@ export function initialLauncherState(saved: { tried?: Squash[] } = {}): Launcher
     lastRun: null,
     tried,
     moment: 'squashed',
-    question: 0,
-    answered: [],
+    question: completed ? QUESTION_ORDER.length - 1 : 0,
+    answered: completed ? [...QUESTION_ORDER] : [],
     wrong: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: tried.length > 0, wrongOnQuestion: 0 },
+    completed,
+    memory: { returning: tried.length > 0 || completed, wrongOnQuestion: 0 },
   }
 }
 
@@ -86,7 +88,8 @@ export function launcherReducer(state: LauncherState, action: LauncherAction): L
       const fresh = !state.tried.includes(state.lastRun)
       const tried = fresh ? [...state.tried, state.lastRun] : state.tried
       const allNow = fresh && tried.length === SQUASH_ORDER.length
-      return { ...state, running: false, tried, message: allNow ? COPY.launch.allTried : COPY.launch.result(resultOf(state.lastRun)) }
+      const completed = state.completed || (state.answered.length === QUESTION_ORDER.length && experimentDone({ tried }))
+      return { ...state, running: false, tried, completed, message: allNow ? COPY.launch.allTried : COPY.launch.result(resultOf(state.lastRun)) }
     }
 
     case 'goMoment':

@@ -63,12 +63,12 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
       counted: state.answered.includes('total'),
       floors: state.answered.includes('why'),
       completed: state.completed || before.car.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.car.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.car.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.car)) return
     latest.current = { ...before, car: progress }
     onSave(latest.current)
-  }, [onSave, state.found, state.rolled, state.answered, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.found, state.rolled, state.answered, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'car')
@@ -264,7 +264,7 @@ function Floors({ state, dispatch, t }: StepProps & { t: number }) {
   return (
     <>
       <div className="activity__scene">
-        <FloorsScene t={time} label={state.compared ? COPY.floors.after : COPY.floors.scene} laneLabel={{ smooth: COPY.floors.smoothFloor, carpet: COPY.floors.carpet }} />
+        <FloorsScene t={time} label={state.compared ? COPY.floors.after : COPY.floors.scene} laneLabel={{ smooth: COPY.floors.smoothFloor, carpet: COPY.floors.carpet }} model={COPY.tokens.model} />
         <div className="car-card car-card--floors" role="group" aria-label={COPY.floors.questionsLabel}>
           <div className="car-question">
             <p id={guessId} className="car-question__text">
@@ -290,7 +290,7 @@ function Floors({ state, dispatch, t }: StepProps & { t: number }) {
             size="big"
             className="car-push"
             variant={state.compared ? 'secondary' : 'primary'}
-            disabled={state.running || state.guess === null}
+            disabled={state.running || (state.guess === null && !state.compared)}
             onClick={() => dispatch({ type: 'push' })}
           >
             <PlayIcon />

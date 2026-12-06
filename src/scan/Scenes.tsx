@@ -74,17 +74,25 @@ export function WaterZoom({ label }: { label: string }) {
     <g data-testid="water-zoom" role="img" aria-label={label}>
       <path d={`M${cx - 30} ${cy + 76}L340 262M${cx + 30} ${cy + 76}L388 262`} {...line} stroke={DARK} strokeWidth="2.5" strokeDasharray="4 7" />
       <circle cx={cx} cy={cy} r="82" fill="#FFFFFF" stroke={FORM_COLOUR.thermal} strokeWidth="5" />
-      {DOTS.map(([dx, dy], i) => (
-        <circle
-          key={i}
-          className="jig-fast"
-          style={{ animationDelay: `${-0.05 * i}s` }}
-          cx={cx + dx}
-          cy={cy + dy}
-          r="9"
-          fill={FORM_COLOUR.thermal}
-        />
-      ))}
+      {DOTS.map(([dx, dy], i) => {
+        const x = cx + dx
+        const y = cy + dy
+        // Static motion arcs stay visible once the animation stops or under Calm / reduced motion.
+        const marks = `M${x + 12} ${y - 8}q5 8 0 16M${x - 12} ${y - 8}q-5 8 0 16`
+        return (
+          <g key={i}>
+            <path d={marks} fill="none" stroke={FORM_COLOUR.thermal} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.75" />
+            <circle
+              className="jig-fast"
+              style={{ animationDelay: `${-0.05 * i}s` }}
+              cx={x}
+              cy={y}
+              r="9"
+              fill={FORM_COLOUR.thermal}
+            />
+          </g>
+        )
+      })}
     </g>
   )
 }
@@ -411,7 +419,7 @@ const APPLIANCE_DRAWING: Record<ApplianceId, (found: boolean) => ReactNode> = {
   ),
   tv: (found) => (
     <>
-      <path d="M44 234q0 56 60 60h96" {...line} stroke={tint('electrical', found)} strokeWidth={found ? 8 : 5} />
+      <path d="M44 234q0 56 60 60h156" {...line} stroke={tint('electrical', found)} strokeWidth={found ? 8 : 5} />
       {/* Stand */}
       <path d="M260 254v42M210 296h100" {...line} stroke={INK} strokeWidth="8" />
       {/* Screen, lit */}

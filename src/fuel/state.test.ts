@@ -78,4 +78,7 @@ test('answering Explain before any snack is eaten leaves the case open, and says
   s = run([{ type: 'nextPart' }, { type: 'answerAfter', answer: 'became' }], s)
   expect(s.completed).toBe(false)
   expect(fuelLine({ ...s, message: null })).toBe(COPY.explain.nearly)
+  // Eating a snack and finishing a run afterwards closes the case.
+  s = run([{ type: 'goStep', step: 'fuel' }, { type: 'eat', food: 'apple' }, { type: 'run' }, { type: 'runEnded' }], s)
+  expect(s.completed).toBe(true)
 })

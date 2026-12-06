@@ -156,15 +156,22 @@ a {
 /* Pop-ups. A modal dialog is drawn above the page, outside the stage, so it applies the stage's scale itself. */
 
 .dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  margin: 0;
   width: 680px;
-  max-width: 90%;
+  max-width: none;
+  max-height: 740px;
+  overflow: auto;
   padding: 22px 26px 26px;
   border: 3px solid var(--ink);
   border-radius: 20px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
-  transform: scale(var(--stage-scale, 1));
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  transform-origin: center;
 }
 
 .dialog::backdrop {
@@ -234,7 +241,7 @@ a {
 /* The Grown-ups panel: wider, with its settings and its actions three to a row, so it all fits. */
 .dialog--wide {
   width: 920px;
-  max-width: 94%;
+  max-width: none;
 }
 
 /* The middle column holds the settings with the most buttons (Read aloud, Voice), so it is widest. */

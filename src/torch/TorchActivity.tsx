@@ -16,7 +16,7 @@ import { BATTERY_LABEL, COPY, GUESS_LABEL, MOMENT_LABEL, OFF_LABEL, SPACE_LABEL,
 import { BATTERY_FIT, BATTERY_ORDER, BULB_MAX, MOMENT_ORDER, OFF_ORDER, SPACE_ORDER, TILE_ORDER } from './model'
 import type { Guess, SpaceId, TileId } from './model'
 import { BATTERY_BOX, LensBlocks, TorchScene } from './Scene'
-import { initialTorchState, torchReducer } from './state'
+import { experimentDone, initialTorchState, torchReducer } from './state'
 import type { Step, TorchAction, TorchState } from './state'
 import './torch.css'
 
@@ -78,10 +78,10 @@ export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved 
 
   const line = torchLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.inTorch ?? ''}|${state.chain.bulb.length}`, restarts)
 
   const doneSteps: Step[] = []
-  if (state.lit) doneSteps.push('shine')
+  if (experimentDone(state)) doneSteps.push('shine')
   if (completed) doneSteps.push('lens', 'explain')
 
   return (
@@ -131,6 +131,7 @@ interface StepProps {
 function Shine({ state, dispatch }: StepProps) {
   const shining = state.on && state.inTorch === 'medium'
   const asking = state.inTorch !== null && state.guess === null && !state.on
+  const allTried = experimentDone(state)
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, `${state.on}|${state.inTorch}|${state.guess}`)
   return (
@@ -170,14 +171,14 @@ function Shine({ state, dispatch }: StepProps) {
       <div ref={bottom} className="activity__bottom">
         <div className="controls controls--spread">
           <div className="controls">
-            <ChunkyButton size="big" variant={state.lit ? 'secondary' : 'primary'} className="torch-switch" disabled={!state.on && state.inTorch !== null && state.guess === null} onClick={() => dispatch({ type: 'switch' })}>
+            <ChunkyButton size="big" variant={allTried ? 'secondary' : 'primary'} className="torch-switch" disabled={!state.on && state.inTorch !== null && state.guess === null} onClick={() => dispatch({ type: 'switch' })}>
               {state.on ? COPY.shine.switchOff : COPY.shine.switchOn}
             </ChunkyButton>
             <ChunkyButton size="big" disabled={state.inTorch === null} onClick={() => dispatch({ type: 'takeOut' })}>
               {COPY.shine.takeOut}
             </ChunkyButton>
           </div>
-          <ChunkyButton size="big" className="look-closer" variant={state.lit ? 'primary' : 'secondary'} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
+          <ChunkyButton size="big" className="look-closer" variant={allTried ? 'primary' : 'secondary'} onClick={() => dispatch({ type: 'goStep', step: 'lens' })}>
             <LensIcon />
             {COPY.shine.lookCloser}
           </ChunkyButton>
@@ -316,27 +317,29 @@ function ChainSpaces({ state, dispatch, caption }: StepProps & { caption: boolea
             {SPACE_LABEL[s]}
           </p>
           {s !== 'bulb' ? (
-            <button
-              type="button"
-              className={`space${chain[s] ? ' space--filled' : ''}${state.armed === s ? ' space--armed' : ''}${markFor(s) ? ' space--wrong' : ''}`}
-              aria-labelledby={ids[s]}
-              disabled={done}
-              onClick={() => {
-                const tile = chain[s]
-                if (tile) dispatch({ type: 'takeOutTile', space: s, tile })
-                dispatch({ type: 'arm', space: s })
-              }}
-            >
-              <span className="space__content">
-                {chain[s] ? <EnergyTile info={tileInfo(chain[s] as TileId)} caption={caption} /> : COPY.explain.emptySpace}
-                {markFor(s) && <span className="mark mark--wrong">{COPY.explain.tryAnother}</span>}
-                {done && (
-                  <span className="mark mark--right">
-                    <TickIcon />
-                  </span>
-                )}
-              </span>
-            </button>
+            <div role="group" aria-labelledby={ids[s]}>
+              <button
+                type="button"
+                className={`space${chain[s] ? ' space--filled' : ''}${state.armed === s ? ' space--armed' : ''}${markFor(s) ? ' space--wrong' : ''}`}
+                disabled={done}
+                onClick={() => {
+                  const tile = chain[s]
+                  if (tile) dispatch({ type: 'takeOutTile', space: s, tile })
+                  dispatch({ type: 'arm', space: s })
+                }}
+              >
+                <span className="visually-hidden">{SPACE_LABEL[s]}: </span>
+                <span className="space__content">
+                  {chain[s] ? <EnergyTile info={tileInfo(chain[s] as TileId)} caption={caption} /> : COPY.explain.emptySpace}
+                  {markFor(s) && <span className="mark mark--wrong">{COPY.explain.tryAnother}</span>}
+                  {done && (
+                    <span className="mark mark--right">
+                      <TickIcon />
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
           ) : (
             <div role="group" aria-labelledby={ids.bulb} className={`end-space${chain.bulb.length ? ' end-space--some' : ''}`}>
               {chain.bulb.map((t) => (

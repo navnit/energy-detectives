@@ -107,7 +107,7 @@ export function TorchScene({ inTorch, on, shining, onTable, label, parts, dimmed
       <g {...line} stroke={DARK} strokeWidth="5" data-part="wire">
         <path d={`M${SPACE.to + 10} ${mid}H${BULB.x - 22}`} />
         <path d={`M${SPACE.from - 2} ${SPACE.top - 2}V${BODY.y + 8}H${switchX - 16}`} />
-        <path d={`M${switchX + 16} ${BODY.y + 8}H${BULB.x}V${BULB.y - 16}`} />
+        <path d={`M${switchX + 16} ${BODY.y + 8}H${BULB.x - 17}V${BULB.y - 8}`} />
         {/* The switch closes the gap in the strip when it is on */}
         {on && <path d={`M${switchX - 16} ${BODY.y + 8}H${switchX + 16}`} />}
       </g>

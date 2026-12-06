@@ -42,8 +42,10 @@ export type WindupAction =
   | { type: 'nextQuestion' }
   | { type: 'reset' }
 
-export function initialWindupState(saved: { tried?: Turns[] } = {}): WindupState {
-  const tried = TURN_OPTIONS.filter((n) => saved.tried?.includes(n))
+export function initialWindupState(saved: { tried?: Turns[]; completed?: boolean } = {}): WindupState {
+  // Keep the chronological order in which turn counts were first tried, so Look closer opens on the last one.
+  const tried = (saved.tried ?? []).filter((n, i, all) => TURN_OPTIONS.includes(n) && all.indexOf(n) === i)
+  const completed = saved.completed === true
   return {
     step: 'wind',
     turns: 0,
@@ -52,14 +54,14 @@ export function initialWindupState(saved: { tried?: Turns[] } = {}): WindupState
     lastRun: null,
     tried,
     moment: 'wound',
-    question: 0,
-    answered: [],
+    question: completed ? QUESTION_ORDER.length - 1 : 0,
+    answered: completed ? [...QUESTION_ORDER] : [],
     picked: [],
     wrong: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: tried.length > 0, wrongOnQuestion: 0 },
+    completed,
+    memory: { returning: tried.length > 0 || completed, wrongOnQuestion: 0 },
   }
 }
 
@@ -123,7 +125,8 @@ export function windupReducer(state: WindupState, action: WindupAction): WindupS
           : fresh && tried.length === TURN_OPTIONS.length
             ? COPY.wind.allTried
             : COPY.wind.result(state.lastRun)
-      return { ...state, running: false, turns: 0, tried, message }
+      const completed = state.completed || (state.answered.length === QUESTION_ORDER.length && experimentDone({ tried }))
+      return { ...state, running: false, turns: 0, tried, completed, message }
     }
 
     case 'goMoment':

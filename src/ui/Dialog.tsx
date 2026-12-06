@@ -34,15 +34,23 @@ export function Dialog({ title, closeLabel, onClose, children, wide = false }: D
     titleRef.current?.focus()
   }, [])
 
-  // Closing through the dialog itself lets the browser hand focus back to the button that opened it.
-  const close = () => {
-    const dialog = ref.current
-    if (dialog?.open && typeof dialog.close === 'function') dialog.close()
+  const closedRef = useRef(false)
+  const handleClose = () => {
+    if (closedRef.current) return
+    closedRef.current = true
     onClose()
   }
 
+  // Closing through the dialog itself lets the browser hand focus back to the button that opened it.
+  // Guarded so onClose runs once even when a browser fires the native close event synchronously.
+  const close = () => {
+    const dialog = ref.current
+    if (dialog?.open && typeof dialog.close === 'function') dialog.close()
+    handleClose()
+  }
+
   return (
-    <dialog ref={ref} className={wide ? 'dialog dialog--wide' : 'dialog'} aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={ref} className={wide ? 'dialog dialog--wide' : 'dialog'} aria-labelledby={titleId} onClose={handleClose}>
       <div className="dialog__head">
         <h2 id={titleId} ref={titleRef} tabIndex={-1}>
           {title}

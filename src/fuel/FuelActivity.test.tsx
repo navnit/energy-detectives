@@ -41,6 +41,14 @@ test('a snack, then Run: the detective gets to the tree, warm', () => {
   expect(document.querySelector('[data-part=crumbs]')).not.toBeNull()
 })
 
+test('eating a snack without running does not reveal results in Look closer', () => {
+  show()
+  snack('Apple')
+  fireEvent.click(step(/Look closer/))
+  expect(guide()).toHaveTextContent(COPY.lens.notRun)
+  expect(screen.queryByTestId('blocks-food')).not.toBeInTheDocument()
+})
+
 test('the lens shows three blocks at each moment', () => {
   show({ ...DEFAULT_SAVED, fuel: { tried: ['banana'], completed: false, clean: false } })
   fireEvent.click(step(/Look closer/))

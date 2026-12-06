@@ -36,6 +36,13 @@ test('the wanted output: an unwanted one is acknowledged, then the right one', (
   expect(guide()).toHaveTextContent(COPY.wantRight('fan'))
 })
 
+test('on the solar-panel job, a wrong fan or lamp does not run without electricity', () => {
+  show({ ...DEFAULT_SAVED, shift: { done: ['machine:light', 'machine:move', 'machine:sound', 'machine:warm'], completed: false, clean: false } })
+  machine('Fan')
+  expect(document.querySelector('[data-machine=fan]')).toHaveAttribute('data-running', 'false')
+  expect(guide()).toHaveTextContent(COPY.machineDoes('fan', 'charge'))
+})
+
 test('the last round closes the case', () => {
   const done = ['machine:light', 'machine:move', 'machine:sound', 'machine:warm', 'machine:charge', 'main:fan', 'main:lamp', 'main:speaker', 'which:spoon', 'which:fall', 'which:kick']
   const onSave = show({ ...DEFAULT_SAVED, shift: { done: done as never, completed: false, clean: false } })

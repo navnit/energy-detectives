@@ -75,3 +75,12 @@ test('every round solved closes the case', () => {
   expect(s.completed).toBe(true)
   expect(chainLine({ ...s, message: null })).toBe(COPY.doneLine)
 })
+
+test('solving branch first wraps Next to an open round instead of dead-ending', () => {
+  let s = run([{ type: 'goStep', step: 'branch' }])
+  s = solve(s)
+  expect(s.completed).toBe(false)
+  s = run([{ type: 'next' }], s)
+  expect(s.step).toBe('build')
+  expect(s.round).toBe('lamp')
+})

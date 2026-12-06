@@ -27,17 +27,18 @@
 
 /* Step 2: three questions, to the right of the fan, under the boxes. */
 .tokens-card--fan {
-  top: 186px;
+  top: 172px;
   right: 20px;
   width: 520px;
+  padding: 10px 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 14px;
 }
 
-/* Step 3: the two questions side by side, under both fans. */
+/* Step 3: the two questions side by side, under both fans and the model label. */
 .tokens-card--fans {
-  top: 300px;
+  top: 310px;
   left: 20px;
   right: 20px;
   display: flex;

@@ -117,6 +117,7 @@ export function TestPanel({ state, dispatch }: { state: RampState; dispatch: Dis
       </div>
       <ChunkyButton
         size="big"
+        className="look-closer"
         variant={allTried ? 'primary' : 'secondary'}
         onClick={() => dispatch({ type: 'goStep', step: 'lens' })}
       >

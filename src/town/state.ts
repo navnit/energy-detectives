@@ -42,10 +42,11 @@ const firstUndone = (chained: readonly ChainKey[], after?: JobId): JobId | null 
   return order.find((j) => !chained.some((k) => jobOf(k) === j)) ?? null
 }
 
-export function initialTownState(saved: { fixed?: ChainKey[] } = {}): TownState {
+export function initialTownState(saved: { fixed?: ChainKey[]; completed?: boolean } = {}): TownState {
   const chained = CHAIN_KEYS.filter((k) => saved.fixed?.includes(k))
   const working: Partial<Record<JobId, ChainKey>> = {}
   for (const k of chained) working[jobOf(k)] = k
+  const completed = saved.completed === true || JOB_ORDER.every((j) => chained.some((k) => jobOf(k) === j))
   return {
     step: 'town',
     job: firstUndone(chained) ?? JOB_ORDER[0],
@@ -58,8 +59,8 @@ export function initialTownState(saved: { fixed?: ChainKey[] } = {}): TownState 
     wrongChain: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: chained.length > 0, wrongOnChain: 0 },
+    completed,
+    memory: { returning: chained.length > 0 || completed, wrongOnChain: 0 },
   }
 }
 
@@ -85,7 +86,7 @@ export function townReducer(state: TownState, action: TownAction): TownState {
   switch (action.type) {
     case 'goStep':
       if (action.step === 'fix') return open(state, state.step === 'fix' ? state.job : (firstUndone(state.chained) ?? state.job))
-      return { ...state, step: 'town', message: null, lastTry: null, wrongChain: null }
+      return { ...state, step: 'town', message: null, lastTry: null, wrongChain: null, memory: { ...state.memory, returning: false } }
 
     case 'openJob':
       return open(state, action.job)
@@ -98,9 +99,17 @@ export function townReducer(state: TownState, action: TownAction): TownState {
       if (working) return state
       return { ...state, device: action.device, lastTry: null, message: null }
 
-    case 'tryIt':
+    case 'tryIt': {
       if (working || state.source === null || state.device === null) return state
-      return { ...state, running: true, message: null, memory: { ...state.memory, returning: false } }
+      const result = outcome(state.job, state.source, state.device)
+      const memory = { ...state.memory, returning: false }
+      // A wrong pair does not run, so give feedback right away instead of stalling silently.
+      if (!result.works) {
+        const message = result.wrong === 'device' ? COPY.fix.wrongDevice(state.device) : COPY.fix.wrongSource(state.job, state.source)
+        return { ...state, running: false, lastTry: result, message, memory }
+      }
+      return { ...state, running: true, message: null, memory }
+    }
 
     case 'tryEnded': {
       if (!state.running || state.source === null || state.device === null) return state

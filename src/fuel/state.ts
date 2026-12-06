@@ -124,7 +124,8 @@ export function fuelReducer(state: FuelState, action: FuelAction): FuelState {
       if (!state.running || state.eaten === null) return state
       const tried = state.tried.includes(state.eaten) ? state.tried : [...state.tried, state.eaten]
       const allNow = tried.length === FOOD_ORDER.length && tried.length > state.tried.length
-      return { ...state, running: false, atTree: true, tried, message: allNow ? COPY.fuel.allTried : COPY.fuel.ran(state.eaten) }
+      const completed = state.completed || (state.chainRight && state.afterRight && experimentDone({ tried }))
+      return { ...state, running: false, atTree: true, tried, completed, message: allNow ? COPY.fuel.allTried : COPY.fuel.ran(state.eaten) }
     }
 
     case 'goMoment':

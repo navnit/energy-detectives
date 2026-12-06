@@ -232,7 +232,7 @@ export function RampActivity({ startStep, demo = false, saved: savedProp, onSave
                   />
                 )
               })}
-            {step === 'lens' && state.moment === 'particles' && tested.length > 0 && !calm && (
+            {step === 'lens' && state.moment === 'particles' && tested.length > 0 && !calm && !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) && (
               // The jiggle stops by itself after a few seconds. This starts it again.
               <ChunkyButton className="jiggle-again" onClick={() => setJiggleRun((n) => n + 1)}>
                 <AgainIcon />

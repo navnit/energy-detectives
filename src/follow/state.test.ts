@@ -72,3 +72,18 @@ test('a returning child opens on the first case still to do', () => {
   expect(caseOf(s)).toBe('spoonBack')
   expect(followLine(s)).toBe(COPY.welcomeBack)
 })
+
+test('finishing step 4 first wraps Next to the remaining open step, and finishing out of order closes the case', () => {
+  let s = run([{ type: 'goStep', step: 'new' }])
+  s = solveHere(s)
+  expect(s.completed).toBe(false)
+  // Next must lead to the first unsolved step rather than leaving a dead end.
+  s = run([{ type: 'nextCase' }], s)
+  expect(s.step).toBe('moving')
+  // Solving the final remaining case on an earlier step still says Case closed.
+  const almost = initialFollowState({ solved: ['kick', 'spoon', 'spoonBack', 'torch', 'bell', 'sun'] })
+  const closed = solveHere(almost)
+  expect(closed.step).toBe('moving')
+  expect(closed.completed).toBe(true)
+  expect(followLine({ ...closed, message: null })).toBe(COPY.doneLine)
+})

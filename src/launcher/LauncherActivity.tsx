@@ -13,7 +13,7 @@ import { launcherCues } from './sounds'
 import { ANSWERS, ANSWER_LABEL, COPY, MOMENT_LABEL, RESULT_LABEL, SQUASH_LABEL, STEP_LABEL, launcherLine } from './copy'
 import './launcher.css'
 import { QUESTION_ORDER, RIGHT_ANSWER, SQUASH_ORDER, SPRING_LENGTH, SPRING_REST, WALL_X, resultOf, stopX } from './model'
-import type { AnswerId } from './model'
+import type { AnswerId, Squash } from './model'
 import { LauncherScene, LensBlocks, lensPose } from './Scene'
 import { MOMENT_ORDER, initialLauncherState, launcherReducer, lensSquash } from './state'
 import type { LauncherAction, LauncherState, Step } from './state'
@@ -58,12 +58,12 @@ export function LauncherActivity({ startStep, saved: savedProp, onSave = saveSav
     const progress = {
       tried: state.tried,
       completed: state.completed || before.launcher.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.launcher.clean,
+      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.launcher.clean,
     }
     if (JSON.stringify(progress) === JSON.stringify(before.launcher)) return
     latest.current = { ...before, launcher: progress }
     onSave(latest.current)
-  }, [onSave, state.tried, state.completed, state.wrongChecks])
+  }, [onSave, completedBefore, state.tried, state.completed, state.wrongChecks])
 
   const restart = () => {
     latest.current = withoutActivityProgress(latest.current, 'launcher')
@@ -80,7 +80,7 @@ export function LauncherActivity({ startStep, saved: savedProp, onSave = saveSav
 
   const line = launcherLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.question}`, screenKey, restarts)
 
   const doneSteps: Step[] = []
   if (state.tried.length > 0) doneSteps.push('launch')
@@ -192,7 +192,9 @@ function Launch({ state, dispatch, frame }: StepProps & { frame: ReturnType<type
 }
 
 function Lens({ state, dispatch }: StepProps) {
-  const squash = lensSquash(state)
+  const defaultSquash = lensSquash(state)
+  const [picked, setPicked] = useState<Squash | null>(null)
+  const squash = picked && state.tried.includes(picked) ? picked : defaultSquash
   const pose = squash ? lensPose(squash, state.moment) : { spring: SPRING_REST, carX: WALL_X + SPRING_REST }
   return (
     <>
@@ -208,6 +210,15 @@ function Lens({ state, dispatch }: StepProps) {
         >
           {squash && <LensBlocks squash={squash} moment={state.moment} words={COPY.lens} />}
         </LauncherScene>
+        {state.tried.length > 0 && (
+          <div role="group" aria-label={COPY.launch.chooseLabel} className="launcher-lens-squashes">
+            {SQUASH_ORDER.map((s) => (
+              <ChunkyButton key={s} selected={squash === s} aria-pressed={squash === s} disabled={!state.tried.includes(s)} onClick={() => setPicked(s)}>
+                {SQUASH_LABEL[s]}
+              </ChunkyButton>
+            ))}
+          </div>
+        )}
       </div>
       <div className="activity__bottom">
         <div className="controls controls--spread">
@@ -265,7 +276,7 @@ function Explain({
                   {STORED_TILES.has(a) ? (
                     <EnergyTile info={tileInfo(a as 'gravitational' | 'elastic' | 'chemical')} caption={caption} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })} />
                   ) : (
-                    <button type="button" className="answer" disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })}>
+                    <button type="button" className="answer" aria-pressed={answered && a === RIGHT_ANSWER[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })}>
                       <span>{ANSWER_LABEL[a as keyof typeof ANSWER_LABEL]}</span>
                     </button>
                   )}
@@ -273,6 +284,7 @@ function Explain({
                   {answered && a === RIGHT_ANSWER[q] && (
                     <span className="mark mark--right" data-testid="right-mark">
                       <TickIcon />
+                      <span className="visually-hidden">Right</span>
                     </span>
                   )}
                 </div>

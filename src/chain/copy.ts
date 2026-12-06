@@ -1,4 +1,4 @@
-import { ROUND_ORDER, STEP_ORDER } from './model'
+import { ROUND_ORDER } from './model'
 import type { PictureId, RoundId, Step } from './model'
 import type { ChainState } from './state'
 
@@ -83,7 +83,7 @@ export const COPY = {
 
 export function chainLine(state: ChainState): string {
   if (state.message !== null) return state.message
-  if (state.done.length === ROUND_ORDER.length && state.step === STEP_ORDER[STEP_ORDER.length - 1]) return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
+  if (state.done.length === ROUND_ORDER.length) return state.memory.returning ? COPY.welcomeBackDone : COPY.doneLine
   if (state.memory.returning) return COPY.welcomeBack
   return ASK[state.round]
 }

@@ -59,6 +59,8 @@ test('the fan: counting, choosing what we want, and checking all ten', () => {
 
 test('two fans: fan A sends more to moving air and is better for cooling', () => {
   show({ ...DEFAULT_SAVED, tokens: { ...DEFAULT_SAVED.tokens, watched: ['swing', 'bell', 'ball'], fan: true } })
+  // Every token split is labelled as a model on screen.
+  expect(screen.getByText(COPY.model)).toBeInTheDocument()
   tap('Switch both on')
   answer(COPY.explain.question('more'), 'Fan A')
   answer(COPY.explain.question('cool'), 'Fan A')

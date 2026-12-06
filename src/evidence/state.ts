@@ -112,7 +112,8 @@ export function makeEvidenceReducer(setting: Setting, copy: SettingCopy) {
         if (kind === target) {
           const spotted = [...state.spotted, target]
           const next = nextToSpot(spotted)
-          return { ...state, ...tapped, spotted, spotResult: 'right', message: next ? HUNT.find.wellSpotted(next) : HUNT.find.allFound }
+          const completed = state.completed || (state.say.checked === 'right' && KIND_ORDER.every((k) => spotted.includes(k)))
+          return { ...state, ...tapped, spotted, completed, spotResult: 'right', message: next ? HUNT.find.wellSpotted(next) : HUNT.find.allFound }
         }
         // A thing at rest is never said to have no energy: only that nothing is happening there now.
         return {

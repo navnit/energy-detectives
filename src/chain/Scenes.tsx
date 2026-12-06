@@ -35,7 +35,7 @@ const Plug = ({ x, toX }: { x: number; toX: number }) => (
 const PICTURE: Record<PictureId, ReactNode> = {
   lamp: (
     <>
-      <Plug x={60} toX={208} />
+      <Plug x={60} toX={220} />
       <path d={`M220 ${FLOOR}V96M196 ${FLOOR}h48`} {...line} stroke={INK} strokeWidth="6" />
       <path d="M192 44h56l15 52h-86z" fill="#FFFFFF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <g {...line} stroke={INK} strokeWidth="4">
@@ -86,7 +86,7 @@ const PICTURE: Record<PictureId, ReactNode> = {
       <path d="M90 76l100-22 8 56-100 22z" fill={MID} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
       <path d="M123 69l8 56M157 62l8 56" {...line} stroke={DARK} strokeWidth="2.5" />
       <path d={`M146 124V${FLOOR}M124 ${FLOOR}h44`} {...line} stroke={INK} strokeWidth="6" />
-      <path d={`M198 100q30 0 30 40v${FLOOR - 140 - 6}h80`} {...line} stroke={INK} strokeWidth="3.5" />
+      <path d={`M198 100q30 0 30 40v${FLOOR - 140 - 6}h102`} {...line} stroke={INK} strokeWidth="3.5" />
       {/* A small fan, spinning */}
       <path d={`M330 ${FLOOR}V136M310 ${FLOOR}h40`} {...line} stroke={INK} strokeWidth="6" />
       <circle cx="330" cy="100" r="36" fill={PALE} stroke={INK} strokeWidth="4" />
@@ -102,10 +102,13 @@ const PICTURE: Record<PictureId, ReactNode> = {
       {/* Wind blowing a turbine round, a wire to a lamp that is lit */}
       <path d="M20 50q14-8 28 0t28 0M14 80q14-8 28 0t28 0" {...line} stroke={INK} strokeWidth="3.5" />
       <path d={`M130 ${FLOOR}L138 70h8l8 ${FLOOR - 70}`} fill={PALE} stroke={INK} strokeWidth="4.5" strokeLinejoin="round" />
+      <g className="fan-spin">
+        <circle cx="142" cy="66" r="56" fill="none" />
+        <path d="M142 66L142 10M142 66L94 94M142 66L190 94" {...line} stroke={INK} strokeWidth="9" />
+        <path d="M142 66L142 10M142 66L94 94M142 66L190 94" {...line} stroke={PALE} strokeWidth="4" />
+      </g>
       <circle cx="142" cy="66" r="8" fill={MID} stroke={INK} strokeWidth="3.5" />
-      <path d="M142 66L142 10M142 66L94 94M142 66L190 94" {...line} stroke={INK} strokeWidth="9" />
-      <path d="M142 66L142 10M142 66L94 94M142 66L190 94" {...line} stroke={PALE} strokeWidth="4" />
-      <path d={`M150 ${FLOOR - 10}q60 0 60-10H306`} {...line} stroke={INK} strokeWidth="3.5" />
+      <path d={`M150 ${FLOOR - 10}q60 0 60-10H318`} {...line} stroke={INK} strokeWidth="3.5" />
       <path d={`M318 ${FLOOR}V96M296 ${FLOOR}h44`} {...line} stroke={INK} strokeWidth="6" />
       <path d="M292 46h52l14 50h-80z" fill="#FFFFFF" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <path d="M294 104l-12 20M318 106v24M342 104l12 20" {...line} stroke={INK} strokeWidth="4" />
@@ -124,7 +127,7 @@ const PICTURE: Record<PictureId, ReactNode> = {
       {/* Spinning, whirring, warming */}
       <path d="M220 96a26 10 0 1 0 50 0" {...line} stroke={INK} strokeWidth="3" strokeDasharray="5 6" />
       <Sound x={306} y={56} />
-      <Warmth x={196} y={30} gap={16} />
+      <Warmth x={196} y={36} gap={16} />
     </>
   ),
 }

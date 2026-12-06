@@ -10,6 +10,7 @@ export interface TokensSaved {
   fan?: boolean
   /** Step 3's questions answered. */
   fans?: boolean
+  completed?: boolean
 }
 
 export interface TokensState {
@@ -44,8 +45,9 @@ export type TokensAction =
 
 export function initialTokensState(saved: TokensSaved = {}): TokensState {
   const watched = CASE_ORDER.filter((c) => saved.watched?.includes(c))
-  const answered: QuestionId[] = [...(saved.fan ? QUESTIONS.fan : []), ...(saved.fans ? QUESTIONS.fans : [])]
-  const done: Record<Step, boolean> = { slow: watched.length === CASE_ORDER.length, fan: saved.fan === true, fans: saved.fans === true, explain: false }
+  const completed = saved.completed === true
+  const answered: QuestionId[] = [...(saved.fan ? QUESTIONS.fan : []), ...(saved.fans ? QUESTIONS.fans : []), ...(completed ? QUESTIONS.explain : [])]
+  const done: Record<Step, boolean> = { slow: watched.length === CASE_ORDER.length, fan: saved.fan === true, fans: saved.fans === true, explain: completed }
   const firstUnwatched = CASE_ORDER.findIndex((c) => !watched.includes(c))
   return {
     step: STEP_ORDER.find((s) => !done[s]) ?? 'explain',
@@ -56,12 +58,12 @@ export function initialTokensState(saved: TokensSaved = {}): TokensState {
     fanRan: saved.fan === true,
     fansRan: saved.fans === true,
     answered,
-    explainAt: 0,
+    explainAt: completed ? QUESTIONS.explain.length - 1 : 0,
     wrong: null,
     message: null,
     wrongChecks: 0,
-    completed: false,
-    memory: { returning: watched.length > 0 || answered.length > 0, wrongOnQuestion: 0 },
+    completed,
+    memory: { returning: watched.length > 0 || answered.length > 0 || completed, wrongOnQuestion: 0 },
   }
 }
 
@@ -88,7 +90,7 @@ export function tokensReducer(state: TokensState, action: TokensAction): TokensS
   const caseId = CASE_ORDER[state.caseAt]
   switch (action.type) {
     case 'goStep':
-      return { ...state, step: action.step, wrong: null, message: null }
+      return { ...state, step: action.step, wrong: null, message: null, memory: { ...state.memory, returning: false } }
 
     case 'guess':
       if (state.step !== 'slow' || state.watched.includes(caseId)) return state

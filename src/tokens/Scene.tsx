@@ -99,9 +99,9 @@ function Bell({ t }: { t: number }) {
       <path d="M140 236H300" stroke={INK} strokeWidth="9" strokeLinecap="round" />
       <path d="M300 236v14" stroke={INK} strokeWidth="5" strokeLinecap="round" />
       <g transform={`rotate(${angle} 300 250)`}>
-        {/* The clapper hangs inside, drawn before the bell's front */}
-        <path d="M300 256v74" stroke={DARK} strokeWidth="4" strokeLinecap="round" />
-        <circle cx="300" cy="334" r="9" fill={DARK} stroke={INK} strokeWidth="3" />
+        {/* The clapper hangs out slightly below the rim so it can be seen ringing */}
+        <path d="M300 256v86" stroke={DARK} strokeWidth="4" strokeLinecap="round" />
+        <circle cx="300" cy="345" r="9" fill={DARK} stroke={INK} strokeWidth="3" />
         <path d="M254 330q0-80 46-80t46 80l12 14h-116z" fill={PALE} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
         <path d="M262 330h76" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       </g>
@@ -191,7 +191,7 @@ export function Fan({ x, y, scale = 1, angle, plug = true }: { x: number; y: num
 
 /** The fan turns while switched on, slowing for its last half second; its angle comes from one clock. */
 function fanAngle(t: number, running: boolean): number {
-  if (!running) return 0
+  if (!running && t === 0) return 0
   const end = SECONDS - FLIGHT
   const spin = 900
   return t < end ? spin * t : spin * end + spin * Math.min(t - end, 0.5) * (1 - Math.min(t - end, 0.5))
@@ -214,7 +214,7 @@ export function FanScene({ t, running, plan, label, boxLabel, model }: { t: numb
 }
 
 /** Step 3: two fans side by side, each with its own four small boxes. */
-export function FansScene({ t, running, plans, names, label, boxLabel }: { t: number; running: boolean; plans: Record<'a' | 'b', Plan>; names: Record<'a' | 'b', string>; label: string; boxLabel: Record<'electrical' | Out, string> }) {
+export function FansScene({ t, running, plans, names, label, boxLabel, model }: { t: number; running: boolean; plans: Record<'a' | 'b', Plan>; names: Record<'a' | 'b', string>; label: string; boxLabel: Record<'electrical' | Out, string>; model: string }) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height="508" fill={WALL} />
@@ -231,6 +231,9 @@ export function FansScene({ t, running, plans, names, label, boxLabel }: { t: nu
           </g>
         )
       })}
+      <text x="20" y="298" fontSize="16" fontWeight="700" fill={INK}>
+        {model}
+      </text>
     </svg>
   )
 }
