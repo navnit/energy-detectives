@@ -84,6 +84,7 @@ test('round trip', () => {
     car: { found: ['wheels'], rolled: true, counted: false, floors: false, completed: false, clean: false },
     tokens: { watched: ['bell'], fan: false, fans: false, completed: false, clean: false },
     town: { fixed: ['bell:battery'], completed: false, clean: false },
+    festival: { ready: ['lights'], completed: false, clean: false },
   }
   saveSaved(saved, storage)
   expect([...box.keys()]).toEqual(['energy-detectives'])
@@ -157,6 +158,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     car: { found: ['sound'], rolled: true, counted: true, floors: true, completed: false, clean: false },
     tokens: { watched: ['swing'], fan: true, fans: false, completed: false, clean: false },
     town: { fixed: ['cart:ramp'], completed: false, clean: false },
+    festival: { ready: ['music', 'ride'], completed: false, clean: false },
   }
   const fresh = withoutProgress(used)
   expect(fresh).toEqual({
@@ -176,6 +178,7 @@ test('clearing for a new student removes the tries and the finding, and keeps th
     car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
     tokens: { watched: [], fan: false, fans: false, completed: false, clean: false },
     town: { fixed: [], completed: false, clean: false },
+    festival: { ready: [], completed: false, clean: false },
   })
   expect(activityStatus(fresh, 'evidence')).toBe('not-tried')
   expect(rampStatus(fresh)).toBe('not-tried')
@@ -370,4 +373,12 @@ test('can do alone, once earned, is kept', () => {
   // Not finished this time: nothing changes.
   expect(cleanAfter({ cleanBefore: false, closedNow: false, cleanNow: true })).toBe(false)
   expect(cleanAfter({ cleanBefore: true, closedNow: false, cleanNow: false })).toBe(true)
+})
+
+// The festival keeps only the stations it knows, once each.
+test('loads festival progress, keeping only known stations', () => {
+  const loaded = loadSaved(holding(JSON.stringify({ v: 1, festival: { ready: ['music', 'lights', 'music', 'stage'], completed: true, clean: 'yes' } })))
+  expect(loaded.festival).toEqual({ ready: ['music', 'lights'], completed: true, clean: false })
+  expect(activityStatus(loaded, 'festival')).toBe('practising')
+  expect(activityStatus(DEFAULT_SAVED, 'festival')).toBe('not-tried')
 })

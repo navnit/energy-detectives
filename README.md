@@ -1,6 +1,6 @@
 # Energy Detectives
 
-A science game about energy for primary school children (ages 7 to 11). Fifteen activities across all eight levels are built and opened from the activity library (including a teacher demo mode for the Ramp Challenge and per-step lesson links).
+A science game about energy for primary school children (ages 7 to 11). Sixteen activities across all eight levels are built, ending with the Town Festival, and opened from the activity library (including a teacher demo mode for the Ramp Challenge and per-step lesson links).
 
 - **Run it:** `npm install`, then `npm run dev` and open the address it prints.
 - **Test it:** `npm test` (rules and screens) and `npm run typecheck`.

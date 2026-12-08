@@ -24,6 +24,8 @@ import { CASE_ORDER as TOKEN_CASES } from '../tokens/model'
 import type { CaseId as TokenCase } from '../tokens/model'
 import { CHAIN_KEYS as TOWN_KEYS } from '../town/model'
 import type { ChainKey as TownKey } from '../town/model'
+import { STATION_ORDER as FESTIVAL_STATIONS } from '../festival/model'
+import type { Station as FestivalStation } from '../festival/model'
 import type { CardId, StoredId } from '../sort/model'
 import type { StartId } from '../ramp/model'
 
@@ -155,6 +157,13 @@ export interface Saved {
     completed: boolean
     clean: boolean
   }
+  /** Level 8, The Town Festival. */
+  festival: {
+    /** Stations ready: their source chosen, outputs found and chain read. */
+    ready: FestivalStation[]
+    completed: boolean
+    clean: boolean
+  }
 }
 
 /** How far a child has got with one of the Level 1 hunts. */
@@ -193,6 +202,7 @@ export const DEFAULT_SAVED: Saved = {
   car: { found: [], rolled: false, counted: false, floors: false, completed: false, clean: false },
   tokens: { watched: [], fan: false, fans: false, completed: false, clean: false },
   town: { fixed: [], completed: false, clean: false },
+  festival: { ready: [], completed: false, clean: false },
 }
 
 /** A copy of the defaults that is safe to change: no arrays shared with DEFAULT_SAVED. */
@@ -214,6 +224,7 @@ function freshSaved(): Saved {
     car: { ...DEFAULT_SAVED.car, found: [] },
     tokens: { ...DEFAULT_SAVED.tokens, watched: [] },
     town: { ...DEFAULT_SAVED.town, fixed: [] },
+    festival: { ...DEFAULT_SAVED.festival, ready: [] },
   }
 }
 
@@ -340,6 +351,11 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.town.completed = parsed.town.completed === true
     fresh.town.clean = parsed.town.clean === true
   }
+  if (isRecord(parsed.festival)) {
+    fresh.festival.ready = known(parsed.festival.ready, FESTIVAL_STATIONS)
+    fresh.festival.completed = parsed.festival.completed === true
+    fresh.festival.clean = parsed.festival.clean === true
+  }
   return fresh
 }
 
@@ -353,7 +369,7 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 }
 
 /** The activities whose progress is saved. More are added here as they are built. */
-export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | SettingKey
+export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | 'festival' | SettingKey
 /**
  * Whether an activity counts as done alone after this visit. Once a child has shown they can do it
  * without help, a later replay with a slip does not take that away; a clean replay after a helped
@@ -363,7 +379,7 @@ export function cleanAfter({ cleanBefore, closedNow, cleanNow }: { cleanBefore: 
   return cleanBefore || (closedNow && cleanNow)
 }
 
-export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens', 'town']
+export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens', 'town', 'festival']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */
 export function activityStatus(saved: Saved, activity: ActivityKey): ActivityStatus {
@@ -376,6 +392,8 @@ export function activityStatus(saved: Saved, activity: ActivityKey): ActivitySta
         ? saved.tokens.watched.length > 0 || saved.tokens.fan || saved.tokens.fans
       : activity === 'town'
         ? saved.town.fixed.length > 0
+      : activity === 'festival'
+        ? saved.festival.ready.length > 0 || saved.festival.completed
       : activity === 'follow'
         ? saved.follow.solved.length > 0
         : activity === 'shift' || activity === 'chain'

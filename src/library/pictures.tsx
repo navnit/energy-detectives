@@ -32,6 +32,19 @@ const DRAWINGS: Record<ActivityId, ReactNode> = {
       <circle cx="156" cy="26" r="6" fill="#FFFFFF" />
     </>
   ),
+  festival: (
+    <>
+      {/* A festival: a string of bulbs between two poles, a speaker, and the moon */}
+      <path d="M28 70V22M120 70V22" strokeWidth="4" />
+      <path d="M28 24Q74 52 120 24" />
+      {[46, 64, 82, 100].map((x) => (
+        <circle key={x} cx={x} cy={x === 46 || x === 100 ? 40 : 46} r="5" fill="#FFFFFF" />
+      ))}
+      <rect x="136" y="36" width="28" height="34" rx="3" fill="#FFFFFF" />
+      <circle cx="150" cy="58" r="7" />
+      <circle cx="166" cy="20" r="8" fill="#FFFFFF" />
+    </>
+  ),
   tokens: (
     <>
       {/* Ten tokens: two rows of five small pills */}

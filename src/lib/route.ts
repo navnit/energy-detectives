@@ -15,6 +15,7 @@ export const ACTIVITY_STEPS = {
   car: ['roll', 'tokens', 'floors', 'explain'],
   tokens: ['slow', 'fan', 'fans', 'explain'],
   town: ['town', 'fix'],
+  festival: ['lights', 'music', 'ride', 'festival'],
 } as const
 
 export type ActivityScreen = keyof typeof ACTIVITY_STEPS

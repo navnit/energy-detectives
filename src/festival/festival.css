@@ -1,0 +1,288 @@
+/* The Town Festival: each station's job and choices, the whole green, and the title. */
+
+.festival-station {
+  display: flex;
+  gap: 20px;
+  padding: 10px 20px 0;
+}
+
+.festival-station__job {
+  width: 440px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.festival-card {
+  padding: 8px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.festival-card p {
+  margin: 0;
+}
+
+.festival-card__count {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.festival-card__problem {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.festival-picture {
+  display: block;
+  width: 440px;
+  height: auto;
+  max-height: 340px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+
+.festival-station__choices {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.festival-row__label {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.festival-row__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.festival-slot {
+  position: relative;
+  display: flex;
+}
+
+.festival-source {
+  justify-content: flex-start;
+  gap: 6px;
+  font-size: 16px;
+  padding-left: 8px;
+  padding-right: 10px;
+}
+
+/* Three sources fit on one row, so the questions below never move down a line. */
+.festival-station__choices .festival-row__options:has(.festival-source) {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.festival-source .town-icon {
+  width: 26px;
+  height: 26px;
+}
+
+/* Once a station runs, the source that did it stays marked, though no longer tappable. */
+.festival-source.chunky:disabled[aria-pressed='true'] {
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.festival-tiles .tile {
+  min-width: 112px;
+}
+
+/* A wrong choice's mark hangs from the bottom of its button, so the choice stays readable. */
+.festival-slot .mark--wrong {
+  top: auto;
+  bottom: -19px;
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+.festival-chains {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.festival-chain {
+  min-height: 48px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 2px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--edge);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.festival-chain:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.festival-chain--right {
+  border: 4px solid var(--ink);
+}
+
+/* Once the chain is chosen, the right one stays clear and the others fade back. */
+.festival-chain:disabled .festival-chip,
+.festival-chain:disabled .festival-chain__arrow {
+  opacity: 0.45;
+}
+
+.festival-chain--right:disabled .festival-chip,
+.festival-chain--right:disabled .festival-chain__arrow {
+  opacity: 1;
+}
+
+.festival-chain__arrow {
+  display: flex;
+}
+
+.festival-chain__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A tile's colour and shape: stored energy is a rectangle, energy in action a pill. */
+.festival-chip {
+  padding: 4px 10px 3px;
+  border: 2.5px solid var(--chip);
+  background: color-mix(in srgb, var(--chip) 14%, white);
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.festival-chip--stored {
+  border-radius: 4px;
+}
+
+.festival-chip--action {
+  border-radius: 999px;
+}
+
+.festival-controls {
+  margin-left: auto;
+}
+
+/* The whole green: each station is a button that opens its step, named at its foot. */
+.festival-spot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.festival-spot:disabled {
+  cursor: default;
+}
+
+.festival-spot__name {
+  margin-bottom: -38px;
+  padding: 6px 12px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--edge);
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.festival-spot--ready .festival-spot__name {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.festival-spot__name svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The title, and one finding per level, in two columns. */
+.award__intro {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.award__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 22px;
+}
+
+.award__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.award__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.award__tick {
+  display: inline-flex;
+  color: var(--ink);
+}
+
+.award__tick svg {
+  width: 16px;
+  height: 16px;
+}
+
+.award__finding {
+  font-size: 17px;
+}
+
+/* Once what comes out is found, the chosen tiles stay clear and the others fade back. */
+.festival-tiles .tile:disabled[aria-pressed='true'] {
+  opacity: 1;
+}
+
+/* Fixed widths, so moving the highlight from Try it to Check to Next never moves a button. */
+.festival-try {
+  width: 150px;
+}
+
+.festival-check {
+  width: 130px;
+}
+
+.festival-next {
+  width: 130px;
+}

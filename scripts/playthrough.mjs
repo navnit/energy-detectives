@@ -1348,6 +1348,7 @@ for (const reduce of [false, true]) {
     car: ['roll', 'tokens', 'floors', 'explain'],
     tokens: ['slow', 'fan', 'fans', 'explain'],
     town: ['town', 'fix'],
+    festival: ['lights', 'music', 'ride', 'festival'],
   }
   const h = await open()
   const { page } = h
@@ -1383,7 +1384,7 @@ for (const reduce of [false, true]) {
   await h.fits('lesson links')
   await h.targets('lesson links')
   await h.textSizes('lesson links')
-  check((await page.getByRole('link', { name: /^\d / }).count()) === 48, 'lesson links lists all 48 steps')
+  check((await page.getByRole('link', { name: /^\d / }).count()) === 52, 'lesson links lists all 52 steps')
   // From the keyboard: focus a step link and press Enter.
   await page.getByRole('list', { name: 'Chain Builder' }).getByRole('link', { name: '3 Fix it' }).focus()
   await page.keyboard.press('Enter')
@@ -1599,6 +1600,102 @@ for (const reduce of [false, true]) {
   await h.fits('town: done')
   await h.shot('p23-town')
   check(h.problems.length === 0, `town run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 23b. Level 8, The Town Festival --------------------------------------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  const press = (name) => h.settle().then(() => page.getByRole('button', { name, exact: true }).click())
+  const places = () => page.evaluate(() => [...document.querySelectorAll('.activity__bottom button')].map((b) => Math.round(b.getBoundingClientRect().left)).join(','))
+  const outputs = () => page.getByRole('group', { name: 'What comes out? Pick every one.' })
+  await page.getByRole('button', { name: /Power the Town/ }).click()
+  await h.link(/The Town Festival/).click()
+  check(await h.sees('The festival lights hang across the green. The green is far from the town hall, and the flags hang still. Choose an energy source, then try it.'), 'the festival opens on the lights')
+  await h.targets('festival: lights')
+  await h.textSizes('festival: lights')
+  await h.fits('festival: lights')
+  const before = await places()
+  await press('Wall socket')
+  await press('Try it')
+  check(await h.sees('The socket is in the town hall, and no wire reaches the green.'), 'a source that is not there says why, at once')
+  check(await h.sees('Not this one'), 'the wrong source is marked where it is')
+  const run = async (source, outs, chain) => {
+    await press(source)
+    await press('Try it')
+    await page.waitForTimeout(2600)
+    for (const o of outs) await h.settle().then(() => outputs().getByRole('button', { name: o, exact: true }).click())
+    await press('Check')
+    await press(chain)
+  }
+  await press('Battery pack')
+  await press('Try it')
+  await page.waitForTimeout(2600)
+  check((await page.locator('[data-part=bulb][data-lit=true]').count()) === 5, 'the battery lights every bulb')
+  await h.settle().then(() => outputs().getByRole('button', { name: 'Light', exact: true }).click())
+  await press('Check')
+  check(await h.sees('Something else comes out too. Look at the wavy lines above the bulbs.'), 'the warming that comes out too is asked for')
+  await h.settle().then(() => outputs().getByRole('button', { name: 'Thermal', exact: true }).click())
+  await press('Check')
+  await h.fits('festival: chain question')
+  await h.targets('festival: chain question')
+  check(before === (await places()), 'festival: no bottom button moves through a station')
+  await press('Chemical, then Electrical, then Light')
+  check(await h.sees('Yes. Chemical energy in the battery, electrical energy along the wire, light from the bulbs. The lights are ready.'), 'the right chain makes the lights ready')
+  await press('Next')
+  await run('Wall socket', ['Sound', 'Thermal'], 'Electrical, then Sound')
+  check(await h.sees('Yes. Electrical energy from the socket, sound from the speaker. The music is ready.'), 'the music is ready')
+  await h.fits('festival: music')
+  await press('Next')
+  await run('Your push', ['Kinetic', 'Sound', 'Thermal'], 'Chemical, then Kinetic')
+  check(await h.sees('Yes. Chemical energy from the food you ate, kinetic energy as the roundabout turns. The ride is ready.'), 'the ride is ready')
+  await press('Next')
+  check(await h.sees('Everything is ready. Tap Start the festival.'), 'with all three ready, the festival can start')
+  await h.targets('festival: the green')
+  await h.fits('festival: the green')
+  await press('Start the festival')
+  await page.getByRole('dialog', { name: 'Energy Detective' }).waitFor({ timeout: 7000 })
+  check(await page.getByRole('dialog').getByText('Energy moves from one thing to another.').isVisible(), 'the title comes with what was found out')
+  await h.fits('festival: the title')
+  await page.keyboard.press('Escape')
+  check(await h.sees('Case closed. The festival is running, and you are an Energy Detective. Here is what you found out.'), 'the case closes with the festival')
+  check(await page.getByRole('button', { name: 'What you found out' }).isVisible(), 'what was found out can be opened again')
+  await h.shot('p23b-festival')
+  check(h.problems.length === 0, `festival run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
+// 23c. The festival, keyboard only: focus never drops to the page ----------------------------------------
+{
+  const h = await open()
+  const { page } = h
+  await page.goto(base + '#/festival/music')
+  await page.waitForTimeout(700)
+  const focused = () => page.evaluate(() => (document.activeElement === document.body ? '' : (document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent).trim()))
+  const tabTo = async (pattern) => {
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Tab')
+      if (pattern.test(await focused())) return true
+    }
+    return false
+  }
+  await h.settle()
+  check(await tabTo(/Wall socket/), 'keyboard reaches a source')
+  await page.keyboard.press('Enter')
+  check(await tabTo(/Try it/), 'keyboard reaches Try it')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(2700)
+  check((await focused()) !== '', 'after a station runs, focus is still on a control')
+  check(await tabTo(/^Sound$/), 'keyboard reaches a tile')
+  await page.keyboard.press('Enter')
+  check(await tabTo(/^Thermal$/), 'keyboard reaches another tile')
+  await page.keyboard.press('Enter')
+  check(await tabTo(/^Check$/), 'keyboard reaches Check')
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(300)
+  check((await focused()) !== '', 'after Check, focus does not drop to the page')
+  check(await h.sees('Yes. Sound, the job we want, and a little warming too. Which chain shows how it works?'), 'the outputs can be found from the keyboard')
   await h.close()
 }
 
