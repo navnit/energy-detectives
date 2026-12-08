@@ -1570,7 +1570,7 @@ for (const reduce of [false, true]) {
   await press('Solar panel')
   await press('Try it')
   await page.waitForTimeout(2300)
-  check(await h.sees('It works. The sign glows, with no wire at all. Which chain shows how?'), 'a pair that works fixes the job')
+  check(await h.sees('It works. The sign glows, with no wire from the town. Which chain shows how?'), 'a pair that works fixes the job')
   check((await page.locator('[data-place=sign]').getAttribute('data-working')) === 'true', 'the sign is drawn working')
   check(before === (await places()), 'town: no bottom button moves through a job')
   await h.fits('town: chain question')
