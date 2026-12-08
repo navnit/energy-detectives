@@ -1,3 +1,4 @@
+import { allTownLines } from './copy'
 import { COPY, townLine } from './copy'
 import { chainOptions } from './model'
 import { initialTownState, townReducer } from './state'
@@ -77,4 +78,10 @@ test('a return visit keeps the jobs done and their chains', () => {
 test('nothing can be picked while it is being tried', () => {
   const s = run([{ type: 'openJob', job: 'sign' }, { type: 'pickSource', source: 'solar' }, { type: 'pickDevice', device: 'lamp' }, { type: 'tryIt' }, { type: 'pickSource', source: 'battery' }])
   expect(s.source).toBe('solar')
+})
+
+// Every line in the list is recorded in every voice, so a line the guide can never say is not in it.
+test('the lines to record are only ones the guide can say', () => {
+  expect(allTownLines()).not.toContain('A torch gives out light. Is that what this job needs?')
+  expect(allTownLines()).not.toContain('A generator makes electricity from moving water. Is that what this job needs?')
 })

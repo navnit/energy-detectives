@@ -188,6 +188,7 @@ export const COPY = {
 export function sortLine(state: SortState): string {
   if (state.message !== null) return state.message
   if (state.step === 'release') {
+    if (state.memory.returning && caseClosed(state.released, state.sorted)) return COPY.sort.welcomeBackDone
     if (state.released.length === STORED_ORDER.length) return COPY.release.allDone
     if (state.active !== null) return COPY.release.ask(state.active)
     return state.memory.returning ? COPY.release.welcomeBack : COPY.release.intro

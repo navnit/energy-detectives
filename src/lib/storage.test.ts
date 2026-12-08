@@ -1,6 +1,7 @@
 import {
   DEFAULT_SAVED,
   activityStatus,
+  cleanAfter,
   loadSaved,
   rampStatus,
   saveSaved,
@@ -358,4 +359,15 @@ test('Spark Town keeps only pairs that work, one per job', () => {
   const loaded = loadSaved(holding(JSON.stringify({ v: 1, town: { fixed: ['bell:socket', 'bell:battery', 'torch:socket', 'cart:ramp'], completed: false, clean: false } })))
   expect(loaded.town.fixed).toEqual(['bell:socket', 'cart:ramp'])
   expect(activityStatus(loaded, 'town')).toBe('practising')
+})
+
+// "Can do alone" tells a teacher the child has shown they can do it without help. Once shown, a
+// later replay with a slip does not take it away; a replay done cleanly after a helped first go earns it.
+test('can do alone, once earned, is kept', () => {
+  expect(cleanAfter({ cleanBefore: true, closedNow: true, cleanNow: false })).toBe(true)
+  expect(cleanAfter({ cleanBefore: false, closedNow: true, cleanNow: true })).toBe(true)
+  expect(cleanAfter({ cleanBefore: false, closedNow: true, cleanNow: false })).toBe(false)
+  // Not finished this time: nothing changes.
+  expect(cleanAfter({ cleanBefore: false, closedNow: false, cleanNow: true })).toBe(false)
+  expect(cleanAfter({ cleanBefore: true, closedNow: false, cleanNow: false })).toBe(true)
 })

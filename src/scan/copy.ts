@@ -1,4 +1,4 @@
-import { APPLIANCE_ORDER, FORM_ORDER, formsMet, ROUND_ORDER, THING_ORDER } from './model'
+import { APPLIANCE, APPLIANCE_ORDER, FORM_ORDER, formsMet, ROUND_ORDER, THING_ORDER } from './model'
 import type { ApplianceId, Form, RoundId, ThingId } from './model'
 import { caseClosed } from './state'
 import type { ScanState, Step } from './state'
@@ -142,6 +142,8 @@ const OUT_WRONG: Record<ApplianceId, Partial<Record<Form, string>>> = {
 export const COPY = {
   title: 'Scan the Town',
   scan: {
+    /** Read after a thing's name by a screen reader once it has been scanned. */
+    scannedMark: ', scanned',
     intro: 'Tap a thing to scan it with the lens. The lens names an energy you can find there.',
     welcomeBack: 'Welcome back, detective. Carry on scanning.',
     allScanned: 'You met all six forms of energy. Tap Next to use their names.',
@@ -236,8 +238,9 @@ export function allScanLines(): string[] {
     COPY.name.allNamed,
     ...ROUND_ORDER.flatMap((r) => [QUESTION[r], ROUND_RIGHT[r], ROUND_HINT[r], ROUND_HINT_MORE[r]]),
     ...APPLIANCE_ORDER.flatMap((a) => [ASK[a], APPLIANCE_RIGHT[a], CLUE[a]]),
-    ...FORM_ORDER.map((f) => MISSING[f]),
-    ...APPLIANCE_ORDER.flatMap((a) => FORM_ORDER.map((f) => COPY.all.outWrong(a, f))),
+    // Only an output a thing really gives out can be missing; only one it does not give out can be wrong.
+    ...APPLIANCE_ORDER.flatMap((a) => APPLIANCE[a].out.map((f) => MISSING[f])),
+    ...APPLIANCE_ORDER.flatMap((a) => FORM_ORDER.filter((f) => !APPLIANCE[a].out.includes(f)).map((f) => COPY.all.outWrong(a, f))),
     COPY.all.fillBoth,
     COPY.all.inChemical,
     COPY.all.inWrong,

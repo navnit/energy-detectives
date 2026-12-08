@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
@@ -89,7 +89,7 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
       named: state.named,
       solved: state.solved,
       completed: state.completed || before.scan.completed,
-      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before.scan.clean,
+      clean: cleanAfter({ cleanBefore: before.scan.clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
     }
     if (JSON.stringify(progress) === JSON.stringify(before.scan)) return
     latest.current = { ...before, scan: progress }
@@ -152,7 +152,7 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
                   <span className="thing__label">
                     {scanned.includes(id) && <TickIcon />}
                     {THING_LABEL[id]}
-                    {scanned.includes(id) && <span className="visually-hidden">, scanned</span>}
+                    {scanned.includes(id) && <span className="visually-hidden">{COPY.scan.scannedMark}</span>}
                   </span>
                 </button>
               ))}

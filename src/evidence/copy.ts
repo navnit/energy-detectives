@@ -59,6 +59,8 @@ export const HUNT = {
     next: 'Next',
   },
   find: {
+    /** Read after a thing's name by a screen reader once it has been tried or found. */
+    foundMark: ', found',
     ask: (kind: Kind) => FIND[kind],
     wellSpotted: (next: Kind) => `Well spotted. ${FIND[next]}`,
     allFound: 'Well spotted. You found all five kinds. Tap Next.',

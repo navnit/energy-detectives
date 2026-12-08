@@ -1,3 +1,4 @@
+import { allShiftLines } from './copy'
 import { COPY, shiftLine } from './copy'
 import { ALL_ROUNDS, JOB, ROUNDS, SCENE_KIND, USE } from './model'
 import type { JobId, SceneId, UseId } from './model'
@@ -77,4 +78,9 @@ test('returning after closing welcomes the child back as done', () => {
   const done = initialShiftState({ done: [...ALL_ROUNDS], completed: true })
   expect(done.completed).toBe(true)
   expect(shiftLine(done)).toBe(COPY.welcomeBackDone)
+})
+
+// Every line in the list is recorded in every voice, so a line the guide can never say is not in it.
+test('the lines to record are only ones the guide can say', () => {
+  expect(allShiftLines()).not.toContain('A solar panel needs light going in, not electricity. Try another machine.')
 })

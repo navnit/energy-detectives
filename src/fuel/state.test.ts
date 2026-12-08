@@ -82,3 +82,9 @@ test('answering Explain before any snack is eaten leaves the case open, and says
   s = run([{ type: 'goStep', step: 'fuel' }, { type: 'eat', food: 'apple' }, { type: 'run' }, { type: 'runEnded' }], s)
   expect(s.completed).toBe(true)
 })
+
+// A child who closed this case before is told so when they come back, not greeted as if halfway.
+test('coming back to a closed case says it was closed before', () => {
+  expect(fuelLine(initialFuelState({ tried: ['banana', 'sandwich', 'apple'], completed: true }))).toBe(COPY.explain.welcomeBackDone)
+  expect(fuelLine(initialFuelState({ tried: ['banana'] }))).toBe(COPY.fuel.welcomeBack)
+})

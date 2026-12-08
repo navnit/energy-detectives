@@ -136,3 +136,9 @@ test('the case closes only when the four are let go as well as every card sorted
   )
   expect(s.completed).toBe(true)
 })
+
+// A child who closed this case before is told so when they come back, not greeted as if halfway.
+test('coming back to a closed case says it was closed before', () => {
+  const back = initialSortState({ released: ['ball', 'band', 'battery', 'banana'], sorted: [...CARD_ORDER] })
+  expect(sortLine(back)).toBe(COPY.sort.welcomeBackDone)
+})

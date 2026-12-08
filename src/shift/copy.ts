@@ -128,7 +128,8 @@ export function shiftLine(state: ShiftState): string {
 }
 
 export function allShiftLines(): string[] {
-  const machines: MachineId[] = ['lamp', 'heater', 'fan', 'speaker', 'solar']
+  // Only machines offered as a wrong choice somewhere: the solar panel is offered only where it is right.
+  const machines: MachineId[] = ['lamp', 'heater', 'fan', 'speaker']
   return [
     ...new Set<string>([
       ...Object.values(JOB_ASK),

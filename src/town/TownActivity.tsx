@@ -1,3 +1,4 @@
+import { SHARED } from '../ui/shared-copy'
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
@@ -225,7 +226,7 @@ function Fix({ state, dispatch, t }: StepProps & { t: number }) {
                         type="button"
                         className={`town-chain${right ? ' town-chain--right' : ''}`}
                         disabled={chained}
-                        aria-label={o.forms.map((f) => tileInfo(f).name).join(', then ')}
+                        aria-label={o.forms.map((f) => tileInfo(f).name).join(SHARED.then)}
                         onClick={() => dispatch({ type: 'pickChain', index: i })}
                       >
                         {right && <TickIcon />}

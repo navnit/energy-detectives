@@ -22,11 +22,8 @@ export function usePlayback(play: boolean, run: number, seconds: number, calm = 
   const key = `${run}|${seconds}|${still}`
   const [progress, setProgress] = useState({ key, p: still ? 1 : 0 })
   useEffect(() => {
-    if (still) {
-      setProgress({ key, p: 1 })
-      return
-    }
-    setProgress({ key, p: 0 })
+    // Standing still needs no clock: the hook returns the end pose directly.
+    if (still) return
     const began = performance.now()
     let frame = 0
     const tick = () => {

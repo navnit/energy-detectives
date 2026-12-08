@@ -1,3 +1,4 @@
+import { allTorchLines } from './copy'
 import { COPY, torchLine } from './copy'
 import { chainFeedback, initialTorchState, torchReducer } from './state'
 import type { TorchAction, TorchState } from './state'
@@ -122,4 +123,15 @@ test('answering Explain before trying all three batteries leaves the case open, 
     s,
   )
   expect(s.completed).toBe(true)
+})
+
+// A child who closed this case before is told so when they come back, not greeted as if halfway.
+test('coming back to a closed case says it was closed before', () => {
+  expect(torchLine(initialTorchState({ tried: ['big', 'medium', 'tiny'], completed: true }))).toBe(COPY.explain.welcomeBackDone)
+  expect(torchLine(initialTorchState({ tried: ['big'] }))).toBe(COPY.shine.welcomeBack)
+})
+
+// Every line in the list is recorded in every voice, so a line the guide can never say is not in it.
+test('the lines to record are only ones the guide can say', () => {
+  expect(allTorchLines()).not.toContain('Switched off.')
 })

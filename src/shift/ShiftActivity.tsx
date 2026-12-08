@@ -1,3 +1,4 @@
+import { SHARED } from '../ui/shared-copy'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
@@ -136,7 +137,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
           <ul aria-labelledby="workshop" className="tries__list">
             {STEP_ORDER.map((s) => (
               <li key={s} className={ROUNDS[s].every((r) => state.done.includes(`${s}:${r}` as typeof key)) ? 'tries__done' : undefined}>
-                {STEP_LABEL[s].slice(2)}: {ROUNDS[s].filter((r) => state.done.includes(`${s}:${r}` as typeof key)).length} of {ROUNDS[s].length}
+                {STEP_LABEL[s].slice(2)}: {SHARED.doneOf(ROUNDS[s].filter((r) => state.done.includes(`${s}:${r}` as typeof key)).length, ROUNDS[s].length)}
               </li>
             ))}
           </ul>

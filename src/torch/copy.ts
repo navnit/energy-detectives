@@ -61,7 +61,6 @@ export const COPY = {
     tooShort: (guess: Guess) => TOO_SHORT[guess],
     noBattery: 'Nothing happens. There is no battery in the torch.',
     off: 'Switched off. The battery is still storing energy, waiting.',
-    offEmpty: 'Switched off.',
     allTried: 'You tried all three batteries. Look closer to see where the energy goes.',
     batteriesLabel: 'Batteries',
     guessLabel: 'Will it light up?',
@@ -126,6 +125,7 @@ export function torchLine(state: TorchState): string {
   if (state.message !== null) return state.message
   switch (state.step) {
     case 'shine':
+      if (state.memory.returning && state.memory.closedBefore) return COPY.explain.welcomeBackDone
       if (state.inTorch !== null && state.inTorch !== 'big' && state.guess === null && !state.on) return COPY.shine.predict
       if (state.tried.length === 3) return COPY.shine.allTried
       return state.memory.returning ? COPY.shine.welcomeBack : COPY.shine.intro
@@ -150,7 +150,6 @@ export function allTorchLines(): string[] {
       ...Object.values(TOO_SHORT),
       COPY.shine.noBattery,
       COPY.shine.off,
-      COPY.shine.offEmpty,
       COPY.shine.allTried,
       ...Object.values(LENS),
       COPY.lens.notLit,

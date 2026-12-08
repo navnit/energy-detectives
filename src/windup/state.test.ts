@@ -130,3 +130,9 @@ test('after a guess, the guide says to let it go', () => {
   const s = run([{ type: 'turnKey' }, { type: 'predict', guess: 'walk' }])
   expect(windupLine({ ...s, message: null })).toBe(COPY.wind.letGoNow)
 })
+
+// A child who closed this case before is told so when they come back, not greeted as if halfway.
+test('coming back to a closed case says it was closed before', () => {
+  expect(windupLine(initialWindupState({ tried: [1, 2, 3], completed: true }))).toBe(COPY.explain.welcomeBackDone)
+  expect(windupLine(initialWindupState({ tried: [1] }))).toBe(COPY.wind.welcomeBack)
+})

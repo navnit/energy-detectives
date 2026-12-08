@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
@@ -60,7 +60,7 @@ export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved 
     const progress = {
       tried: state.tried,
       completed: state.completed || before.torch.completed,
-      clean: state.completed ? state.wrongChecks === 0 : before.torch.clean,
+      clean: cleanAfter({ cleanBefore: before.torch.clean, closedNow: state.completed, cleanNow: state.wrongChecks === 0 }),
     }
     if (JSON.stringify(progress) === JSON.stringify(before.torch)) return
     latest.current = { ...before, torch: progress }

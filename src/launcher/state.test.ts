@@ -132,3 +132,9 @@ test('the case closes only once every squash has been tried, and Explain says so
   }
   expect(t.completed).toBe(true)
 })
+
+// A child who closed this case before is told so when they come back, not greeted as if halfway.
+test('coming back to a closed case says it was closed before', () => {
+  expect(launcherLine(initialLauncherState({ tried: ['little', 'more', 'lot'], completed: true }))).toBe(COPY.explain.welcomeBackDone)
+  expect(launcherLine(initialLauncherState({ tried: ['little'] }))).toBe(COPY.launch.welcomeBack)
+})

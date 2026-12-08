@@ -35,7 +35,8 @@ export interface TorchState {
   message: string | null
   wrongChecks: number
   completed: boolean
-  memory: { returning: boolean; wrongOff: number }
+  /** closedBefore: the case was closed on an earlier visit, so the guide says so on the way back in. */
+  memory: { returning: boolean; closedBefore: boolean; wrongOff: number }
 }
 
 export type TorchAction =
@@ -55,7 +56,7 @@ export type TorchAction =
 
 const EMPTY: Chain = { battery: null, wire: null, bulb: [] }
 
-export function initialTorchState(saved: { tried?: BatteryId[] } = {}): TorchState {
+export function initialTorchState(saved: { tried?: BatteryId[]; completed?: boolean } = {}): TorchState {
   const tried = BATTERY_ORDER.filter((b) => saved.tried?.includes(b))
   return {
     step: 'shine',
@@ -76,7 +77,7 @@ export function initialTorchState(saved: { tried?: BatteryId[] } = {}): TorchSta
     message: null,
     wrongChecks: 0,
     completed: false,
-    memory: { returning: tried.length > 0, wrongOff: 0 },
+    memory: { returning: tried.length > 0 || saved.completed === true, closedBefore: saved.completed === true, wrongOff: 0 },
   }
 }
 
@@ -148,7 +149,7 @@ export function torchReducer(state: TorchState, action: TorchAction): TorchState
       return { ...state, guess: action.guess, message: null }
 
     case 'switch': {
-      if (state.on) return { ...state, on: false, message: state.inTorch ? COPY.shine.off : COPY.shine.offEmpty }
+      if (state.on) return { ...state, on: false, message: COPY.shine.off }
       if (state.inTorch === null) return { ...state, message: COPY.shine.noBattery }
       if (state.guess === null) return state
       const tried = state.tried.includes(state.inTorch) ? state.tried : [...state.tried, state.inTorch]

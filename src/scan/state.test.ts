@@ -1,3 +1,4 @@
+import { allScanLines } from './copy'
 import { COPY, THING_LINE, scanLine } from './copy'
 import { formsMet } from './model'
 import { applianceFeedback, initialScanState, scanReducer } from './state'
@@ -241,4 +242,9 @@ test('meeting all six forms of energy ends the first step, without scanning ever
   let s = initialScanState()
   for (const thing of ['lamp', 'car', 'speaker', 'water', 'charger', 'apple'] as const) s = scanReducer(s, { type: 'scan', thing })
   expect(scanLine({ ...s, active: null, message: null })).toBe(COPY.scan.allScanned)
+})
+
+// Every line in the list is recorded in every voice, so a line the guide can never say is not in it.
+test('the lines to record are only ones the guide can say', () => {
+  expect(allScanLines()).not.toContain('That one does not come out of it. Look, listen and feel again.')
 })

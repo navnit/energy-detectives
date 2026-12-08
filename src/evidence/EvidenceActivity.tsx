@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
@@ -90,7 +90,7 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
       tried: state.tried,
       spotted: state.spotted,
       completed: state.completed || before[key].completed,
-      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before[key].clean,
+      clean: cleanAfter({ cleanBefore: before[key].clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
     }
     if (JSON.stringify(progress) === JSON.stringify(before[key])) return
     latest.current = { ...before, [key]: progress }
@@ -160,7 +160,7 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
                   <span className="thing__label">
                     {tried.includes(id) && <TickIcon />}
                     {copy.objectLabel[id]}
-                    {tried.includes(id) && <span className="visually-hidden">, found</span>}
+                    {tried.includes(id) && <span className="visually-hidden">{HUNT.find.foundMark}</span>}
                   </span>
                 </button>
               ))}
@@ -219,7 +219,7 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
                     <span className="thing__label">
                       {isFound && <TickIcon />}
                       {copy.spotLabel[id]}
-                      {isFound && <span className="visually-hidden">, found</span>}
+                      {isFound && <span className="visually-hidden">{HUNT.find.foundMark}</span>}
                     </span>
                     {missed && <span className="mark mark--wrong thing__miss">{HUNT.try.notThis}</span>}
                   </button>

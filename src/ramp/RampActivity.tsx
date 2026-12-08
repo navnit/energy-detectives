@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { cleanAfter, DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved, Support } from '../lib/storage'
 import { ActivityHeader, GuideRow, useFocusOnGuide, useGuideVoice } from '../ui/activity'
 import { openOnStep } from '../ui/openOnStep'
@@ -90,7 +90,7 @@ export function RampActivity({ startStep, demo = false, saved: savedProp, onSave
     const ramp = {
       tested: state.tested,
       completed: state.completed || before.ramp.completed,
-      clean: state.completed ? !state.usedClue && state.wrongChecks === 0 : before.ramp.clean,
+      clean: cleanAfter({ cleanBefore: before.ramp.clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
     }
     if (JSON.stringify(ramp) === JSON.stringify(before.ramp)) return
     latest.current = { ...before, ramp }

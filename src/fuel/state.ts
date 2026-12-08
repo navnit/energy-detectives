@@ -30,7 +30,8 @@ export interface FuelState {
   message: string | null
   wrongChecks: number
   completed: boolean
-  memory: { returning: boolean; wrongAfter: number }
+  /** closedBefore: the case was closed on an earlier visit, so the guide says so on the way back in. */
+  memory: { returning: boolean; closedBefore: boolean; wrongAfter: number }
 }
 
 export type FuelAction =
@@ -47,7 +48,7 @@ export type FuelAction =
   | { type: 'answerAfter'; answer: AfterAnswer }
   | { type: 'reset' }
 
-export function initialFuelState(saved: { tried?: FoodId[] } = {}): FuelState {
+export function initialFuelState(saved: { tried?: FoodId[]; completed?: boolean } = {}): FuelState {
   const tried = FOOD_ORDER.filter((f) => saved.tried?.includes(f))
   return {
     step: 'fuel',
@@ -67,7 +68,7 @@ export function initialFuelState(saved: { tried?: FoodId[] } = {}): FuelState {
     message: null,
     wrongChecks: 0,
     completed: false,
-    memory: { returning: tried.length > 0, wrongAfter: 0 },
+    memory: { returning: tried.length > 0 || saved.completed === true, closedBefore: saved.completed === true, wrongAfter: 0 },
   }
 }
 

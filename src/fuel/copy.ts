@@ -123,6 +123,7 @@ export function fuelLine(state: FuelState): string {
   if (state.message !== null) return state.message
   switch (state.step) {
     case 'fuel':
+      if (state.memory.returning && state.memory.closedBefore) return COPY.explain.welcomeBackDone
       if (state.eaten !== null && !state.atTree) return COPY.fuel.ate(state.eaten)
       if (state.tried.length === 3) return COPY.fuel.allTried
       return state.memory.returning ? COPY.fuel.welcomeBack : COPY.fuel.intro

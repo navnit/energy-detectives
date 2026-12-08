@@ -115,14 +115,3 @@
   flex: 1;
 }
 
-/* Explain answered but a step not yet done: what is left, written where it can be read. */
-.tokens-nearly {
-  margin: 8px 0 0;
-  padding: 10px 16px;
-  border: 2.5px dashed var(--ink);
-  border-radius: 14px;
-  background: var(--paper);
-  font-size: 18px;
-  font-weight: 700;
-  align-self: flex-start;
-}

@@ -21,7 +21,8 @@
   --tile-kinetic: #23914b;
   --tile-thermal: #cc3b33;
   --tile-sound: #7447c2;
-  --tile-light: #c79200;
+  /* Dark enough for a 3:1 edge against white (non-text contrast). */
+  --tile-light: #b58500;
   --tile-electrical: #1f6fd6;
 
   --font-title: 'Baloo 2', system-ui, sans-serif;

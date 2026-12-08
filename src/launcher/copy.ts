@@ -129,6 +129,7 @@ export function launcherLine(state: LauncherState): string {
   if (state.message !== null) return state.message
   switch (state.step) {
     case 'launch':
+      if (state.memory.returning && state.completed) return COPY.explain.welcomeBackDone
       if (state.tried.length === SQUASH_ORDER.length) return COPY.launch.allTried
       return state.memory.returning ? COPY.launch.welcomeBack : COPY.launch.intro
     case 'lens':

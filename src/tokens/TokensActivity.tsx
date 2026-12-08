@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
@@ -312,7 +312,7 @@ function Explain({ state, dispatch, isSettling }: StepProps & { isSettling: () =
                 </div>
               ))}
             </div>
-            {nearly && <p className="tokens-nearly">{COPY.explain.nearly(left)}</p>}
+            {nearly && <NearlyNote text={COPY.explain.nearly(left)} />}
           </>
         )}
       </div>

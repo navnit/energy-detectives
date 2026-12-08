@@ -128,6 +128,7 @@ export function windupLine(state: WindupState): string {
   if (state.message !== null) return state.message
   switch (state.step) {
     case 'wind':
+      if (state.memory.returning && state.completed) return COPY.explain.welcomeBackDone
       if (state.turns > 0 && state.tried.length === 0 && state.guess === null) return COPY.wind.predict
       if (state.turns > 0 && state.tried.length === 0) return COPY.wind.letGoNow
       if (state.tried.length === TURN_OPTIONS.length) return COPY.wind.allTried

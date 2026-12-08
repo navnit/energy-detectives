@@ -1,3 +1,4 @@
+import { SHARED } from '../ui/shared-copy'
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
 import type { Saved } from '../lib/storage'
@@ -153,7 +154,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
           <ul aria-labelledby="chains" className="tries__list">
             {STEP_ORDER.map((s) => (
               <li key={s} className={ROUNDS[s].every((x) => state.done.includes(x)) ? 'tries__done' : undefined}>
-                {STEP_LABEL[s].slice(2)}: {ROUNDS[s].filter((x) => state.done.includes(x)).length} of {ROUNDS[s].length}
+                {STEP_LABEL[s].slice(2)}: {SHARED.doneOf(ROUNDS[s].filter((x) => state.done.includes(x)).length, ROUNDS[s].length)}
               </li>
             ))}
           </ul>

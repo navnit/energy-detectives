@@ -354,6 +354,15 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 
 /** The activities whose progress is saved. More are added here as they are built. */
 export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | SettingKey
+/**
+ * Whether an activity counts as done alone after this visit. Once a child has shown they can do it
+ * without help, a later replay with a slip does not take that away; a clean replay after a helped
+ * first go earns it. A visit that does not finish changes nothing.
+ */
+export function cleanAfter({ cleanBefore, closedNow, cleanNow }: { cleanBefore: boolean; closedNow: boolean; cleanNow: boolean }): boolean {
+  return cleanBefore || (closedNow && cleanNow)
+}
+
 export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens', 'town']
 
 /** "Not tried yet" until something is done; "Can do alone" after a completion with no clue and no wrong answer. */

@@ -1,4 +1,4 @@
-import { CHAIN_KEYS, JOB_ORDER, jobOf } from './model'
+import { CHAIN_KEYS, JOB, JOB_ORDER, jobOf } from './model'
 import type { ChainKey, DeviceId, JobId, SourceId, Step } from './model'
 import type { TownState } from './state'
 
@@ -159,7 +159,8 @@ export function allTownLines(): string[] {
       COPY.town.allFixed,
       ...Object.values(ASK),
       ...Object.values(WORKS),
-      ...Object.values(WRONG_DEVICE),
+      // Only devices offered as a wrong choice for some job (the torch, pump, cart and generator are only offered where they are right).
+      ...JOB_ORDER.flatMap((j) => JOB[j].devices.filter((d) => d !== JOB[j].device).map((d) => WRONG_DEVICE[d])),
       ...(Object.values(WRONG_SOURCE) as string[]),
       ...CHAIN_KEYS.map((k) => CHAIN_RIGHT[k]),
       ...Object.values(CHAIN_HINT),
