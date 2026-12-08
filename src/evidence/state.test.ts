@@ -87,7 +87,7 @@ test('a thing already found says so when tapped again, and is not recorded twice
 test('after all six things the guide sends the child on', () => {
   const s = run(allTried)
   expect(s.tried).toHaveLength(6)
-  expect(evidenceLine(s)).toBe('You tried them all and found five kinds of evidence. Tap Next to hunt for more.')
+  expect(evidenceLine(s)).toBe('You found all five kinds of evidence. Tap Next to hunt for more.')
 })
 
 test('a child who comes back with some things tried is welcomed back, once', () => {
@@ -291,4 +291,13 @@ test('the right answer before every clue is found leaves the case open, and says
   const s = run(answer('does'), atSay())
   expect(s.completed).toBe(false)
   expect(evidenceLine({ ...s, message: null })).toBe(HUNT.say.nearly)
+})
+
+// Two things can show the same clue (the swing and the football both move). Once every kind of
+// clue is found, the hunt moves on: a sixth tap that cannot find anything new is not required.
+test('finding all five kinds of clue is enough, without trying every thing', () => {
+  const oneEach = (['football', 'torch', 'bell', 'hands', 'band'] as const).flatMap(tryRight)
+  const s = run(oneEach)
+  expect(s.tried).not.toContain('swing')
+  expect(evidenceLine({ ...s, message: null })).toBe(HUNT.try.allDone)
 })

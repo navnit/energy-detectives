@@ -93,7 +93,7 @@ export const COPY = {
     afterAsk: 'After the run, where is the energy the body used?',
     afterRight: 'Yes. Energy is never used up. It changes into other forms and spreads out.',
     afterHint: (a: Exclude<AfterAnswer, 'became'>) => AFTER_HINT[a],
-    afterHintMore: 'Not that one either. Look closer again at At the tree.',
+    afterHintMore: 'Not that one either. Look closer again, and tap At the tree.',
     doneLine: 'Case closed. Food stores chemical energy. Your body uses some of it to move and keep warm.',
     welcomeBackDone: 'Welcome back, detective. You closed this case before.',
     tilesLabel: 'Energy tiles',

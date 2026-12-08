@@ -13,7 +13,7 @@ import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
 import { scanCues } from './sounds'
 import { APPLIANCE_LABEL, COPY, FORM_SAID, ROUND_LABEL, STEP_LABEL, THING_LABEL, THING_NOTE, scanLine } from './copy'
-import { APPLIANCE_ORDER, FORM_ORDER, OUT_MAX, ROUND_ORDER, THING_FORM, THING_ORDER, formsMet } from './model'
+import { APPLIANCE_ORDER, FORM_ORDER, OUT_MAX, ROUND_ORDER, THING_FORM, formsMet } from './model'
 import type { Form, ThingId } from './model'
 import './scan.css'
 import { AppliancePicture, RoomScene, RoundPicture, THING_ACROSS, THING_BOX, WaterZoom } from './Scenes'
@@ -111,7 +111,8 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const { step, active, scanned } = state
   const met = formsMet(scanned)
-  const allScanned = scanned.length === THING_ORDER.length
+  // Two things store chemical energy, so the step is done once every form is met.
+  const allScanned = met.length === FORM_ORDER.length
   const allNamed = state.named.length === ROUND_ORDER.length
   const doneSteps: Step[] = []
   if (allScanned) doneSteps.push('scan')

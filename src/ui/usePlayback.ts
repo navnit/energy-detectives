@@ -17,24 +17,28 @@ function reducedMotion(): boolean {
  */
 export function usePlayback(play: boolean, run: number, seconds: number, calm = false): number {
   const still = !play || calm || reducedMotion()
-  const [p, setP] = useState(still ? 1 : 0)
+  // Progress belongs to one playing (this run, at this length). Until the effect starts a new one,
+  // a new playing reads as its start, never as the end pose left over from before.
+  const key = `${run}|${seconds}|${still}`
+  const [progress, setProgress] = useState({ key, p: still ? 1 : 0 })
   useEffect(() => {
     if (still) {
-      setP(1)
+      setProgress({ key, p: 1 })
       return
     }
-    setP(0)
+    setProgress({ key, p: 0 })
     const began = performance.now()
     let frame = 0
     const tick = () => {
       const t = Math.min((performance.now() - began) / 1000 / seconds, 1)
-      setP(t)
+      setProgress({ key, p: t })
       if (t < 1) frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [still, run, seconds])
-  return still ? 1 : p
+  }, [still, key, seconds])
+  if (still) return 1
+  return progress.key === key ? progress.p : 0
 }
 
 /** Where a point is after `d` along a path of straight pieces, and how far the whole path is. */

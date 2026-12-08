@@ -37,7 +37,7 @@ const RIGHT_LINE: Record<QuestionId, string> = {
   more: 'Yes, fan A: seven tokens to moving air. Fan B sent only four.',
   cool: 'Yes, fan A. More of its ten tokens go into moving air, so it does its job better. Both fans still give out all ten.',
   bell: "Yes. Energy cannot be made or destroyed. The bell's energy went into sound and warming.",
-  total: 'Yes, ten. What goes in all comes out somewhere, even if only seven do the job we want.',
+  total: 'Yes, ten. What goes in all comes out somewhere, even the part that does not do the job we want.',
   after: 'Yes. The moving air slows down, and its energy warms the room a tiny bit. It is still there, just spread out.',
 }
 
@@ -48,7 +48,7 @@ const HINT: Partial<Record<QuestionId, Partial<Record<AnswerId, string>>>> = {
   more: { b: 'Count the Moving air tokens under each fan.', same: 'Look again: seven under one fan, four under the other.' },
   cool: { b: 'Fan B sends more into warming. Which one moves more air?' },
   bell: { destroyed: 'Count the tokens again. Were there still ten?', shaking: 'It is quiet and still now. Where did the tokens go?' },
-  total: { n7: 'Seven went into moving air. Count the warming and the sound too.', n3: 'Count every box.' },
+  total: { n7: 'Some went into moving air. What about the warming and the sound?', n3: 'Add them all: moving air, warming and sound.' },
   after: {
     vanishes: 'Energy never vanishes. Where does moving energy go when something slows down?',
     forever: "Moving air slows down, like the swing did. Where did the swing's tokens go?",
@@ -62,7 +62,7 @@ const HINT_MORE: Record<QuestionId, string> = {
   more: 'Fan A has seven in Moving air. Fan B has four.',
   cool: 'Cooling you down needs moving air.',
   bell: 'You heard it ring. What else happens when things shake and rub?',
-  total: 'Seven, two and one make ten.',
+  total: 'Ten go in, so ten come out, in moving air, warming and sound.',
   after: 'Things that slow down warm what is around them.',
 }
 

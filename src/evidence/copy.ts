@@ -1,5 +1,5 @@
-import { KIND_ORDER, nextToSpot } from './model'
-import type { Kind } from './model'
+import { KIND_ORDER, PLAYGROUND, kindsFound, nextToSpot } from './model'
+import type { Kind, Setting } from './model'
 import type { EvidenceState, SayId, Step } from './state'
 
 /**
@@ -50,7 +50,7 @@ export const HUNT = {
     lookAgain: 'Look again. Tap it once more and watch what it does.',
     lookAgainMore: 'Not that one either. Does it move, light up, make a sound, get warmer or change shape?',
     already: 'You found this one already. Watch it again, or try another.',
-    allDone: 'You tried them all and found five kinds of evidence. Tap Next to hunt for more.',
+    allDone: 'You found all five kinds of evidence. Tap Next to hunt for more.',
     welcomeBack: 'Welcome back, detective. Carry on hunting for evidence.',
     cardsLabel: 'What changed?',
     thingsLabel: 'Things to try',
@@ -209,14 +209,15 @@ export const KITCHEN_COPY: SettingCopy = {
  * What the guide says now. Feedback on a card, a find or an answer arrives as
  * `state.message` and comes first. Every line is one of a fixed, recorded set.
  */
-export function evidenceLine(state: EvidenceState, copy: SettingCopy = PLAYGROUND_COPY): string {
+export function evidenceLine(state: EvidenceState, copy: SettingCopy = PLAYGROUND_COPY, setting: Setting = PLAYGROUND): string {
   if (state.message) return state.message
   switch (state.step) {
     case 'try': {
-      const all = Object.keys(copy.objectLabel).length
-      if (state.memory.returning && state.tried.length > 0 && state.tried.length < all) return HUNT.try.welcomeBack
+      // Two things can show the same clue, so the step is done once every kind is found.
+      const allFound = kindsFound(state.tried, setting).length === KIND_ORDER.length
+      if (state.memory.returning && state.tried.length > 0 && !allFound) return HUNT.try.welcomeBack
       if (state.active !== null && !state.tried.includes(state.active)) return HUNT.try.ask
-      return state.tried.length === all ? HUNT.try.allDone : copy.intro
+      return allFound ? HUNT.try.allDone : copy.intro
     }
     case 'find': {
       const next = nextToSpot(state.spotted)

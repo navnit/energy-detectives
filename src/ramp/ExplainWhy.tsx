@@ -114,7 +114,7 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
               {COPY.why.backToLibrary}
             </ChunkyButton>
           ) : nearly ? (
-            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'test' })}>
+            <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'predict' })}>
               {COPY.why.goTry}
             </ChunkyButton>
           ) : (

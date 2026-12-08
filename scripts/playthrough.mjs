@@ -467,7 +467,7 @@ for (const reduce of [false, true]) {
   check(before === after, 'the demo saved nothing')
   await page.reload()
   await h.level3()
-  check(await h.sees('Practising with clues'), "the child's own progress is untouched by the demo")
+  check(await h.sees('Practising'), "the child's own progress is untouched by the demo")
 
   // The next student: an adult clears the tries and the notebook, and the settings stay.
   await page.evaluate(() => {
@@ -490,7 +490,7 @@ for (const reduce of [false, true]) {
   await h.tap('Keep them')
   await page.keyboard.press('Escape')
   await h.level3()
-  check(await h.sees('Practising with clues'), '"Keep them" leaves the progress alone')
+  check(await h.sees('Practising'), '"Keep them" leaves the progress alone')
   await holdGrownUps()
   await h.tap('Clear tries and notebook')
   await h.tap('Clear them')
@@ -516,7 +516,7 @@ for (const reduce of [false, true]) {
   await h.button('Try another start').waitFor({ timeout: 6000 })
   await h.link('Back to the activity library').click()
   await h.level3()
-  check(await h.sees('Practising with clues'), 'a new try is saved before starting again')
+  check(await h.sees('Practising'), 'a new try is saved before starting again')
   await h.level3()
   await h.link(/Ramp Challenge/).click()
   await h.tap('Notebook')
@@ -699,7 +699,7 @@ for (const reduce of [false, true]) {
   check(await h.sees('Movement: swing, football'), 'the notebook lists where each kind of evidence was found')
   await page.keyboard.press('Escape')
   await h.link('Back to the library').click()
-  check(await h.sees('Practising with clues'), 'the library shows Evidence Hunt as practised (one wrong card and one miss)')
+  check(await h.sees('Practising'), 'the library shows Evidence Hunt as practised (one wrong card and one miss)')
   check((await h.button(/Find the Evidence/).getAttribute('aria-current')) === 'true', 'the library opens on Level 1 after coming back from it')
   check(h.problems.length === 0, `evidence run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
@@ -839,7 +839,7 @@ for (const reduce of [false, true]) {
   await page.keyboard.press('Escape')
   await h.link('Back to the library').click()
   check((await h.button(/Scan the Town/).getAttribute('aria-current')) === 'true', 'the library opens on Level 2 after coming back from it')
-  check(await h.sees('Practising with clues'), 'the library shows Scan the Town as practised (wrong tiles were picked)')
+  check(await h.sees('Practising'), 'the library shows Scan the Town as practised (wrong tiles were picked)')
   check(h.problems.length === 0, `scan run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -922,7 +922,7 @@ for (const reduce of [false, true]) {
   await page.keyboard.press('Escape')
   await h.link('Back to the library').click()
   check((await h.button(/Unlock Hidden Energy/).getAttribute('aria-current')) === 'true', 'the library opens on Level 3 after coming back from it')
-  check(await page.getByRole('link', { name: /Waiting or Happening/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Waiting or Happening? as practised (wrong piles were picked)')
+  check(await page.getByRole('link', { name: /Waiting or Happening/ }).textContent().then((t) => t.includes('Practising')), 'the library shows Waiting or Happening? as practised (wrong piles were picked)')
   check(h.problems.length === 0, `sort run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -982,7 +982,7 @@ for (const reduce of [false, true]) {
   await h.fits('launcher: done')
   await h.shot('p11-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Elastic Launcher/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows the launcher as practised (one wrong answer)')
+  check(await page.getByRole('link', { name: /Elastic Launcher/ }).textContent().then((t) => t.includes('Practising')), 'the library shows the launcher as practised (one wrong answer)')
   check(h.problems.length === 0, `launcher run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1044,7 +1044,7 @@ for (const reduce of [false, true]) {
   await h.fits('windup: done')
   await h.shot('p12-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Wind-up Toy/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows the Wind-up Toy as practised')
+  check(await page.getByRole('link', { name: /Wind-up Toy/ }).textContent().then((t) => t.includes('Practising')), 'the library shows the Wind-up Toy as practised')
   check(h.problems.length === 0, `windup run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1105,7 +1105,7 @@ for (const reduce of [false, true]) {
   await h.fits('torch: done')
   await h.shot('p13-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Battery and Torch/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Battery and Torch as practised')
+  check(await page.getByRole('link', { name: /Battery and Torch/ }).textContent().then((t) => t.includes('Practising')), 'the library shows Battery and Torch as practised')
   check(h.problems.length === 0, `torch run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1161,7 +1161,7 @@ for (const reduce of [false, true]) {
   await h.fits('fuel: done')
   await h.shot('p14-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Fuel for the Detective/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Fuel for the Detective as practised')
+  check(await page.getByRole('link', { name: /Fuel for the Detective/ }).textContent().then((t) => t.includes('Practising')), 'the library shows Fuel for the Detective as practised')
   check(h.problems.length === 0, `fuel run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1208,7 +1208,7 @@ for (const reduce of [false, true]) {
   await h.fits('follow: done')
   await h.shot('p16-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Where Did It Go/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Where Did It Go? as practised')
+  check(await page.getByRole('link', { name: /Where Did It Go/ }).textContent().then((t) => t.includes('Practising')), 'the library shows Where Did It Go? as practised')
   check(h.problems.length === 0, `follow run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1256,7 +1256,7 @@ for (const reduce of [false, true]) {
   await page.waitForTimeout(3200)
   check((await page.evaluate(() => document.querySelector('.stage').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)) === 0, 'nothing is still moving a few seconds after the last answer')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Shapeshifter Workshop/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows the workshop as practised')
+  check(await page.getByRole('link', { name: /Shapeshifter Workshop/ }).textContent().then((t) => t.includes('Practising')), 'the library shows the workshop as practised')
   check(h.problems.length === 0, `shift run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1324,7 +1324,7 @@ for (const reduce of [false, true]) {
   await h.fits('chain: done')
   await h.shot('p18-done')
   await h.link('Back to the library').click()
-  check(await page.getByRole('link', { name: /Chain Builder/ }).textContent().then((t) => t.includes('Practising with clues')), 'the library shows Chain Builder as practised')
+  check(await page.getByRole('link', { name: /Chain Builder/ }).textContent().then((t) => t.includes('Practising')), 'the library shows Chain Builder as practised')
   check(h.problems.length === 0, `chain run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1452,7 +1452,7 @@ for (const reduce of [false, true]) {
   await h.shot('p20-done')
   await h.link('Back to the library').click()
   const card = await page.getByRole('link', { name: /The Stopped Car/ }).textContent()
-  check(card.includes('Practising with clues'), 'the library shows The Stopped Car as practised after a wrong count')
+  check(card.includes('Practising'), 'the library shows The Stopped Car as practised after a wrong count')
   check(h.problems.length === 0, `car run: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
   await h.close()
 }
@@ -1558,7 +1558,7 @@ for (const reduce of [false, true]) {
   await h.fits('town: fix')
   const before = await places()
   await press('Wall socket')
-  await press('Fan')
+  await press('Electric fan')
   await press('Try it')
   await page.waitForTimeout(2300)
   check(await h.sees('The fan gives out moving air. Is that what this job needs?'), 'a wrong device says what it gives out')
@@ -1577,7 +1577,7 @@ for (const reduce of [false, true]) {
   await h.targets('town: chain question')
   await page.getByRole('button', { name: 'Light, then Electrical, then Light' }).click()
   check(await h.sees('Yes. Light from the sun, electrical energy along the wire, light from the sign.'), 'the right chain is read back')
-  const pairs = [['Battery', 'Torch'], ['Battery', 'Electric bell'], ['Wind turbine', 'Electric pump'], ['Ball on a ramp', 'Toy cart'], ['Wall socket', 'Fan'], ['High water tank', 'Turbine and generator']]
+  const pairs = [['Battery', 'Torch'], ['Battery', 'Electric bell'], ['Wind turbine', 'Electric pump'], ['Ball on a ramp', 'Toy cart'], ['Wall socket', 'Electric fan'], ['High water tank', 'Turbine and generator']]
   for (const [source, device] of pairs) {
     await press('Next job')
     await press(source)

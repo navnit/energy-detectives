@@ -146,8 +146,8 @@ export const COPY = {
   },
   why: {
     guide: 'Why did the ball from High roll further?',
-    nearly: 'Nearly there. Test all three starts in step 2 to close the case.',
-    goTry: 'Test',
+    nearly: 'Nearly there. Try all three starts in step 1 to close the case.',
+    goTry: 'Predict',
     medium: ['Medium start', 'stopped short'],
     high: ['High start', 'reached the flag'],
     pictures: {

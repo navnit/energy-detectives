@@ -38,10 +38,39 @@ let enabled = true
 let context: AudioContext | null = null
 let noise: AudioBuffer | null = null
 let master: GainNode | null = null
+let limiter: DynamicsCompressorNode | null = null
 
-/** Sound effects on or off, from the Grown-ups panel. */
+/** Sound effects on or off, from the Grown-ups panel. Switching off stops anything still playing. */
 export function setSoundsOn(on: boolean): void {
+  if (enabled && !on) stopSounds()
   enabled = on
+}
+
+/** The one soft volume every sound goes through; a new one after sounds are stopped. */
+function freshMaster(ctx: AudioContext): GainNode {
+  master = ctx.createGain()
+  master.gain.value = 0.32
+  master.connect(limiter!)
+  return master
+}
+
+/**
+ * Stops whatever is still playing (a rumble can run for seconds), with a quick fade so it never
+ * clicks. Used when leaving an activity and when sounds are switched off.
+ */
+export function stopSounds(): void {
+  if (!context || !master) return
+  const old = master
+  const now = context.currentTime
+  try {
+    old.gain.cancelScheduledValues(now)
+    old.gain.setValueAtTime(old.gain.value, now)
+    old.gain.linearRampToValueAtTime(0, now + 0.08)
+    setTimeout(() => old.disconnect(), 150)
+  } catch {
+    // Nothing to stop.
+  }
+  master = null
 }
 
 export function soundsOn(): boolean {
@@ -58,11 +87,9 @@ function audio(): AudioContext | null {
   try {
     context = new Ctor()
     // Everything goes through one soft volume and a limiter, so no sound is ever sharp or loud.
-    const limiter = context.createDynamicsCompressor()
+    limiter = context.createDynamicsCompressor()
     limiter.connect(context.destination)
-    master = context.createGain()
-    master.gain.value = 0.32
-    master.connect(limiter)
+    freshMaster(context)
     return context
   } catch {
     return null
@@ -252,7 +279,8 @@ const SOUNDS: Record<SoundName, (ctx: AudioContext, now: number, seconds: number
 export function playSound(name: SoundName, options: SoundOptions = {}): void {
   if (!enabled) return
   const ctx = audio()
-  if (!ctx || !master) return
+  if (!ctx) return
+  if (!master) freshMaster(ctx)
   try {
     if (ctx.state === 'suspended') void ctx.resume()
     SOUNDS[name](ctx, ctx.currentTime + 0.02 + Math.max(0, options.delay ?? 0), Math.min(Math.max(options.seconds ?? 1.5, 0.2), 6))

@@ -106,14 +106,15 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
     setRestarts((n) => n + 1)
   }
 
-  const line = evidenceLine(state, copy)
+  const line = evidenceLine(state, copy, setting)
   const voice = useGuideVoice(line, opened.readAloud)
   const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
 
   const { step, active, tried, spotted } = state
   const found = kindsFound(tried, setting)
   const asking = active !== null && !tried.includes(active)
-  const allTried = tried.length === setting.objectOrder.length
+  // Two things can show the same clue, so the step is done once every kind is found.
+  const allTried = found.length === KIND_ORDER.length
   const target = nextToSpot(spotted)
   const right = state.say.checked === 'right'
   // Answering is not enough: the case closes once every kind of clue has been found too.

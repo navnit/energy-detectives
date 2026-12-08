@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { parseRoute } from './lib/route'
-import { setSoundsOn } from './lib/sfx'
+import { setSoundsOn, stopSounds } from './lib/sfx'
 import type { Route } from './lib/route'
 import { speak } from './lib/speech'
 import { loadSaved, saveSaved, withoutProgress } from './lib/storage'
@@ -42,6 +42,8 @@ export default function App() {
   useEffect(() => {
     const onHashChange = () => {
       const next = parseRoute(window.location.hash)
+      // A sound from the activity just left stops with it.
+      stopSounds()
       setRoute(next)
       setLastLevel((level) => levelOf(next) ?? level)
     }

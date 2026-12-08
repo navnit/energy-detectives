@@ -235,3 +235,10 @@ describe('coming back, and closing the case', () => {
     expect(s.completed).toBe(true)
   })
 })
+
+// The apple and the battery both store chemical energy: meeting all six forms is enough.
+test('meeting all six forms of energy ends the first step, without scanning every thing', () => {
+  let s = initialScanState()
+  for (const thing of ['lamp', 'car', 'speaker', 'water', 'charger', 'apple'] as const) s = scanReducer(s, { type: 'scan', thing })
+  expect(scanLine({ ...s, active: null, message: null })).toBe(COPY.scan.allScanned)
+})

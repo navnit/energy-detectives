@@ -22,7 +22,7 @@ const PROBLEM: Record<JobId, string> = {
   torch: 'The power has gone off at night. The emergency torch needs power.',
   bell: 'The school bell is silent. Make it ring.',
   pump: 'The farm needs water pumped from the well. It is windy and cloudy, and no wires reach the farm.',
-  cart: 'A toy cart must roll all the way to the shop.',
+  cart: 'A toy cart with no motor must roll all the way to the shop.',
   cool: 'The classroom is hot. The children need moving air.',
   village: 'It is a still night, and the village on the hill needs its lamps lit. A full water tank sits above it.',
 }
@@ -32,13 +32,13 @@ const ASK: Record<JobId, string> = {
   torch: 'The power has gone off at night. The emergency torch needs power. Choose an energy source and a device, then try it.',
   bell: 'The school bell is silent. Make it ring. Choose an energy source and a device, then try it.',
   pump: 'The farm needs water pumped from the well. It is windy and cloudy, and no wires reach the farm. Choose an energy source and a device, then try it.',
-  cart: 'A toy cart must roll all the way to the shop. Choose an energy source and a device, then try it.',
+  cart: 'A toy cart with no motor must roll all the way to the shop. Choose an energy source and a device, then try it.',
   cool: 'The classroom is hot. The children need moving air. Choose an energy source and a device, then try it.',
   village: 'It is a still night, and the village on the hill needs its lamps lit. A full water tank sits above it. Choose an energy source and a device, then try it.',
 }
 
 const WORKS: Record<JobId, string> = {
-  sign: 'It works. The sign glows, with no wire at all. Which chain shows how?',
+  sign: 'It works. The sign glows, with no wire from the town. Which chain shows how?',
   torch: 'It works. The torch shines through the power cut. Which chain shows how?',
   bell: 'It works. The bell rings for the start of school. Which chain shows how?',
   pump: 'It works. Water gushes up from the well. Which chain shows how?',
@@ -116,7 +116,7 @@ export const COPY = {
     sourcesLabel: 'Energy from',
     devicesLabel: 'Device',
     source: { battery: 'Battery', socket: 'Wall socket', solar: 'Solar panel', wind: 'Wind turbine', tank: 'High water tank', spring: 'Stretched spring', ramp: 'Ball on a ramp' } as Record<SourceId, string>,
-    device: { lamp: 'Lamp', torch: 'Torch', bell: 'Electric bell', fan: 'Fan', heater: 'Heater', pump: 'Electric pump', cart: 'Toy cart', generator: 'Turbine and generator' } as Record<DeviceId, string>,
+    device: { lamp: 'Lamp', torch: 'Torch', bell: 'Electric bell', fan: 'Electric fan', heater: 'Electric heater', pump: 'Electric pump', cart: 'Toy cart', generator: 'Turbine and generator' } as Record<DeviceId, string>,
     tryIt: 'Try it',
     notThis: 'Not this one',
     chainQuestion: 'Which chain shows how it works?',

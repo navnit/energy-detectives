@@ -132,7 +132,7 @@ test('with all of Level 1 done alone, the library opens on Level 2 and points at
 
 test.each([
   [{ tested: [] }, 'Not tried yet'],
-  [{ tested: ['low'] }, 'Practising with clues'],
+  [{ tested: ['low'] }, 'Practising'],
   [{ tested: ['low', 'high'], completed: true, clean: true }, 'Can do alone'],
 ] as [Partial<Saved['ramp']>, string][])('Ramp Challenge progress %j reads %s', (ramp, label) => {
   show(savedWith(ramp))

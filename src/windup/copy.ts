@@ -6,7 +6,7 @@ import type { Moment, Step, WindupState } from './state'
 
 export const STEP_LABEL: Record<Step, string> = { wind: '1 Wind it', lens: '2 Look closer', explain: '3 Explain' }
 export const MOMENT_LABEL: Record<Moment, string> = { wound: 'Wound up', walking: 'Walking', stopped: 'Stopped' }
-export const GUESS_LABEL: Record<Guess, string> = { walk: 'Walk along and whirr', still: 'Stay still' }
+export const GUESS_LABEL: Record<Guess, string> = { walk: 'Walk along', still: 'Stay still' }
 export const TURNS_LABEL: Record<Turns, string> = { 1: '1 turn', 2: '2 turns', 3: '3 turns' }
 /** The track's marks are named by place, not by number, so the turns are not simply matched to a mark. */
 export const MARK_LABEL: Record<Turns, string> = { 1: 'Near', 2: 'Middle', 3: 'Far' }
@@ -63,6 +63,7 @@ const MISSING: Record<'kinetic' | 'sound', string> = {
 export const COPY = {
   title: 'Wind-up Toy',
   wind: {
+    letGoNow: 'Now let it go and watch.',
     intro: 'Turn the key to wind the robot: one, two or three turns. Then let it go.',
     welcomeBack: 'Welcome back, detective. Wind the robot and let it go.',
     predict: 'Before you let go: what will the robot do?',
@@ -128,6 +129,7 @@ export function windupLine(state: WindupState): string {
   switch (state.step) {
     case 'wind':
       if (state.turns > 0 && state.tried.length === 0 && state.guess === null) return COPY.wind.predict
+      if (state.turns > 0 && state.tried.length === 0) return COPY.wind.letGoNow
       if (state.tried.length === TURN_OPTIONS.length) return COPY.wind.allTried
       return state.memory.returning ? COPY.wind.welcomeBack : COPY.wind.intro
     case 'lens':
@@ -148,6 +150,7 @@ export function allWindupLines(): string[] {
   return [
     ...new Set<string>([
       COPY.wind.intro,
+      COPY.wind.letGoNow,
       COPY.wind.welcomeBack,
       COPY.wind.predict,
       ...Object.values(FIRST),

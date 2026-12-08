@@ -1,4 +1,4 @@
-import { APPLIANCE_ORDER, FORM_ORDER, ROUND_ORDER, THING_ORDER } from './model'
+import { APPLIANCE_ORDER, FORM_ORDER, formsMet, ROUND_ORDER, THING_ORDER } from './model'
 import type { ApplianceId, Form, RoundId, ThingId } from './model'
 import { caseClosed } from './state'
 import type { ScanState, Step } from './state'
@@ -144,7 +144,7 @@ export const COPY = {
   scan: {
     intro: 'Tap a thing to scan it with the lens. The lens names an energy you can find there.',
     welcomeBack: 'Welcome back, detective. Carry on scanning.',
-    allScanned: 'You scanned them all and met six forms of energy. Tap Next to use their names.',
+    allScanned: 'You met all six forms of energy. Tap Next to use their names.',
     thingsLabel: 'Things to scan',
     sceneLabel: 'A living room with a lamp, a toy car, a speaker, a cup of warm water, a charger, an apple and a battery',
     met: (n: number) => `Forms met: ${n} of 6`,
@@ -209,7 +209,8 @@ export function scanLine(state: ScanState): string {
   if (state.message !== null) return state.message
   switch (state.step) {
     case 'scan':
-      if (state.scanned.length === THING_ORDER.length) return COPY.scan.allScanned
+      // Two things store chemical energy, so the step is done once every form is met.
+      if (formsMet(state.scanned).length === FORM_ORDER.length) return COPY.scan.allScanned
       return state.memory.returning ? COPY.scan.welcomeBack : COPY.scan.intro
     case 'name': {
       if (state.named.length === ROUND_ORDER.length) return COPY.name.allNamed

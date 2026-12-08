@@ -124,3 +124,9 @@ test('answering Explain without trying every winding leaves the case open, and s
   const done = run([...go(1, true), ...go(2), ...go(3)], s)
   expect(done.completed).toBe(true)
 })
+
+// After a guess, the guide says what to do next instead of starting again from its first line.
+test('after a guess, the guide says to let it go', () => {
+  const s = run([{ type: 'turnKey' }, { type: 'predict', guess: 'walk' }])
+  expect(windupLine({ ...s, message: null })).toBe(COPY.wind.letGoNow)
+})

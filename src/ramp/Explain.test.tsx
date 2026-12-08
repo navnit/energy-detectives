@@ -376,5 +376,5 @@ test('finishing Explain before every start is tested says what is left, and offe
   expect(screen.queryByText('Case closed')).not.toBeInTheDocument()
   expect(screen.getByText(COPY.why.nearly)).toBeInTheDocument()
   await tap(COPY.why.goTry)
-  expect(screen.getByRole('list', { name: 'Steps' }).querySelector('[aria-current=step]')).toHaveTextContent('2 Test')
+  expect(screen.getByRole('list', { name: 'Steps' }).querySelector('[aria-current=step]')).toHaveTextContent('1 Predict')
 })

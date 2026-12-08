@@ -58,7 +58,7 @@ export const ACTIVITIES: Activity[] = [
 
 export const STATUS_LABEL: Record<ActivityStatus, string> = {
   'not-tried': 'Not tried yet',
-  practising: 'Practising with clues',
+  practising: 'Practising',
   alone: 'Can do alone',
 }
 

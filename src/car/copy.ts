@@ -28,7 +28,7 @@ const RIGHT_LINE: Record<QuestionId, string> = {
   stopped: 'Yes. The car on the carpet stopped much sooner. Why?',
   why: 'Yes. The rough carpet rubs more on the wheels, so the moving energy goes into warming sooner. Both cars still have all ten tokens.',
   less: 'Yes. As it slowed, it had less kinetic energy, and none once it stopped.',
-  most: 'Yes. Your clues showed it: warmer wheels, a warmer floor and a quiet rumble.',
+  most: 'Yes. Warmer wheels, a warmer floor and a quiet rumble show it.',
   claim: 'Yes. Energy cannot be made or destroyed. When the car stopped, its energy moved into warming and sound around it.',
 }
 

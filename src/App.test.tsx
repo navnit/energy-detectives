@@ -66,12 +66,12 @@ test('the app opens on the library, and an unknown address shows it too', async 
   expect(await screen.findByRole('heading', { name: 'Energy Detectives' })).toBeInTheDocument()
 })
 
-test('finishing a run saves the start, and the library then shows "Practising with clues"', async () => {
+test('finishing a run saves the start, and the library then shows "Practising"', async () => {
   render(<App />)
   expect(await rampCard()).toHaveTextContent('Not tried yet')
   await runMedium()
   await follow('Back to the activity library')
-  expect(await rampCard()).toHaveTextContent('Practising with clues')
+  expect(await rampCard()).toHaveTextContent('Practising')
   expect(JSON.parse(window.localStorage.getItem('energy-detectives')!).ramp.tested).toEqual(['medium'])
 })
 
@@ -85,7 +85,7 @@ test('finishing Explain with no clue and no wrong Check shows "Can do alone"', a
   expect(await rampCard()).toHaveTextContent('Can do alone')
 })
 
-test('a wrong Check on the way leaves it at "Practising with clues"', async () => {
+test('a wrong Check on the way leaves it at "Practising"', async () => {
   // Low and High tested before; Medium now, so the experiment is done when Explain closes the case.
   window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ramp: { tested: ['low', 'high'], completed: false, clean: false } }))
   render(<App />)
@@ -101,7 +101,7 @@ test('a wrong Check on the way leaves it at "Practising with clues"', async () =
   await tap(/^At the top/)
   await explainCleanly()
   await follow('Back to the library')
-  expect(await rampCard()).toHaveTextContent('Practising with clues')
+  expect(await rampCard()).toHaveTextContent('Practising')
 })
 
 test('reopening the activity shows earlier tries in "Your tries"', async () => {
@@ -123,7 +123,7 @@ test('progress still shows in the library when the browser refuses to store anyt
   render(<App />)
   await runMedium()
   await follow('Back to the activity library')
-  expect(await rampCard()).toHaveTextContent('Practising with clues')
+  expect(await rampCard()).toHaveTextContent('Practising')
 })
 
 test('choosing a voice in the grown-ups panel plays a sample in that voice and remembers it', () => {
@@ -205,7 +205,7 @@ test('Evidence Hunt opens from Level 1, saves what is found, and the library sho
   await tap('It made a sound')
   await follow('Back to the activity library')
   const card = await screen.findByRole('link', { name: /Evidence Hunt/ })
-  expect(card).toHaveTextContent('Practising with clues')
+  expect(card).toHaveTextContent('Practising')
   expect(screen.getByRole('button', { name: /Find the Evidence/ })).toHaveAttribute('aria-current', 'true')
 })
 
@@ -237,7 +237,7 @@ test('Kitchen Clues opens from Level 1 and comes back to it', async () => {
   await userEvent.click(within(screen.getByRole('group', { name: 'Things to try' })).getByRole('button', { name: 'Timer' }))
   await tap('It made a sound')
   await follow('Back to the activity library')
-  expect(await screen.findByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Practising with clues')
+  expect(await screen.findByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Practising')
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Not tried yet')
 })
 
