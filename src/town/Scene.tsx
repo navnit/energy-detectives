@@ -20,6 +20,8 @@ const GROUND = 150
 interface PlaceProps {
   working: boolean
   t: number
+  /** The source chosen for the job, where the picture shows it (the cart's ramp or spring). */
+  source?: SourceId | null
 }
 
 function Sign({ working }: PlaceProps) {
@@ -95,11 +97,35 @@ function Pump({ working, t }: PlaceProps) {
   )
 }
 
-function Cart({ working, t }: PlaceProps) {
-  const x = working ? 20 + 104 * (t >= 1 ? 1 : 1 - (1 - t) * (1 - t)) : 20
+function Cart({ working, t, source }: PlaceProps) {
+  // The cart starts beside what pushes it, and rolls on to the shop once the job works.
+  const START = 46
+  const x = working ? START + 80 * (t >= 1 ? 1 : 1 - (1 - t) * (1 - t)) : START
+  const done = working && t >= 1
+  // The ball rolls down the ramp and stops at its foot, against the cart's start.
+  const ball = source === 'ramp' ? (working ? { x: 34, y: GROUND - 8 } : { x: 8, y: GROUND - 46 }) : null
+  // The spring is squashed against the cart, then springs back to its own length.
+  const springEnd = working ? 40 : START
   return (
     <>
       <path d={`M0 ${GROUND}H220`} stroke={INK} strokeWidth="4" />
+      {source === 'ramp' && (
+        <g data-part="ramp">
+          <path d={`M2 ${GROUND}V${GROUND - 38}L44 ${GROUND}z`} fill={MID} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+          {ball && <circle cx={ball.x} cy={ball.y} r="7" fill={PALE} stroke={INK} strokeWidth="3" />}
+        </g>
+      )}
+      {source === 'spring' && (
+        <g data-part="spring">
+          <rect x="2" y={GROUND - 40} width="7" height="40" fill={MID} stroke={INK} strokeWidth="3" />
+          <path
+            d={`M9 ${GROUND - 24}${Array.from({ length: 5 }, (_, i) => { const step = (springEnd - 9) / 5; return `L${9 + step * (i + 0.25)} ${GROUND - 32}L${9 + step * (i + 0.75)} ${GROUND - 16}` }).join('')}L${springEnd} ${GROUND - 24}`}
+            {...line}
+            stroke={INK}
+            strokeWidth="3"
+          />
+        </g>
+      )}
       {/* The shop at the end of the road */}
       <rect x="156" y="64" width="58" height={GROUND - 64} fill={PALE} stroke={INK} strokeWidth="4" />
       <path d="M150 64h70l-6 16h-58z" fill={MID} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
@@ -113,7 +139,7 @@ function Cart({ working, t }: PlaceProps) {
           </g>
         ))}
       </g>
-      {working && t < 1 && <path d={`M${x - 20} 120h14M${x - 24} 130h14`} {...line} strokeWidth="3" style={{ stroke: TILE_COLOUR.kinetic }} />}
+      {working && !done && <path d={`M${x - 20} 120h14M${x - 24} 130h14`} {...line} strokeWidth="3" style={{ stroke: TILE_COLOUR.kinetic }} />}
     </>
   )
 }
@@ -179,33 +205,33 @@ const PLACE: Record<JobId, (p: PlaceProps) => ReactNode> = {
 }
 
 /** One place, in its own 220 by 170 box, at `x`, `y` and `scale`. */
-export function Place({ id, working, t = 1, x = 0, y = 0, scale = 1 }: { id: JobId; working: boolean; t?: number; x?: number; y?: number; scale?: number }) {
+export function Place({ id, working, t = 1, x = 0, y = 0, scale = 1, source = null }: { id: JobId; working: boolean; t?: number; x?: number; y?: number; scale?: number; source?: SourceId | null }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} data-place={id} data-working={working}>
-      {PLACE[id]({ working, t })}
+      {PLACE[id]({ working, t, source })}
     </g>
   )
 }
 
-export function TownMap({ working, label }: { working: readonly JobId[]; label: string }) {
+export function TownMap({ working, label, sources = {} }: { working: readonly JobId[]; label: string; sources?: Partial<Record<JobId, SourceId>> }) {
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height="508" fill={WALL} />
       {/* The roads between the places */}
       <path d="M0 236H1024M0 490H1024" stroke={MID} strokeWidth="14" />
       {(Object.keys(MAP_AT) as JobId[]).map((id) => (
-        <Place key={id} id={id} working={working.includes(id)} x={MAP_AT[id].x} y={MAP_AT[id].y} />
+        <Place key={id} id={id} working={working.includes(id)} x={MAP_AT[id].x} y={MAP_AT[id].y} source={sources[id] ?? null} />
       ))}
     </svg>
   )
 }
 
 /** A job's place, large, for Fix it. */
-export function JobPicture({ id, working, t, label }: { id: JobId; working: boolean; t: number; label: string }) {
+export function JobPicture({ id, working, t, label, source = null }: { id: JobId; working: boolean; t: number; label: string; source?: SourceId | null }) {
   return (
     <svg viewBox="0 0 220 170" width="440" height="340" role="img" aria-label={label} className="town-picture">
       <rect x="0" y="0" width="220" height="170" fill={WALL} />
-      <Place id={id} working={working} t={t} />
+      <Place id={id} working={working} t={t} source={source} />
     </svg>
   )
 }

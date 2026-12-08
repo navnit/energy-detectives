@@ -73,10 +73,24 @@
   gap: 6px;
 }
 
-/* The three outputs side by side, under one label: one input, three things at once. */
+/* The three outputs side by side, under one label, joined by a bracket: one input, three things at once. */
 .chain-branch__outs {
+  position: relative;
   display: flex;
   gap: 10px;
+  padding-top: 12px;
+}
+
+.chain-branch__outs::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 88px;
+  right: 88px;
+  height: 10px;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
 }
 
 .chain-branch__out .chain-space {

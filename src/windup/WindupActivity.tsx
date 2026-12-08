@@ -142,7 +142,7 @@ function Wind({ state, dispatch, robotX }: StepProps & { robotX: number | null }
   return (
     <>
       <div className="activity__scene">
-        <WindupScene robotX={x} keyTurns={state.running ? 0 : state.turns} walking={state.running} label={state.running ? COPY.wind.walking : COPY.wind.sceneLabel(state.turns)} keyLabel={COPY.wind.key} />
+        <WindupScene robotX={x} keyTurns={state.running && robotX !== null && state.lastRun ? state.lastRun * Math.max(0, 1 - (robotX - START_X) / Math.max(1, lensX(state.lastRun, 'stopped') - START_X)) : state.turns} walking={state.running} label={state.running ? COPY.wind.walking : COPY.wind.sceneLabel(state.turns)} keyLabel={COPY.wind.key} />
         {asking && (
           <div className="guess-card" role="group" aria-label={COPY.wind.guessLabel}>
             <p className="guess-card__title">{COPY.wind.guessLabel}</p>

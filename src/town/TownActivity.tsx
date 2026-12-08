@@ -13,7 +13,7 @@ import { useClock } from '../ui/useClock'
 import { townCues } from './sounds'
 import { COPY, JOB_NAME, STEP_LABEL, townLine } from './copy'
 import { JOB, JOB_ORDER, STEP_ORDER, chainOptions, jobOf, outcome } from './model'
-import type { JobId } from './model'
+import type { JobId, SourceId } from './model'
 import { MAP_AT } from './layout'
 import { ChoiceIcon, JobPicture, TownMap } from './Scene'
 import { initialTownState, townReducer } from './state'
@@ -95,7 +95,7 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
-      {state.step === 'town' ? <Town dispatch={dispatch} doneJobs={doneJobs} completed={completed} isSettling={isSettling} /> : <Fix state={state} dispatch={dispatch} t={t} />}
+      {state.step === 'town' ? <Town dispatch={dispatch} doneJobs={doneJobs} sources={Object.fromEntries(state.chained.map((k) => k.split(':'))) as Partial<Record<JobId, SourceId>>} completed={completed} isSettling={isSettling} /> : <Fix state={state} dispatch={dispatch} t={t} />}
 
       {notebookOpen && (
         <NotebookFrame activity={COPY.title} somethingToClear={state.chained.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
@@ -129,12 +129,12 @@ interface StepProps {
 }
 
 /** Step 1: the map. Every place is a button that opens its job; places that work are drawn working. */
-function Town({ dispatch, doneJobs, completed, isSettling }: Omit<StepProps, 'state'> & { doneJobs: JobId[]; completed: boolean; isSettling: () => boolean }) {
+function Town({ dispatch, doneJobs, sources, completed, isSettling }: Omit<StepProps, 'state'> & { sources: Partial<Record<JobId, SourceId>>; doneJobs: JobId[]; completed: boolean; isSettling: () => boolean }) {
   const allDone = doneJobs.length === JOB_ORDER.length
   return (
     <>
       <div className="activity__scene">
-        <TownMap working={doneJobs} label={COPY.town.scene(doneJobs.length)} />
+        <TownMap working={doneJobs} label={COPY.town.scene(doneJobs.length)} sources={sources} />
         <div role="group" aria-label={COPY.town.spotsLabel}>
           {JOB_ORDER.map((j) => {
             const done = doneJobs.includes(j)
@@ -194,7 +194,7 @@ function Fix({ state, dispatch, t }: StepProps & { t: number }) {
             <p className="town-card__count">{COPY.fix.count(JOB_ORDER.indexOf(state.job) + 1)}</p>
             <p className="town-card__problem">{COPY.fix.problem(state.job)}</p>
           </div>
-          <JobPicture id={state.job} working={working} t={shownT} label={COPY.fix.scene(state.job, working)} />
+          <JobPicture id={state.job} working={working} t={shownT} label={COPY.fix.scene(state.job, working)} source={key ? (key.split(':')[1] as typeof state.source) : state.source} />
         </div>
         <div className="town-fix__choices">
           <ChoiceRow

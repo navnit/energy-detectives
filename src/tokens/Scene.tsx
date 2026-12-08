@@ -204,7 +204,7 @@ export function FanScene({ t, running, plan, label, boxLabel, model }: { t: numb
   return (
     <svg viewBox="0 0 1024 508" width="1024" height="508" role="img" aria-label={label} className="lab">
       <rect x="0" y="0" width="1024" height="508" fill={WALL} />
-      <Fan x={250} y={320} angle={fanAngle(t, running)} />
+      <Fan x={250} y={320} angle={fanAngle(t, running || t > 0)} />
       <TokenBoxes start={box('electrical', 0)} outs={{ kinetic: box('kinetic', 1), thermal: box('thermal', 2), sound: box('sound', 3) }} plan={plan} t={t} steady />
       <text x="20" y="172" fontSize="17" fontWeight="700" fill={INK}>
         {model}
@@ -226,7 +226,7 @@ export function FansScene({ t, running, plans, names, label, boxLabel, model }: 
             <text x={x0 + 78} y="40" fontSize="22" fontWeight="800" fill={INK} textAnchor="middle">
               {names[id]}
             </text>
-            <Fan x={x0 + 86} y={146} scale={0.62} plug={false} angle={fanAngle(t, running) * (id === 'a' ? 1 : 0.6)} />
+            <Fan x={x0 + 86} y={146} scale={0.62} plug={false} angle={fanAngle(t, running || t > 0) * (id === 'a' ? 1 : 0.6)} />
             <TokenBoxes start={box('electrical', 0)} outs={{ kinetic: box('kinetic', 1), thermal: box('thermal', 2), sound: box('sound', 3) }} plan={plans[id]} t={t} steady size={18} />
           </g>
         )
