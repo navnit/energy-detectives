@@ -1696,6 +1696,22 @@ for (const reduce of [false, true]) {
   await page.waitForTimeout(300)
   check((await focused()) !== '', 'after Check, focus does not drop to the page')
   check(await h.sees('Yes. Sound, the job we want, and a little warming too. Which chain shows how it works?'), 'the outputs can be found from the keyboard')
+  // The ending: Start, the title opening by itself as the festival ends, and closing it with Escape.
+  await page.evaluate(() => localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, festival: { ready: ['lights', 'music', 'ride'], completed: false, clean: false } })))
+  await page.goto(base + '#/festival/festival')
+  await page.reload()
+  await page.waitForTimeout(700)
+  await h.settle()
+  check(await tabTo(/Start the festival/), 'keyboard reaches Start the festival')
+  await page.keyboard.press('Enter')
+  await page.getByRole('dialog', { name: 'Energy Detective' }).waitFor({ timeout: 7000 })
+  await page.waitForTimeout(200)
+  check(await page.evaluate(() => Boolean(document.activeElement?.closest('dialog'))), 'when the title opens, focus is inside it')
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(300)
+  check((await page.getByRole('dialog').count()) === 0, 'Escape closes the title')
+  check((await focused()) !== '', 'after the title closes, focus is on a control, not the page')
+  check(await tabTo(/Back to the library/), 'keyboard reaches Back to the library after the festival')
   await h.close()
 }
 
