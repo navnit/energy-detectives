@@ -22,7 +22,7 @@
 .tokens-card--guess {
   top: 200px;
   right: 30px;
-  width: 340px;
+  width: 440px;
 }
 
 /* Step 2: three questions, to the right of the fan, under the boxes. */
@@ -30,10 +30,11 @@
   top: 172px;
   right: 20px;
   width: 520px;
-  padding: 10px 14px 18px;
+  padding: 8px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  /* Room for a wrong answer's mark above the next question. */
+  gap: 24px;
 }
 
 /* Step 3: the two questions side by side, under both fans and the model label. */
@@ -53,6 +54,7 @@
 }
 
 .tokens-question__text {
+  text-wrap: balance;
   font-family: var(--font-title);
   font-size: 18px;
   font-weight: 700;
@@ -75,7 +77,7 @@
 /* A wrong answer's mark hangs from the bottom of its button, so the answer itself stays readable. */
 .tokens-answers .mark--wrong {
   top: auto;
-  bottom: -19px;
+  bottom: -21px;
   right: 50%;
   transform: translateX(50%);
   white-space: nowrap;

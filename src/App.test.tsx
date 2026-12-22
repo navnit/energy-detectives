@@ -256,18 +256,18 @@ test('a step link opens on that step’s question, not "Welcome back", for a chi
   window.localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, chain: { done: ['lamp'], completed: false, clean: false } }))
   window.location.hash = '#/chain/fix'
   render(<App />)
-  expect(await screen.findByText('This chain is in the wrong order. Tap two tiles to swap them, then check.')).toBeInTheDocument()
+  expect(await screen.findByText('This chain is in the wrong order. Tap two tiles to swap them, then check.', { selector: '.guide__text' })).toBeInTheDocument()
 })
 
 test('following another step link while in the activity opens that step', async () => {
   window.location.hash = '#/chain/gap'
   render(<App />)
-  await screen.findByText('One link is missing. Which energy goes in the gap?')
+  await screen.findByText('One link is missing. Which energy goes in the gap?', { selector: '.guide__text' })
   act(() => {
     window.location.hash = '#/chain/branch'
     window.dispatchEvent(new HashChangeEvent('hashchange'))
   })
-  expect(await screen.findByText('The mixer gives out three things at once. Fill all three branches, then check.')).toBeInTheDocument()
+  expect(await screen.findByText('The mixer gives out three things at once. Fill all three branches, then check.', { selector: '.guide__text' })).toBeInTheDocument()
 })
 
 test('the lessons page lists every step of every activity as a link, and is reached from the grown-ups panel', async () => {

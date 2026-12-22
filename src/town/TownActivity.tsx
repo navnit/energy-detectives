@@ -281,8 +281,8 @@ function ChoiceRow({ label, options, disabled, onPick }: { label: string; option
         {options.map((o) => (
           <span key={o.id} className="tray__slot">
             <ChunkyButton selected={o.chosen} aria-pressed={o.chosen} disabled={disabled} className={o.chosen ? 'town-chosen' : undefined} onClick={() => onPick(o.id)}>
-              {o.chosen && <TickIcon />}
-              <ChoiceIcon id={o.id as Parameters<typeof ChoiceIcon>[0]['id']} />
+              {/* The tick takes the picture's place, so a chosen button is no wider and nothing moves. */}
+              {o.chosen ? <span className="tick-slot"><TickIcon /></span> : <ChoiceIcon id={o.id as Parameters<typeof ChoiceIcon>[0]['id']} />}
               {o.name}
             </ChunkyButton>
             {o.wrong && <span className="mark mark--wrong">{COPY.fix.notThis}</span>}

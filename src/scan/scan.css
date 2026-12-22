@@ -134,9 +134,17 @@
   border-radius: 20px;
 }
 
-.find-all__spaces {
+.find-all__side {
   flex: 1;
   min-width: 0;
+}
+
+.find-all__side .name__question {
+  font-size: 20px;
+  text-align: left;
+}
+
+.find-all__spaces {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
   align-items: start;

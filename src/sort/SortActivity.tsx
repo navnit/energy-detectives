@@ -270,7 +270,12 @@ function SortThem({
                   </span>
                 )}
               </div>
-              {state.sorted.length === CARD_ORDER.length && <NearlyNote text={COPY.sort.letGoFirst} />}
+              {state.sorted.length === CARD_ORDER.length ? (
+                <NearlyNote text={COPY.sort.letGoFirst} />
+              ) : (
+                // The question stays on screen while the guide's line changes to feedback.
+                <p className="name__question">{COPY.sort.question}</p>
+              )}
             </>
           )}
         </div>

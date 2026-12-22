@@ -158,6 +158,8 @@ function PickMachine({ state, dispatch, caption, answered }: PartProps & { capti
   const { input, goal, choices, answer } = JOB[job]
   return (
     <>
+      {/* The question stays on screen while the guide's line changes to feedback. */}
+      <p className="name__question">{COPY.jobAsk(job)}</p>
       <div className="shift-chain">
         <div className="shift-chain__end">
           <p className="story__label">{COPY.goesIn}</p>
@@ -209,7 +211,7 @@ function WantedOutput({ state, dispatch, caption, answered }: PartProps & { capt
         <div role="group" aria-label={COPY.answersLabel} className="shift-tiles">
           {choices.map((f) => (
             <div key={f} className="tray__slot">
-              <EnergyTile info={tileInfo(f)} caption={caption} disabled={answered} onClick={() => dispatch({ type: 'pick', value: f })} />
+              <EnergyTile info={tileInfo(f)} caption={caption} selected={answered && f === answer} disabled={answered} onClick={() => dispatch({ type: 'pick', value: f })} />
               {state.wrong.includes(f) && <span className="mark mark--wrong">{COPY.notThis}</span>}
               {answered && f === answer && (
                 <span className="mark mark--right">

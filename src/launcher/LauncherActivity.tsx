@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, LensModelNote, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
@@ -203,6 +203,7 @@ function Lens({ state, dispatch }: StepProps) {
         >
           {squash && <LensBlocks squash={squash} moment={state.moment} words={COPY.lens} />}
         </LauncherScene>
+        {squash && <LensModelNote />}
         {state.tried.length > 0 && (
           <div role="group" aria-label={COPY.launch.chooseLabel} className="launcher-lens-squashes">
             {SQUASH_ORDER.map((s) => (
@@ -268,7 +269,7 @@ function Explain({
               {ANSWERS[q].map((a) => (
                 <div key={a} className="tray__slot">
                   {STORED_TILES.has(a) ? (
-                    <EnergyTile info={tileInfo(a as 'gravitational' | 'elastic' | 'chemical')} caption={caption} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })} />
+                    <EnergyTile info={tileInfo(a as 'gravitational' | 'elastic' | 'chemical')} caption={caption} selected={answered && a === RIGHT_ANSWER[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })} />
                   ) : (
                     <button type="button" className="answer" aria-pressed={answered && a === RIGHT_ANSWER[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', answer: a })}>
                       <span>{ANSWER_LABEL[a as keyof typeof ANSWER_LABEL]}</span>

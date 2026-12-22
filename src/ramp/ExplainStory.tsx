@@ -210,7 +210,9 @@ export function ExplainStory({ state, dispatch, support }: ExplainProps) {
 
   return (
     <>
-      <div className="explain">
+      <div className="explain explain--story">
+        {/* The question stays on screen while the guide's line changes to feedback. */}
+        <p className="name__question story__question">{COPY.story.guide}</p>
         <div className="story">
           <p id={topLabel} className="story__label" style={{ gridArea: 'l1' }}>
             {COPY.story.panels.top}

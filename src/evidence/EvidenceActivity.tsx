@@ -151,6 +151,8 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
                 </button>
               ))}
             </div>
+            {/* The question stays on screen while the guide's line changes to feedback. */}
+            {asking && <p className="scene-goal">{HUNT.try.ask}</p>}
           </div>
           <div className="activity__bottom">
             <div className="controls controls--spread">

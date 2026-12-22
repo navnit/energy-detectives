@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, LensModelNote, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
@@ -208,6 +208,7 @@ function Lens({ state, dispatch }: StepProps) {
         >
           {turns && <LensBlocks turns={turns} moment={state.moment} words={COPY.lens} />}
         </WindupScene>
+        {turns && <LensModelNote />}
       </div>
       <div className="activity__bottom">
         <div className="controls controls--spread">

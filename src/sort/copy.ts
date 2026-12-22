@@ -159,6 +159,7 @@ export const COPY = {
   sort: {
     intro: 'Each card says which energy to think about. Is it waiting, or happening now? Sort each card.',
     focus: (card: CardId) => CARD_FOCUS[card],
+    question: 'Is this energy waiting, or happening now?',
     welcomeBack: 'Welcome back, detective. Carry on sorting.',
     right: (card: CardId) => RIGHT[card],
     wrong: (card: CardId) => WRONG[card],
