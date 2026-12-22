@@ -1,8 +1,9 @@
 import { SHARED } from '../ui/shared-copy'
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -12,6 +13,7 @@ import { tileInfo } from '../ui/tiles'
 import { COPY, PICTURE_LABEL, STEP_LABEL, chainLine } from './copy'
 import './chain.css'
 import { ROUND, ROUNDS, ROUND_ORDER, STEP_ORDER, trayFor } from './model'
+import type { Step } from './model'
 import { ChainPicture } from './Scenes'
 import { chainReducer, initialChainState } from './state'
 import type { ChainAction, ChainState } from './state'
@@ -25,10 +27,8 @@ interface ChainActivityProps {
 
 /** Level 6: build energy chains, fill a missing link, fix a chain, and build a branch. */
 export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved }: ChainActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(chainReducer, undefined, () => openOnStep(initialChainState(opened.chain), chainReducer, STEP_ORDER, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.chain.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('chain', savedProp, onSave, { step: startStep, steps: STEP_ORDER })
+  const [state, rawDispatch] = useReducer(chainReducer, undefined, () => openOnStep(initialChainState(start), chainReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -43,31 +43,26 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
     [isSettling],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      done: state.done,
-      completed: state.completed || before.chain.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.chain.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.chain)) return
-    latest.current = { ...before, chain: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.done, state.completed, state.wrongChecks])
+    keep({ done: state.done }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.done, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'chain')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step, or from the step tapped. What was finished stays saved.
+  const startAgain = (step?: Step) => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
+    if (step) rawDispatch({ type: 'goStep', step })
   }
 
   const line = chainLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.round, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.round, screenKey, goNumber)
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, `${screenKey}|${state.slots.join()}`)
 
@@ -84,7 +79,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
         steps={STEP_ORDER.map((id) => ({ id, label: STEP_LABEL[id] }))}
         current={state.step}
         done={doneSteps}
-        onGo={(next) => dispatch({ type: 'goStep', step: next })}
+        onGo={(next) => (closed && !isSettling() ? startAgain(next) : dispatch({ type: 'goStep', step: next }))}
         onNotebook={() => setNotebookOpen(true)}
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
@@ -132,9 +127,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
         )}
         <div className={usesTray ? 'controls controls--check' : 'controls controls--end'}>
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.backToLibrary} onPlayAgain={() => startAgain()} isSettling={isSettling} />
           ) : solved || r.step === 'gap' ? (
             <ChunkyButton size="big" variant="primary" className="chain-next" disabled={!solved || closed} onClick={() => dispatch({ type: 'next' })}>
               {COPY.next}
@@ -149,7 +142,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
       </div>
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.done.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.done.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="chains">{COPY.notebook.chains}</h3>
           <ul aria-labelledby="chains" className="tries__list">
             {STEP_ORDER.map((s) => (

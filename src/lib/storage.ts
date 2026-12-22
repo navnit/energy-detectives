@@ -40,6 +40,15 @@ export type Sounds = 'on' | 'off'
 export type ActivityStatus = 'not-tried' | 'practising' | 'alone'
 export type RampStatus = ActivityStatus
 
+/** What every activity keeps about its case, beside the work done in it. */
+export interface CaseRecord {
+  completed: boolean
+  /** The case has been closed at least once with no clue and no wrong answer. */
+  clean: boolean
+  /** This go has had a wrong answer or a clue and is not finished yet: leaving must not forget it. */
+  slipped?: true
+}
+
 export interface Saved {
   v: 1
   support: Support
@@ -54,6 +63,7 @@ export interface Saved {
     completed: boolean
     /** The latest completion used no clue and had no wrong Check. */
     clean: boolean
+    slipped?: true
   }
   /** Level 1, Evidence Hunt (the playground). */
   evidence: HuntProgress
@@ -69,6 +79,7 @@ export interface Saved {
     solved: ApplianceId[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 3, Waiting or Happening?. */
   sort: {
@@ -78,6 +89,7 @@ export interface Saved {
     sorted: CardId[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 3, Elastic Launcher. */
   launcher: {
@@ -85,6 +97,7 @@ export interface Saved {
     tried: Squash[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 3, Wind-up Toy. */
   windup: {
@@ -92,6 +105,7 @@ export interface Saved {
     tried: Turns[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 3, Battery and Torch. */
   torch: {
@@ -99,6 +113,7 @@ export interface Saved {
     tried: BatteryId[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 3, Fuel for the Detective. */
   fuel: {
@@ -106,6 +121,7 @@ export interface Saved {
     tried: FoodId[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 4, Where Did It Go?. */
   follow: {
@@ -113,6 +129,7 @@ export interface Saved {
     solved: CaseId[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 5, Shapeshifter Workshop. */
   shift: {
@@ -120,6 +137,7 @@ export interface Saved {
     done: RoundKey[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 6, Chain Builder. */
   chain: {
@@ -127,6 +145,7 @@ export interface Saved {
     done: ChainRound[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 7, The Stopped Car. */
   car: {
@@ -139,6 +158,7 @@ export interface Saved {
     floors: boolean
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 7, Ten Tokens. */
   tokens: {
@@ -149,6 +169,7 @@ export interface Saved {
     fans: boolean
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 8, Spark Town. */
   town: {
@@ -156,6 +177,7 @@ export interface Saved {
     fixed: TownKey[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
   /** Level 8, The Town Festival. */
   festival: {
@@ -163,6 +185,7 @@ export interface Saved {
     ready: FestivalStation[]
     completed: boolean
     clean: boolean
+    slipped?: true
   }
 }
 
@@ -174,6 +197,7 @@ export interface HuntProgress {
   spotted: Kind[]
   completed: boolean
   clean: boolean
+  slipped?: true
 }
 
 const HUNTS: SettingKey[] = ['evidence', 'kitchen']
@@ -356,6 +380,10 @@ export function loadSaved(storage: Pick<Storage, 'getItem'> | undefined = browse
     fresh.festival.completed = parsed.festival.completed === true
     fresh.festival.clean = parsed.festival.clean === true
   }
+  for (const key of ACTIVITY_KEYS) {
+    const stored = parsed[key]
+    if (isRecord(stored) && stored.slipped === true) fresh[key].slipped = true
+  }
   return fresh
 }
 
@@ -370,13 +398,24 @@ export function saveSaved(saved: Saved, storage: Pick<Storage, 'setItem'> | unde
 
 /** The activities whose progress is saved. More are added here as they are built. */
 export type ActivityKey = 'ramp' | 'scan' | 'sort' | 'launcher' | 'windup' | 'torch' | 'fuel' | 'follow' | 'shift' | 'chain' | 'car' | 'tokens' | 'town' | 'festival' | SettingKey
+
 /**
- * Whether an activity counts as done alone after this visit. Once a child has shown they can do it
- * without help, a later replay with a slip does not take that away; a clean replay after a helped
- * first go earns it. A visit that does not finish changes nothing.
+ * An activity's record after something happens in it. The one rule for every activity:
+ * - "Can do alone" needs a case closed with no clue and no wrong answer in that go, over however many
+ *   visits it took. Once earned it is kept; a clean replay after a helped first go earns it.
+ * - While a finished case is played again, its record is left as it was, so a replay left halfway
+ *   loses nothing. Closing it can only earn "Can do alone".
  */
-export function cleanAfter({ cleanBefore, closedNow, cleanNow }: { cleanBefore: boolean; closedNow: boolean; cleanNow: boolean }): boolean {
-  return cleanBefore || (closedNow && cleanNow)
+export function caseAfter<R extends CaseRecord>(
+  before: R,
+  work: Omit<R, keyof CaseRecord>,
+  now: { closed: boolean; slipped: boolean; replaying: boolean },
+): R {
+  const clean = before.clean || (now.closed && !now.slipped)
+  if (now.replaying) return clean === before.clean ? before : { ...before, clean }
+  const { slipped, ...rest } = { ...before, ...work, completed: before.completed || now.closed, clean }
+  // Only a first go is remembered between visits: a finished case asks everything afresh each time.
+  return { ...rest, ...(!rest.completed && (slipped || now.slipped) ? { slipped: true } : {}) } as R
 }
 
 export const ACTIVITY_KEYS: ActivityKey[] = ['evidence', 'kitchen', 'scan', 'sort', 'ramp', 'launcher', 'windup', 'torch', 'fuel', 'follow', 'shift', 'chain', 'car', 'tokens', 'town', 'festival']

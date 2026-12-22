@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { BulbIcon, NextIcon, TickIcon } from '../ui/icons'
@@ -56,12 +57,10 @@ interface EvidenceActivityProps {
 /** A Level 1 hunt: tap things to see what energy can do, find the same evidence elsewhere, then answer one question. */
 export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: savedProp, onSave = saveSaved }: EvidenceActivityProps) {
   const { key, setting, copy } = pack
-  const [opened] = useState(() => savedProp ?? loadSaved())
+  const { opened, start, completedBefore, goNumber, keep, clear } = useCaseRecord(key, savedProp, onSave)
   const [state, rawDispatch] = useReducer(pack.reducer, undefined, () =>
-    openOnStep(initialEvidenceState({ tried: opened[key].tried, spotted: opened[key].spotted }), pack.reducer, STEPS, startStep),
+    openOnStep(initialEvidenceState({ tried: start.tried, spotted: start.spotted }), pack.reducer, STEPS, startStep),
   )
-  const [completedBefore, setCompletedBefore] = useState(opened[key].completed)
-  const [restarts, setRestarts] = useState(0)
   const [actCount, setActCount] = useState(0)
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
@@ -83,32 +82,19 @@ export function EvidenceActivity({ startStep, pack = PLAYGROUND_PACK, saved: sav
 
   // Keep progress up to date: what has been found, and whether the last
   // completion was done with no clue and no wrong answer.
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      tried: state.tried,
-      spotted: state.spotted,
-      completed: state.completed || before[key].completed,
-      clean: cleanAfter({ cleanBefore: before[key].clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before[key])) return
-    latest.current = { ...before, [key]: progress }
-    onSave(latest.current)
-  }, [key, onSave, state.tried, state.spotted, state.completed, state.usedClue, state.wrongChecks])
+    keep({ tried: state.tried, spotted: state.spotted }, { closed: state.completed, slipped: state.usedClue || state.wrongChecks > 0 })
+  }, [keep, state.tried, state.spotted, state.completed, state.usedClue, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, key)
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
   }
 
   const line = evidenceLine(state, copy, setting)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, screenKey, goNumber)
 
   const { step, active, tried, spotted } = state
   const found = kindsFound(tried, setting)

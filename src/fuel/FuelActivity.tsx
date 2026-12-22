@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -33,10 +34,8 @@ interface FuelActivityProps {
 
 /** Level 3, Experiment E: choose a snack, run to the tree, and follow the food's energy. */
 export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }: FuelActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(fuelReducer, undefined, () => openOnStep(initialFuelState(opened.fuel), fuelReducer, STEPS, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.fuel.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, goNumber, keep, clear } = useCaseRecord('fuel', savedProp, onSave)
+  const [state, rawDispatch] = useReducer(fuelReducer, undefined, () => openOnStep(initialFuelState(start), fuelReducer, STEPS, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -54,26 +53,14 @@ export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      tried: state.tried,
-      completed: state.completed || before.fuel.completed,
-      clean: cleanAfter({ cleanBefore: before.fuel.clean, closedNow: state.completed, cleanNow: state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.fuel)) return
-    latest.current = { ...before, fuel: progress }
-    onSave(latest.current)
-  }, [onSave, state.tried, state.completed, state.wrongChecks])
+    keep({ tried: state.tried }, { closed: state.completed, slipped: state.wrongChecks > 0 })
+  }, [keep, state.tried, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'fuel')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
   }
 
   const onEnd = useCallback(() => rawDispatch({ type: 'runEnded' }), [])
@@ -81,7 +68,7 @@ export function FuelActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const line = fuelLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.eaten ?? ''}|${state.chain.running.length}`, restarts)
+  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.eaten ?? ''}|${state.chain.running.length}`, goNumber)
 
   const doneSteps: Step[] = []
   if (state.tried.length > 0) doneSteps.push('fuel')

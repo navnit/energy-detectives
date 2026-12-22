@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -47,10 +48,8 @@ interface SortActivityProps {
 
 /** Level 3: let stored energy go and see what it does, then sort cards into waiting and happening now. */
 export function SortActivity({ startStep, saved: savedProp, onSave = saveSaved }: SortActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(sortReducer, undefined, () => openOnStep(initialSortState(opened.sort), sortReducer, STEPS, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.sort.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('sort', savedProp, onSave, { step: startStep, steps: STEPS })
+  const [state, rawDispatch] = useReducer(sortReducer, undefined, () => openOnStep(initialSortState(start), sortReducer, STEPS, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const calm = opened.motion === 'calm'
@@ -69,32 +68,25 @@ export function SortActivity({ startStep, saved: savedProp, onSave = saveSaved }
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      released: state.released,
-      sorted: state.sorted,
-      completed: state.completed || before.sort.completed,
-      clean: cleanAfter({ cleanBefore: before.sort.clean, closedNow: state.completed, cleanNow: state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.sort)) return
-    latest.current = { ...before, sort: progress }
-    onSave(latest.current)
-  }, [onSave, state.released, state.sorted, state.completed, state.wrongChecks])
+    keep({ released: state.released, sorted: state.sorted }, { closed: state.completed, slipped: state.wrongChecks > 0 })
+  }, [keep, state.released, state.sorted, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'sort')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
   }
 
   const line = sortLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, screenKey, goNumber)
 
   const allReleased = state.released.length === STORED_ORDER.length
   const allSorted = state.sorted.length === CARD_ORDER.length
@@ -117,13 +109,13 @@ export function SortActivity({ startStep, saved: savedProp, onSave = saveSaved }
       {state.step === 'release' ? (
         <LetItGo state={state} dispatch={dispatch} caption={caption} allReleased={allReleased} calm={calm} />
       ) : (
-        <SortThem state={state} dispatch={dispatch} calm={calm} closed={allSorted && (caseClosed(state.released, state.sorted) || completedBefore)} isSettling={isSettling} />
+        <SortThem onPlayAgain={startAgain} state={state} dispatch={dispatch} calm={calm} closed={allSorted && (caseClosed(state.released, state.sorted) || completedBefore)} isSettling={isSettling} />
       )}
 
       {notebookOpen && (
         <NotebookFrame
           activity={COPY.title}
-          somethingToClear={state.released.length + state.sorted.length > 0 || completed}
+          somethingToClear={state.released.length + state.sorted.length > 0 || completed || replaying}
           onClose={() => setNotebookOpen(false)}
           onRestart={restart}
         >
@@ -228,8 +220,9 @@ function SortThem({
   dispatch,
   calm,
   closed,
+  onPlayAgain,
   isSettling,
-}: StepProps & { calm: boolean; closed: boolean; isSettling: () => boolean }) {
+}: StepProps & { calm: boolean; closed: boolean; onPlayAgain: () => void; isSettling: () => boolean }) {
   const card = CARD_ORDER[state.card]
   const sorted = state.sorted.includes(card)
   const bottom = useRef<HTMLDivElement>(null)
@@ -299,9 +292,9 @@ function SortThem({
             ))}
           </div>
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.sort.backToLibrary}
-            </ChunkyButton>
+            <div className="controls">
+              <ClosedButtons backLabel={COPY.sort.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
+            </div>
           ) : state.sorted.length === CARD_ORDER.length ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'release' })}>
               {COPY.sort.goRelease}

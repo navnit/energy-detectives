@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { DEFAULT_SAVED } from '../lib/storage'
+import { ACTIVITY_KEYS, DEFAULT_SAVED } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { Library } from './Library'
 
@@ -107,12 +107,30 @@ test('the library can open on the level the child just came from', () => {
   expect(level(/Unlock Hidden Energy/)).toHaveAttribute('aria-current', 'true')
 })
 
-test('only one activity is marked "Try this next": the first one not yet done alone', () => {
+test('only one activity is marked "Try this next": the first one not finished', () => {
   const done = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: true }
   show({ ...DEFAULT_SAVED, evidence: done })
   // With the first hunt done, the second is the one to try next.
   expect(screen.getByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Try this next')
   expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
+})
+
+// A finished case is still "Practising" after one slip. Sending the child back to it would hide everything after it.
+test('an activity finished with a slip does not hold on to "Try this next"', () => {
+  const slipped = { tried: ['bell'], spotted: ['light' as const], completed: true, clean: false }
+  show({ ...DEFAULT_SAVED, evidence: slipped })
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).toHaveTextContent('Practising')
+  expect(screen.getByRole('link', { name: /Evidence Hunt/ })).not.toHaveTextContent('Try this next')
+  expect(screen.getByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Try this next')
+})
+
+test('once every activity is finished, "Try this next" points at the first still being practised', () => {
+  const saved = structuredClone(DEFAULT_SAVED)
+  for (const key of ACTIVITY_KEYS) Object.assign(saved[key], { completed: true, clean: key !== 'kitchen' })
+  saved.evidence.tried = ['bell']
+  saved.kitchen.tried = ['pan']
+  show(saved)
+  expect(screen.getByRole('link', { name: /Kitchen Clues/ })).toHaveTextContent('Try this next')
 })
 
 test('with all of Level 1 done alone, the library opens on Level 2 and points at Scan the Town', () => {

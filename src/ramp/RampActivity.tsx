@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { cleanAfter, DEFAULT_SAVED, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { useCallback, useEffect, useReducer, useState } from 'react'
+import { DEFAULT_SAVED, loadSaved, saveSaved } from '../lib/storage'
 import type { Saved, Support } from '../lib/storage'
 import { ActivityHeader, GuideRow, useFocusOnGuide, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { useSettling } from '../ui/settle'
@@ -44,18 +45,16 @@ interface RampActivityProps {
   onSave?: (saved: Saved) => void
 }
 
+const demoSaved = (saved: Saved): Saved => ({ ...DEFAULT_SAVED, readAloud: saved.readAloud, motion: saved.motion })
+
 export function RampActivity({ startStep, demo = false, saved: savedProp, onSave = saveSaved }: RampActivityProps) {
-  const [opened] = useState(() => {
-    const saved = savedProp ?? loadSaved()
-    // A demo starts with no tries and saves nothing, but keeps how this device likes to read and move.
-    return demo ? { ...DEFAULT_SAVED, readAloud: saved.readAloud, motion: saved.motion } : saved
-  })
+  // A demo starts with no tries and saves nothing, but keeps how this device likes to read and move.
+  const from = demo ? demoSaved(savedProp ?? loadSaved()) : savedProp
+  const { opened, start, completedBefore, goNumber, keep, clear } = useCaseRecord('ramp', from, onSave)
   const [state, rawDispatch] = useReducer(rampReducer, undefined, () =>
-    openOnStep(initialRampState({ tested: opened.ramp.tested, hold: demo }), rampReducer, STEPS, startStep),
+    openOnStep(initialRampState({ tested: start.tested, hold: demo }), rampReducer, STEPS, startStep),
   )
   // Completed now, or on an earlier visit: the notebook and the step pills remember both.
-  const [completedBefore, setCompletedBefore] = useState(opened.ramp.completed)
-  const [restarts, setRestarts] = useState(0)
   const completed = state.completed || completedBefore
 
   // What is on screen. When it changes, the controls change with it, so taps are
@@ -83,28 +82,16 @@ export function RampActivity({ startStep, demo = false, saved: savedProp, onSave
 
   // Keep progress up to date: the starts tried so far, and whether the last
   // completion was done with no clue and no wrong Check.
-  const latest = useRef(opened)
   useEffect(() => {
     if (demo) return
-    const before = latest.current
-    const ramp = {
-      tested: state.tested,
-      completed: state.completed || before.ramp.completed,
-      clean: cleanAfter({ cleanBefore: before.ramp.clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(ramp) === JSON.stringify(before.ramp)) return
-    latest.current = { ...before, ramp }
-    onSave(latest.current)
-  }, [demo, onSave, state.tested, state.completed, state.usedClue, state.wrongChecks])
+    keep({ tested: state.tested }, { closed: state.completed, slipped: state.usedClue || state.wrongChecks > 0 })
+  }, [demo, keep, state.tested, state.completed, state.usedClue, state.wrongChecks])
 
   // Start this activity again: clear what was saved for it, forget this visit, go back to Predict.
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'ramp')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
   }
   const [notebookOpen, setNotebookOpen] = useState(false)
 
@@ -126,7 +113,7 @@ export function RampActivity({ startStep, demo = false, saved: savedProp, onSave
   const calm = opened.motion === 'calm'
   const [jiggleRun, setJiggleRun] = useState(0)
 
-  const guideWords = useFocusOnGuide(`${state.step}|${state.explainPart}`, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.explainPart}`, screenKey, goNumber)
 
   const guide = (
     <GuideRow

@@ -1,9 +1,10 @@
 import { SHARED } from '../ui/shared-copy'
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { ArrowIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
 import { openOnStep } from '../ui/openOnStep'
@@ -33,10 +34,8 @@ const TRY_SECONDS = 1.8
 
 /** Level 8: seven jobs around Spark Town. Choose a source and a device, try them, and read the energy chain. */
 export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }: TownActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(townReducer, undefined, () => openOnStep(initialTownState(opened.town), townReducer, STEP_ORDER, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.town.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('town', savedProp, onSave, { step: startStep, steps: STEP_ORDER })
+  const [state, rawDispatch] = useReducer(townReducer, undefined, () => openOnStep(initialTownState(start), townReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
 
@@ -53,26 +52,20 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      fixed: state.chained,
-      completed: state.completed || before.town.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.town.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.town)) return
-    latest.current = { ...before, town: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.chained, state.completed, state.wrongChecks])
+    keep({ fixed: state.chained }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.chained, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'town')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
   }
 
   // The end of a try is not a tap, so it is never held back.
@@ -81,7 +74,7 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
 
   const line = townLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(`${state.step}|${state.job}`, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.job}`, screenKey, goNumber)
   const doneJobs = JOB_ORDER.filter((j) => state.chained.some((k) => jobOf(k) === j))
 
   return (
@@ -96,10 +89,10 @@ export function TownActivity({ startStep, saved: savedProp, onSave = saveSaved }
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
-      {state.step === 'town' ? <Town dispatch={dispatch} doneJobs={doneJobs} sources={Object.fromEntries(state.chained.map((k) => k.split(':'))) as Partial<Record<JobId, SourceId>>} completed={completed} isSettling={isSettling} /> : <Fix state={state} dispatch={dispatch} t={t} />}
+      {state.step === 'town' ? <Town onPlayAgain={startAgain} dispatch={dispatch} doneJobs={doneJobs} sources={Object.fromEntries(state.chained.map((k) => k.split(':'))) as Partial<Record<JobId, SourceId>>} completed={completed} isSettling={isSettling} /> : <Fix state={state} dispatch={dispatch} t={t} />}
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.chained.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.chained.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="jobs">{COPY.notebook.jobs}</h3>
           <ul aria-labelledby="jobs" className="tries__list">
             {JOB_ORDER.map((j) => {
@@ -130,7 +123,7 @@ interface StepProps {
 }
 
 /** Step 1: the map. Every place is a button that opens its job; places that work are drawn working. */
-function Town({ dispatch, doneJobs, sources, completed, isSettling }: Omit<StepProps, 'state'> & { sources: Partial<Record<JobId, SourceId>>; doneJobs: JobId[]; completed: boolean; isSettling: () => boolean }) {
+function Town({ dispatch, doneJobs, sources, completed, onPlayAgain, isSettling }: Omit<StepProps, 'state'> & { sources: Partial<Record<JobId, SourceId>>; doneJobs: JobId[]; completed: boolean; onPlayAgain: () => void; isSettling: () => boolean }) {
   const allDone = doneJobs.length === JOB_ORDER.length
   return (
     <>
@@ -160,9 +153,7 @@ function Town({ dispatch, doneJobs, sources, completed, isSettling }: Omit<StepP
       <div className="activity__bottom">
         <div className="controls controls--end town-controls">
           {allDone && completed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
           ) : (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'fix' })}>
               {COPY.town.nextJob}

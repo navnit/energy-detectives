@@ -1,9 +1,10 @@
 import { Fragment, useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { ACTIVITIES } from '../library/copy'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { Dialog } from '../ui/Dialog'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -33,9 +34,8 @@ interface FestivalActivityProps {
 
 /** Level 8, the last challenge: get the festival's lights, music and ride ready, then start it. */
 export function FestivalActivity({ startStep, saved: savedProp, onSave = saveSaved }: FestivalActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(festivalReducer, undefined, () => openOnStep(initialFestivalState(opened.festival), festivalReducer, STEP_ORDER, startStep))
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('festival', savedProp, onSave, { step: startStep, steps: STATION_ORDER })
+  const [state, rawDispatch] = useReducer(festivalReducer, undefined, () => openOnStep(initialFestivalState(start), festivalReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const [awardOpen, setAwardOpen] = useState(false)
 
@@ -52,26 +52,22 @@ export function FestivalActivity({ startStep, saved: savedProp, onSave = saveSav
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      ready: state.ready,
-      completed: state.completed || before.festival.completed,
-      clean: cleanAfter({ cleanBefore: before.festival.clean, closedNow: state.completed && !opened.festival.completed, cleanNow: state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.festival)) return
-    latest.current = { ...before, festival: progress }
-    onSave(latest.current)
-  }, [onSave, opened.festival.completed, state.ready, state.completed, state.wrongChecks])
+    keep({ ready: state.ready }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.ready, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'festival')
-    onSave(latest.current)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
     setAwardOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
+    setAwardOpen(false)
   }
 
   // The end of a run is not a tap, so it is never held back.
@@ -86,7 +82,7 @@ export function FestivalActivity({ startStep, saved: savedProp, onSave = saveSav
 
   const line = festivalLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, screenKey, goNumber)
 
   return (
     <div className={`activity activity--festival${opened.motion === 'calm' ? ' activity--calm' : ''}`}>
@@ -101,7 +97,7 @@ export function FestivalActivity({ startStep, saved: savedProp, onSave = saveSav
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
       {state.step === 'festival' ? (
-        <Festival state={state} dispatch={dispatch} t={playT} isSettling={isSettling} onAward={() => setAwardOpen(true)} />
+        <Festival onPlayAgain={startAgain} state={state} dispatch={dispatch} t={playT} isSettling={isSettling} onAward={() => setAwardOpen(true)} />
       ) : (
         <StationStep state={state} dispatch={dispatch} station={state.step} t={tryT} />
       )}
@@ -109,7 +105,7 @@ export function FestivalActivity({ startStep, saved: savedProp, onSave = saveSav
       {awardOpen && state.completed && <Award saved={opened} onClose={() => setAwardOpen(false)} />}
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.ready.length > 0 || state.completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.ready.length > 0 || state.completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="stations">{COPY.notebook.stations}</h3>
           <ul aria-labelledby="stations" className="tries__list">
             {STATION_ORDER.map((s) => (
@@ -252,7 +248,7 @@ function StationStep({ state, dispatch, station, t }: StepProps & { station: Sta
 }
 
 /** The whole green. Each station opens its step; once all are ready, the festival can start. */
-function Festival({ state, dispatch, t, isSettling, onAward }: StepProps & { t: number; isSettling: () => boolean; onAward: () => void }) {
+function Festival({ state, dispatch, t, onPlayAgain, isSettling, onAward }: StepProps & { t: number; onPlayAgain: () => void; isSettling: () => boolean; onAward: () => void }) {
   const allReady = state.ready.length === STATION_ORDER.length
   const firstLeft = STATION_ORDER.find((s) => !state.ready.includes(s))
   const playT = state.playing ? Math.min(t / FESTIVAL_SECONDS, 1) : 1
@@ -308,9 +304,7 @@ function Festival({ state, dispatch, t, isSettling, onAward }: StepProps & { t: 
             )
           )}
           {state.completed && (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
           )}
         </div>
       </div>
