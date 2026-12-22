@@ -117,7 +117,7 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
             </button>
           ))}
         </div>
-        {played && !solved && <p className="follow-goal">{COPY.drawShort}</p>}
+        {played && !solved && <p className="scene-goal">{COPY.drawShort}</p>}
         {closed && (
           <div className="done follow-done" data-testid="done">
             <span className="done__stamp" aria-hidden="true">

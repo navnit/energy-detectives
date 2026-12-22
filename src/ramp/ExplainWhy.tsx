@@ -62,6 +62,8 @@ export function ExplainWhy({ state, dispatch, support, isSettling }: ExplainProp
           <RunPicture start="medium" label={COPY.why.pictures.medium} caption={COPY.why.medium} />
           <RunPicture start="high" label={COPY.why.pictures.high} caption={COPY.why.high} />
           <div className="compare__aside">
+            {/* The question stays on screen while the guide's line changes to feedback. */}
+            {!done && <p className="name__question compare__question">{COPY.why.guide}</p>}
             {done ? (
               // A clear ending: the case is closed, and this is what was found.
               <div className="done" data-testid="done">

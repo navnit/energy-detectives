@@ -57,7 +57,7 @@ const STORY_RIGHT = 'That is the story: stored energy at the top, movement on th
 
 test('opened cold, part 1 shows three panels, six tiles, and Kinetic already placed', async () => {
   await openExplain()
-  expect(screen.getByText("Tell the ball's energy story. Fill the two empty spaces.")).toBeInTheDocument()
+  expect(screen.getByText("Tell the ball's energy story. Fill the two empty spaces.", { selector: '.guide__text' })).toBeInTheDocument()
   expect(topSpace()).toHaveTextContent('Tap a tile to put it here')
   expect(endSpace()).toHaveTextContent('Tap a tile to put it here')
   expect(endSpace()).toHaveTextContent('More than one tile fits here')
@@ -173,7 +173,7 @@ test('Next shows "Why did the ball from High roll further?" with three answers a
   await openExplain()
   await tellStory(/^Gravitational/, /^Thermal/)
   await tap('Next')
-  expect(screen.getByText('Why did the ball from High roll further?')).toBeInTheDocument()
+  expect(screen.getByText('Why did the ball from High roll further?', { selector: '.guide__text' })).toBeInTheDocument()
   const answers = within(screen.getByRole('group', { name: 'Choose an answer' })).getAllByRole('button')
   expect(answers.map((b) => b.textContent)).toEqual([
     'It had more stored energy at the start.',

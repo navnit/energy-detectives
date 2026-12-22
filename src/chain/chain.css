@@ -38,6 +38,33 @@
 .chain-space .tile {
   min-height: 60px;
   width: 100%;
+  padding: 2px 12px;
+}
+
+.chain-space .tile[data-shape='pill'] {
+  padding-left: 22px;
+  padding-right: 14px;
+}
+
+/* As in the tray. In bold, the longest name and caption do not fit. */
+.chain-space .tile__caption {
+  font-weight: 400;
+}
+
+/* A mark hangs below its tile: at the top it would cover the longest name. */
+.chain-space .mark--wrong {
+  top: auto;
+  bottom: -27px;
+}
+
+/* The picture gives up the height the question and a mark need; a branch is the tallest. */
+.explain--chain .chain-picture {
+  width: auto;
+  height: 156px;
+}
+
+.explain--branch .chain-picture {
+  height: 128px;
 }
 
 .chain-space--picked {

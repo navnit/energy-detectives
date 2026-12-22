@@ -15,6 +15,8 @@ export const SHARED = {
   /** Joins the tiles of a chain when it is read aloud: Chemical, then electrical. */
   then: ', then ',
   /** On a closed case: a new go. Unlike starting again from the notebook, it clears nothing. */
+  /** On every lens that shows energy as blocks to count. */
+  lensModel: 'Lens on: this view is a model',
   playAgain: 'Play again',
   // Clearing just this activity, for a child who wants a fresh go or the next child at the device.
   restart: 'Start this activity again',

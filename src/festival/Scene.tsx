@@ -179,7 +179,8 @@ function Ride({ on, t, found, source, onGreen }: StationProps) {
           <path d={`M${cx - 22} ${top - 48}l-4-4-2 5-4-4`} {...line} stroke={paint(found, 'sound')} strokeWidth="2" />
           <Warmth x={cx - 8} y={top - 8} colour={paint(found, 'thermal')} />
           <Warmth x={cx + 8} y={top - 8} colour={paint(found, 'thermal')} />
-          {t < 1 && <path d={`M${cx + rx + 8} ${top - 10}q6 10 0 20M${cx - rx - 8} ${top - 10}q-6 10 0 20`} {...line} stroke={paint(found, 'kinetic')} strokeWidth="2.5" data-part="moving" />}
+          {/* Drawn while it slows and after, like its sound and warmth: the question is what comes out as it turns */}
+          <path d={`M${cx + rx + 8} ${top - 10}q6 10 0 20M${cx - rx - 8} ${top - 10}q-6 10 0 20`} {...line} stroke={paint(found, 'kinetic')} strokeWidth="2.5" data-part="moving" />
         </>
       )}
       {/* The detective, beside the roundabout: hands on a bar while pushing */}

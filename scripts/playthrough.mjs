@@ -1837,6 +1837,199 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 27. A wrong answer keeps the question, a choice moves nothing, and nothing covers the words.
+{
+  const h = await open()
+  const { page } = h
+  const visit = async (hash, saved = {}) => {
+    await page.goto(base + hash)
+    await page.evaluate((s) => localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, sounds: 'off', readAloud: 'ask', ...s })), saved)
+    await page.reload()
+    await h.settle()
+  }
+  const places = (sel) => page.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join() }).join(' '))
+  /** Presses each button of a row in turn; none of the row's buttons may move or change width. */
+  const holdsStill = async (sel, what) => {
+    const before = await places(sel)
+    let same = true
+    for (let i = 0; i < (await page.locator(sel).count()); i++) {
+      await page.locator(sel).nth(i).click()
+      await page.waitForTimeout(80)
+      if ((await places(sel)) !== before) same = false
+    }
+    check(same, `${what}: choosing one moves none of them`)
+  }
+  /** The words of every tile and space fit inside it. */
+  const wordsFit = async (what) => {
+    const out = await page.evaluate(() =>
+      [...document.querySelectorAll('.tile, .answer, .chunky, .name__question')].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim().slice(0, 40)))
+    check(out.length === 0, `${what}: the words fit${out.length ? ' — spilling: ' + out.join('; ') : ''}`)
+  }
+  /** A mark may touch the edge of a button or tile, never its words or the next question's. */
+  const wordsClear = async (what) => {
+    // Measured on the letters themselves, not their boxes: a mark may touch a tile's edge, never its words.
+    const covered = await page.evaluate(() => {
+      const marks = [...document.querySelectorAll('.mark--wrong')]
+      const words = document.createTreeWalker(document.querySelector('.activity'), NodeFilter.SHOW_TEXT)
+      const hit = []
+      while (words.nextNode()) {
+        const node = words.currentNode
+        if (!node.textContent.trim() || node.parentElement.closest('.mark, .visually-hidden, .activity__guide')) continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        for (const r of range.getClientRects())
+          for (const m of marks) {
+            const b = m.getBoundingClientRect()
+            // The top 4 px of a line's box are empty; the tails of g and y reach almost to its bottom.
+            if (r.left < b.right && r.right > b.left && r.top + 4 < b.bottom && r.bottom - 1 > b.top) hit.push(node.textContent.trim())
+          }
+      }
+      return hit
+    })
+    check(covered.length === 0, `${what}: no mark covers any words${covered.length ? ' — covered: ' + covered.join('; ') : ''}`)
+  }
+  /** Nothing in the middle of the screen reaches under the bottom bar. */
+  const aboveBar = async (what) => {
+    const under = await page.evaluate(() => {
+      const top = document.querySelector('.activity__bottom').getBoundingClientRect().top
+      return [...document.querySelectorAll('.explain *, .activity__scene button, .activity__scene p, .activity__scene .mark')].filter((e) => e instanceof HTMLElement && e.textContent.trim() && e.getClientRects().length && e.getBoundingClientRect().bottom > top + 1).map((e) => e.textContent.trim().slice(0, 40))
+    })
+    check(under.length === 0, `${what}: all of it is above the bottom bar${under.length ? ' — under it: ' + under.slice(0, 3).join('; ') : ''}`)
+  }
+
+  for (let n = 0; n < 7; n++) {
+    await visit('#/town')
+    await page.locator('.town-spot').nth(n).click()
+    await h.settle()
+    await holdsStill('.town-row__options button', `Spark Town, job ${n + 1}`)
+    const lines = await page.locator('.town-row__options').evaluateAll((rows) => rows.map((r) => new Set([...r.querySelectorAll('button')].map((b) => Math.round(b.getBoundingClientRect().top))).size))
+    check(lines.every((k) => k === 1), `Spark Town, job ${n + 1}: each row of choices is one line (${lines.join()})`)
+  }
+  await h.tap('High water tank')
+  await h.tap('Turbine and generator')
+  await h.tap('Try it')
+  await page.locator('.town-chain').first().waitFor({ timeout: 8000 })
+  await aboveBar('Spark Town, the village: three chains to choose from')
+  await h.shot('p27-village')
+  for (const s of ['lights', 'music', 'ride']) {
+    await visit(`#/festival/${s}`)
+    await holdsStill('.festival-source', `festival, ${s}`)
+  }
+  await visit('#/tokens/slow')
+  await holdsStill('.tokens-answers button', 'Ten Tokens, the guess')
+  const ticks = await page.locator('.tokens-answers svg').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))
+  check(ticks.length === 3 && ticks.every((w) => w >= 18), `Ten Tokens: what was guessed shows its tick (${ticks.join()})`)
+  await h.shot('p27-tokens')
+  await visit('#/car/floors')
+  await holdsStill('.car-answers button', 'The Stopped Car, the guess')
+
+  // Each round of Chain Builder with its longest tiles in place, then a wrong check.
+  const wrong = [
+    ['#/chain/build', {}, [/^Gravitational/, /^Chemical/], 'a chain to build'],
+    ['#/chain/build', { chain: { done: ['lamp', 'fall'], completed: false, clean: false } }, [/^Gravitational/, /^Chemical/, /^Electrical/], 'a chain of three'],
+    ['#/chain/gap', {}, [/^Gravitational/], 'a missing link'],
+    ['#/chain/fix', {}, [], 'a chain to fix'],
+    ['#/chain/branch', {}, [/^Chemical/, /^Light/, /^Kinetic/], 'a branch'],
+    ['#/torch/explain', {}, [/^Light/, /^Electrical/, /^Sound/], 'the torch chain'],
+    ['#/fuel/explain', {}, [/^Light/, /^Kinetic/], 'the snack chain'],
+    ['#/scan/all', {}, [/^Electrical/, /^Kinetic/, /^Sound/], 'the fan'],
+    ['#/scan/all', {}, [/^Electrical/, /^Kinetic/, /^Sound/, /^Light/], 'the fan, with three tiles out'],
+    ['#/ramp/explain', {}, [/^Chemical/, /^Thermal/, /^Sound/, /^Light/], "the ball's story"],
+    ['#/ramp/demo', {}, [/^Chemical/, /^Thermal/, /^Sound/, /^Light/], "the ball's story, teacher demo"],
+  ]
+  for (const [hash, saved, tiles, what] of wrong) {
+    await visit(hash, saved)
+    if (hash.endsWith('demo')) await h.tap('4 Explain')
+    const asked = await page.locator('.name__question').first().textContent()
+    for (const t of tiles) await h.tile(t)
+    if (await h.button('Check').count()) await h.tap('Check')
+    await page.waitForTimeout(150)
+    check((await page.locator('.name__question').first().textContent()) === asked && (await page.locator('.guide__text').textContent()) !== asked, `${what}: the question stays when the guide gives a hint`)
+    await wordsFit(what)
+    await aboveBar(what)
+    const clash = await page.evaluate(() => {
+      const q = document.querySelector('.name__question').getBoundingClientRect()
+      return [...document.querySelectorAll('.explain .space, .explain .placed, .explain .picture')].some((e) => { const r = e.getBoundingClientRect(); return r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top })
+    })
+    check(!clash, `${what}: the question covers nothing`)
+    await wordsClear(what)
+    await h.shot(`p27-${what.replace(/\W+/g, '-')}`)
+  }
+  await visit('#/ramp/explain')
+  for (const t of [/^Gravitational/, /^Thermal/]) await h.tile(t)
+  await h.tap('Check')
+  await h.tap('Next')
+  await h.tap('The ball was heavier.')
+  await h.tap('Check')
+  check(await h.sees('Why did the ball from High roll further?'), 'why it rolled further: the question stays after a wrong answer')
+  await aboveBar('why it rolled further')
+  await h.shot('p27-why')
+  await visit('#/shift/machine')
+  await h.tap(/Heater/)
+  await aboveBar('a machine to pick')
+  await h.shot('p27-machine')
+  await visit('#/sort/sort')
+  await h.tap('Happening now')
+  await aboveBar('a card to sort')
+  await h.shot('p27-sort')
+  await visit('#/evidence')
+  await h.tap('Swing')
+  await h.tap('It lit up')
+  check(await page.locator('.scene-goal').isVisible(), 'the evidence cards: the question stays after a wrong card')
+  await h.shot('p27-evidence')
+
+  await visit('#/car/explain')
+  await h.tap(/^Kinetic/)
+  const clear = await h.button(/^Kinetic/).evaluate((e) => getComputedStyle(e).opacity)
+  check(clear === '1', 'the right tile stays clear while the others fade back')
+  await h.shot('p27-right')
+  // Marks and notes that hang below what they belong to, on the screens with the least room.
+  await visit('#/town')
+  await page.locator('.town-spot').nth(6).click()
+  for (const t of ['Wind turbine', 'Turbine and generator', 'Try it']) await h.tap(t)
+  await page.locator('.mark--wrong').first().waitFor({ timeout: 8000 })
+  await wordsClear('Spark Town, the village: a wrong source')
+  for (const t of ['High water tank', 'Try it']) await h.tap(t)
+  await page.locator('.town-chain').nth(2).waitFor({ timeout: 8000 })
+  await h.settle()
+  await page.locator('.town-chain').nth(2).click()
+  await aboveBar('Spark Town, the village: a wrong chain')
+  await visit('#/tokens/fan')
+  await h.tap('Switch on')
+  await page.locator('.tokens-answers button:enabled').first().waitFor({ timeout: 8000 })
+  await h.tap('2')
+  await wordsClear('Ten Tokens, the fan: a wrong count')
+  // The third question also has a 7, so the answers are found by their question.
+  await page.getByRole('group', { name: 'How many tokens went into moving air?' }).getByRole('button', { name: '7' }).click()
+  await page.getByRole('group', { name: 'Which part do we want from a fan?' }).getByRole('button', { name: 'Sound' }).click()
+  await wordsClear('Ten Tokens, the fan: a wrong part')
+  await aboveBar('Ten Tokens, the fan')
+  await h.shot('p27-fan')
+  await visit('#/tokens/slow')
+  await h.tap('Warming')
+  await h.tap('Watch')
+  await page.locator('.tokens-answers button:disabled').first().waitFor()
+  const borders = await page.locator('.tokens-answers button').evaluateAll((els) => els.map((e) => getComputedStyle(e).borderTopStyle))
+  check(borders.join() === 'solid,dashed,dashed', `Ten Tokens: the guess can still be told apart after watching (${borders.join()})`)
+  await visit('#/sort/sort', { sort: { released: [], sorted: ['raised-ball', 'rolling-ball', 'battery', 'lamp', 'banana', 'warm-cup', 'band', 'bell', 'fan', 'cold-drink', 'hands'], completed: false, clean: false } })
+  await aboveBar('every card sorted, still things left')
+  await h.shot('p27-sorted')
+  for (const [k, tiles] of [['fuel', [/^Chemical/, /^Kinetic/]], ['torch', [/^Chemical/, /^Electrical/, /^Thermal/]]]) {
+    await visit(`#/${k}/explain`)
+    for (const t of tiles) await h.tile(t)
+    await h.tap('Check')
+    check(await h.sees('Something is missing'), `${k}: a missing tile is pointed out`)
+    await wordsClear(`${k}: something is missing`)
+  }
+  for (const [k, part] of [['launcher', { tried: ['little', 'more', 'lot'] }], ['windup', { tried: [1, 2, 3] }], ['torch', { tried: ['medium'] }], ['fuel', { tried: ['apple'] }]]) {
+    await visit(`#/${k}/lens`, { [k]: { ...part, completed: false, clean: false } })
+    check(await h.sees('Lens on: this view is a model'), `${k}: the lens says it is a model`)
+    await h.shot(`p27-lens-${k}`)
+  }
+  check(h.problems.length === 0, `wrong answers: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 await browser.close()
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
 process.exit(failures === 0 ? 0 : 1)

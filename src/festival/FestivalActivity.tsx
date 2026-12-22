@@ -162,8 +162,8 @@ function StationStep({ state, dispatch, station, t }: StepProps & { station: Sta
                 return (
                   <span key={s} className="festival-slot">
                     <ChunkyButton selected={chosen} aria-pressed={chosen} disabled={state.running || ran} className="festival-source" onClick={() => dispatch({ type: 'pickSource', source: s })}>
-                      {chosen && <TickIcon />}
-                      <SourceIcon id={s} />
+                      {/* The tick takes the picture's place, so a chosen button is no wider and nothing moves. */}
+                      {chosen ? <span className="tick-slot"><TickIcon /></span> : <SourceIcon id={s} />}
                       {COPY.station.source[s]}
                     </ChunkyButton>
                     {state.wrongSource === s && <span className="mark mark--wrong">{COPY.station.notThis}</span>}

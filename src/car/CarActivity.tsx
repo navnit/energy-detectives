@@ -192,7 +192,7 @@ function Question({ state, dispatch, q, ready, label }: StepProps & { q: Questio
       <p id={id} className="car-question__text">
         {COPY.explain.question(q)}
       </p>
-      <div role="group" aria-labelledby={id} className="car-answers">
+      <div role="group" aria-labelledby={id} className="car-answers keeps-width">
         {ANSWERS[q].map((a) => (
           <span key={a} className="tray__slot">
             <ChunkyButton selected={answered && a === RIGHT[q]} disabled={!ready || answered || state.running} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
@@ -260,7 +260,7 @@ function Floors({ state, dispatch, t }: StepProps & { t: number }) {
             <p id={guessId} className="car-question__text">
               {COPY.floors.guessQuestion}
             </p>
-            <div role="group" aria-labelledby={guessId} className="car-answers">
+            <div role="group" aria-labelledby={guessId} className="car-answers keeps-width">
               {GUESS_ORDER.map((g) => (
                 <ChunkyButton key={g} selected={state.guess === g} aria-pressed={state.guess === g} disabled={state.running || state.compared} onClick={() => dispatch({ type: 'guess', guess: g })}>
                   {state.guess === g && <TickIcon />}
@@ -327,9 +327,9 @@ function Explain({ state, dispatch, caption, onPlayAgain, isSettling }: StepProp
               {ANSWERS[q].map((a) => (
                 <div key={a} className="tray__slot">
                   {TILE_ANSWERS.has(a) ? (
-                    <EnergyTile info={tileInfo(a as 'kinetic')} caption={caption} disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })} />
+                    <EnergyTile info={tileInfo(a as 'kinetic')} caption={caption} selected={answered && a === RIGHT[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })} />
                   ) : (
-                    <button type="button" className="answer" disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
+                    <button type="button" className="answer" aria-pressed={answered && a === RIGHT[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
                       <span>{COPY.explain.answer[a]}</span>
                     </button>
                   )}

@@ -83,18 +83,18 @@ Science:
 - In Level 3 (the Ramp, the Elastic Launcher, the Wind-up Toy, Battery and Torch and Fuel for the Detective) the lens describes ("Stored energy, waiting", "Moving", "Warming") and never names the energy form; the child names it in Explain. A test checks the words gravitational, kinetic and thermal never appear in that lens. Level 2 is the exception on purpose: its lens teaches the names, and Level 3 makes the child use them.
 - Food is never judged: no food is better than another, and no amounts are shown (the concept's rule: no calorie counting, body scoring or food morality).
 - A battery is not electrical energy: it stores chemical energy, which a working circuit carries away electrically.
-- The lens shows stored energy only for starts the child has already tested.
+- The lens shows stored energy only for starts the child has already tested. A lens that shows blocks to count says it is a model (`LensModelNote`).
 - Cool particles still jiggle, more slowly. Never show them still.
 - Never say energy is "used up", "lost" or "gone". The ball stops because the rough track rubs on it; the energy went into warming and sound.
 
 Attention and accessibility (the user requires the design to work for children with ADHD):
 
 - Nothing is locked: every step can be opened at any time. Steps are drawn as raised buttons, never as a flat progress bar, so they read as tappable.
-- One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback. Buttons never change places within a step; only the highlight may move.
+- One clear next action per screen, bottom right. What the child is currently looking for stays on screen while the guide's line changes to feedback: a question is never only in the guide's line, because a wrong answer replaces it (`.name__question` on the page, `.scene-goal` over a scene; `src/ui/wrong-answers.test.tsx` lists the screens). Buttons never change places within a step; only the highlight may move. A button that gains a tick when chosen keeps its width: `.keeps-width` on the row, or the tick in place of the button's picture (`.tick-slot`).
 - The guide and its line sit in one row under the header on every step.
 - No movement lasts more than about five seconds unless the child asks for it again, and "Calm" switches it off. The one exception, asked for by the user: a fan that is switched on keeps turning (`.fan-spin` in `src/styles/activity.css`), as a running fan does, and Calm and reduced motion still stop it. `prefers-reduced-motion` is honoured; the ball's roll always plays because it is the content.
 - The child can stop the voice. Reading aloud, movement, sound effects, support level and voice are separate settings in the Grown-ups panel.
-- Feedback is shown where the answer is, not only in the guide's line.
+- Feedback is shown where the answer is, not only in the guide's line. A mark never covers words. Once answered, the wrong answers fade back and the right one stays clear: give it `selected` (a tile) or `aria-pressed` (an `.answer`).
 - Nothing looks tappable unless it does something.
 - Targets are at least 44×44 px on the stage; text a child reads is at least 16 px (short labels 14).
 - Every control is a real button or link and works from the keyboard. A tap that disables the focused button (a placed tile, a sorted card) must not drop focus to the page: use `useFocusStaysIn` (`src/ui/activity.tsx`) on the bottom bar. Focus moves to the guide's line when the screen changes; its ring is drawn only while the keyboard is in use (`src/ui/inputMode.ts`), because to a child tapping it looks like a box to type in.

@@ -14,7 +14,7 @@ import { SHARED } from '../ui/shared-copy'
 import { tileInfo } from '../ui/tiles'
 import { scanCues } from './sounds'
 import { APPLIANCE_LABEL, COPY, FORM_SAID, ROUND_LABEL, STEP_LABEL, THING_LABEL, THING_NOTE, scanLine } from './copy'
-import { APPLIANCE_ORDER, FORM_ORDER, OUT_MAX, ROUND_ORDER, THING_FORM, formsMet } from './model'
+import { APPLIANCE_ORDER, FORM_ORDER, OUT_MAX, ROUND_FORM, ROUND_ORDER, THING_FORM, formsMet } from './model'
 import type { Form, ThingId } from './model'
 import './scan.css'
 import { AppliancePicture, RoomScene, RoundPicture, THING_ACROSS, THING_BOX, WaterZoom } from './Scenes'
@@ -258,6 +258,7 @@ function NameIt({ state, dispatch, caption }: StepProps) {
               <EnergyTile
                 info={tileInfo(form)}
                 caption={caption}
+                selected={named && form === ROUND_FORM[round]}
                 disabled={named}
                 onClick={() => dispatch({ type: 'pick', form })}
               />
@@ -324,75 +325,79 @@ function FindAll({
             <p className="story__label">{APPLIANCE_LABEL[appliance]}</p>
             <AppliancePicture key={appliance} appliance={appliance} solved={solvedHere} label={COPY.all.ask(appliance)} parts={{ plug: COPY.all.plug, wire: COPY.all.wire }} />
           </div>
-          <div className="find-all__spaces">
-            <div className="find-all__col">
-              <p id={inLabel} className="story__label">
-                {COPY.all.goesIn}
-              </p>
-              <div role="group" aria-labelledby={inLabel}>
-                <button
-                  type="button"
-                  className={`space${placed.in ? ' space--filled' : ''}${state.armed === 'in' ? ' space--armed' : ''}${wrongIn ? ' space--wrong' : ''}`}
-                  disabled={solvedHere}
-                  onClick={() => {
-                    if (placed.in) dispatch({ type: 'takeOut', slot: 'in', form: placed.in })
-                    dispatch({ type: 'arm', slot: 'in' })
-                  }}
-                >
-                  <span className="visually-hidden">{COPY.all.goesIn}: </span>
-                  <span className="space__content">
-                    {placed.in ? <EnergyTile info={tileInfo(placed.in)} caption={caption} /> : COPY.all.emptyIn}
-                    {wrongIn && <span className="mark mark--wrong">{COPY.all.tryAnother}</span>}
-                    {solvedHere && (
-                      <span className="mark mark--right">
-                        <TickIcon />
-                      </span>
-                    )}
-                  </span>
-                </button>
-              </div>
-            </div>
-            <div className="story__arrow find-all__arrow" aria-hidden="true">
-              <ArrowIcon />
-            </div>
-            <div className="find-all__col">
-              <p id={outLabel} className="story__label">
-                {COPY.all.comesOut}
-              </p>
-              <div role="group" aria-labelledby={outLabel} className={`end-space${placed.out.length ? ' end-space--some' : ''}`}>
-                {placed.out.map((form) => (
+          <div className="find-all__side">
+            {/* The question stays on screen while the guide's line changes to feedback. */}
+            {!allSolved && <p className="name__question">{COPY.all.question}</p>}
+            <div className="find-all__spaces">
+              <div className="find-all__col">
+                <p id={inLabel} className="story__label">
+                  {COPY.all.goesIn}
+                </p>
+                <div role="group" aria-labelledby={inLabel}>
                   <button
-                    key={form}
                     type="button"
-                    className={`placed${wrongOut === form ? ' placed--wrong' : ''}`}
+                    className={`space${placed.in ? ' space--filled' : ''}${state.armed === 'in' ? ' space--armed' : ''}${wrongIn ? ' space--wrong' : ''}`}
                     disabled={solvedHere}
                     onClick={() => {
-                      dispatch({ type: 'takeOut', slot: 'out', form })
-                      setTookOut((n) => n + 1)
+                      if (placed.in) dispatch({ type: 'takeOut', slot: 'in', form: placed.in })
+                      dispatch({ type: 'arm', slot: 'in' })
                     }}
                   >
-                    <EnergyTile info={tileInfo(form)} caption={caption} />
-                    {!solvedHere && <span className="visually-hidden">({COPY.all.takeOut})</span>}
-                    {wrongOut === form && <span className="mark mark--wrong">{COPY.all.notThis}</span>}
+                    <span className="visually-hidden">{COPY.all.goesIn}: </span>
+                    <span className="space__content">
+                      {placed.in ? <EnergyTile info={tileInfo(placed.in)} caption={caption} /> : COPY.all.emptyIn}
+                      {wrongIn && <span className="mark mark--wrong">{COPY.all.tryAnother}</span>}
+                      {solvedHere && (
+                        <span className="mark mark--right">
+                          <TickIcon />
+                        </span>
+                      )}
+                    </span>
                   </button>
-                ))}
-                {!solvedHere && !full && (
-                  <button
-                    ref={addRef}
-                    type="button"
-                    className={`space${placed.out.length ? ' space--more' : ''}${state.armed === 'out' ? ' space--armed' : ''}${missingOut ? ' space--wrong' : ''}`}
-                    onClick={() => dispatch({ type: 'arm', slot: 'out' })}
-                  >
-                    <span className="space__content">{placed.out.length ? COPY.all.addAnother : COPY.all.emptyOut}</span>
-                    {missingOut && <span className="mark mark--wrong">{COPY.all.somethingMissing}</span>}
-                  </button>
-                )}
-                {!solvedHere && full && <p className="end-space__full">{COPY.all.outFull}</p>}
-                {solvedHere && (
-                  <span className="mark mark--right">
-                    <TickIcon />
-                  </span>
-                )}
+                </div>
+              </div>
+              <div className="story__arrow find-all__arrow" aria-hidden="true">
+                <ArrowIcon />
+              </div>
+              <div className="find-all__col">
+                <p id={outLabel} className="story__label">
+                  {COPY.all.comesOut}
+                </p>
+                <div role="group" aria-labelledby={outLabel} className={`end-space${placed.out.length ? ' end-space--some' : ''}`}>
+                  {placed.out.map((form) => (
+                    <button
+                      key={form}
+                      type="button"
+                      className={`placed${wrongOut === form ? ' placed--wrong' : ''}`}
+                      disabled={solvedHere}
+                      onClick={() => {
+                        dispatch({ type: 'takeOut', slot: 'out', form })
+                        setTookOut((n) => n + 1)
+                      }}
+                    >
+                      <EnergyTile info={tileInfo(form)} caption={caption} />
+                      {!solvedHere && <span className="visually-hidden">({COPY.all.takeOut})</span>}
+                      {wrongOut === form && <span className="mark mark--wrong">{COPY.all.notThis}</span>}
+                    </button>
+                  ))}
+                  {!solvedHere && !full && (
+                    <button
+                      ref={addRef}
+                      type="button"
+                      className={`space${placed.out.length ? ' space--more' : ''}${state.armed === 'out' ? ' space--armed' : ''}${missingOut ? ' space--wrong' : ''}`}
+                      onClick={() => dispatch({ type: 'arm', slot: 'out' })}
+                    >
+                      <span className="space__content">{placed.out.length ? COPY.all.addAnother : COPY.all.emptyOut}</span>
+                      {missingOut && <span className="mark mark--wrong">{COPY.all.somethingMissing}</span>}
+                    </button>
+                  )}
+                  {!solvedHere && full && <p className="end-space__full">{COPY.all.outFull}</p>}
+                  {solvedHere && (
+                    <span className="mark mark--right">
+                      <TickIcon />
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

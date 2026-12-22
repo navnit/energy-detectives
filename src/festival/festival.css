@@ -78,6 +78,20 @@
   padding-right: 10px;
 }
 
+/* The thicker border of a chosen one comes out of its padding, so it keeps its width. */
+.festival-source.chunky--selected {
+  padding-left: 6px;
+  padding-right: 8px;
+}
+
+.festival-source.chunky:disabled {
+  border-width: 2px;
+}
+
+.festival-source .tick-slot {
+  width: 26px;
+}
+
 /* Three sources fit on one row, so the questions below never move down a line. */
 .festival-station__choices .festival-row__options:has(.festival-source) {
   gap: 8px;

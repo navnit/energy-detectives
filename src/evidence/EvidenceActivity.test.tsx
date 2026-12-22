@@ -59,7 +59,7 @@ test('tapping a thing shows what it does and offers the five cards', async () =>
   render(<EvidenceActivity />)
   await userEvent.click(things().getByRole('button', { name: 'Bell' }))
   expect(things().getByRole('button', { name: 'Bell' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByText('What changed? Pick a card.')).toBeInTheDocument()
+  expect(screen.getByText('What changed? Pick a card.', { selector: '.guide__text' })).toBeInTheDocument()
   expect(cards().getAllByRole('button').map((b) => b.textContent)).toEqual([
     'It moved',
     'It lit up',

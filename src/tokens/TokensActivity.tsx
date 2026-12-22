@@ -132,7 +132,7 @@ function Question({ state, dispatch, q, ready }: StepProps & { q: QuestionId; re
       <p id={id} className="tokens-question__text">
         {COPY.explain.question(q)}
       </p>
-      <div role="group" aria-labelledby={id} className="tokens-answers">
+      <div role="group" aria-labelledby={id} className="tokens-answers keeps-width">
         {ANSWERS[q].map((a) => (
           <span key={a} className="tray__slot">
             <ChunkyButton selected={answered && a === RIGHT[q]} disabled={!ready || answered || state.running} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
@@ -171,7 +171,7 @@ function Slow({ state, dispatch, t }: StepProps & { t: number }) {
             <p id={guessId} className="tokens-question__text">
               {COPY.slow.guessQuestion}
             </p>
-            <div role="group" aria-labelledby={guessId} className="tokens-answers">
+            <div role="group" aria-labelledby={guessId} className="tokens-answers keeps-width">
               {GUESS_ORDER.map((out) => (
                 <ChunkyButton key={out} selected={guess.includes(out)} aria-pressed={guess.includes(out)} disabled={state.running || seen} onClick={() => dispatch({ type: 'guess', out })}>
                   {guess.includes(out) && <TickIcon />}
@@ -291,7 +291,7 @@ function Explain({ state, dispatch, onPlayAgain, isSettling }: StepProps & { onP
             <div role="group" aria-label={COPY.explain.answersLabel} className="tokens-claims">
               {ANSWERS[q].map((a) => (
                 <div key={a} className="tray__slot">
-                  <button type="button" className="answer" disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
+                  <button type="button" className="answer" aria-pressed={answered && a === RIGHT[q]} disabled={answered} onClick={() => dispatch({ type: 'answer', question: q, answer: a })}>
                     <span>{COPY.explain.answer[a]}</span>
                   </button>
                   {state.wrong?.question === q && state.wrong.answer === a && <span className="mark mark--wrong">{COPY.explain.notThis}</span>}

@@ -659,8 +659,12 @@ button.tile[aria-pressed='true'] {
 }
 
 button.tile:disabled {
-  opacity: 0.32;
   cursor: default;
+}
+
+/* Once answered, the others fade back. The right one is marked as chosen, and stays clear. */
+button.tile:disabled:not([aria-pressed='true']) {
+  opacity: 0.32;
 }
 
 .tray {
@@ -959,6 +963,12 @@ button.tile:disabled {
   position: relative;
 }
 
+/* In a short space there is no room for a mark at the top without covering its words: it hangs below. */
+.space--more .mark--wrong {
+  top: auto;
+  bottom: -20px;
+}
+
 .space--wrong .tile {
   outline: 3px dashed var(--ink);
   outline-offset: 4px;
@@ -1206,4 +1216,95 @@ button.tile:disabled {
   .fan-spin {
     animation: none;
   }
+}
+
+/* What the child is looking for, over a scene, while the guide's line changes to feedback. */
+.scene-goal {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 18px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--font-title);
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A lens that shows energy as blocks says it is a model. Plain text: it is not something to tap. */
+.lens-model {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/*
+ * Rows of choices whose chosen one gains a tick. The room for the tick (20 px and its 8 px gap) and
+ * for the thicker border (2 px a side) is there from the start, so choosing never moves a button.
+ */
+.keeps-width .chunky {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+.keeps-width .chunky--selected {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.keeps-width .chunky svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.keeps-width .chunky:disabled {
+  border-width: 2px;
+}
+
+/* What was chosen can still be seen once the row is no longer tappable. */
+.keeps-width .chunky--selected:disabled {
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Where a chosen button's tick takes the place of its picture: exactly as wide as the picture. */
+.tick-slot {
+  width: 32px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * The ball's story fills the screen from top to bottom, but only in its last column, which can hold
+ * three tiles. The question goes in the room left under the first two, above the tiles it asks for.
+ */
+.explain--story {
+  position: relative;
+}
+
+.explain .story__question {
+  position: absolute;
+  left: 20px;
+  bottom: 14px;
+  width: 620px;
+  margin: 0;
+  text-align: left;
+}
+
+.explain .compare__question {
+  text-align: left;
 }

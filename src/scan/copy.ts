@@ -168,6 +168,8 @@ export const COPY = {
   },
   all: {
     ask: (appliance: ApplianceId) => ASK[appliance],
+    /** Beside the picture, so it is still there when the guide's line changes to a hint. */
+    question: 'Which energy goes in? Which energies come out?',
     right: (appliance: ApplianceId) => APPLIANCE_RIGHT[appliance],
     clue: (appliance: ApplianceId) => CLUE[appliance],
     missing: (form: Form) => MISSING[form],

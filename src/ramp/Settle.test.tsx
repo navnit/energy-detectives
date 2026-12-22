@@ -77,7 +77,7 @@ test('once the screen has settled the new control works', async () => {
   await storyReadyToCheck()
   await userEvent.click(button('Check'))
   await tap('Next')
-  expect(screen.getByText('Why did the ball from High roll further?')).toBeInTheDocument()
+  expect(screen.getByText('Why did the ball from High roll further?', { selector: '.guide__text' })).toBeInTheDocument()
 })
 
 test('a roll that ends during the settle time is still recorded', async () => {

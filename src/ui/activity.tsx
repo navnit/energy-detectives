@@ -6,7 +6,7 @@ import '../styles/activity.css'
 import { ChunkyButton } from './ChunkyButton'
 import { Dialog } from './Dialog'
 import { Guide } from './Guide'
-import { AgainIcon, BackIcon, NotebookIcon } from './icons'
+import { AgainIcon, BackIcon, LensIcon, NotebookIcon } from './icons'
 import { SHARED } from './shared-copy'
 import { StepPills } from './StepPills'
 
@@ -179,6 +179,16 @@ export function NotebookFrame({ activity, somethingToClear, onClose, onRestart, 
  */
 export function NearlyNote({ text }: { text: string }) {
   return <p className="nearly">{text}</p>
+}
+
+/** Over a lens that shows energy as blocks: they are a way to think about it, not a measurement. */
+export function LensModelNote() {
+  return (
+    <p className="lens-model">
+      <LensIcon />
+      {SHARED.lensModel}
+    </p>
+  )
 }
 
 interface ClosedButtonsProps {

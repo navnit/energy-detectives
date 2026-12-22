@@ -68,7 +68,7 @@ export const COPY = {
     lookCloser: 'Look closer',
   },
   lens: {
-    chip: 'Lens on: this view is a model',
+    chip: SHARED.lensModel,
     momentsLabel: 'Moments in the roll',
     tellStory: 'Tell the energy story',
     next: 'Next',

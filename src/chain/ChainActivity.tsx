@@ -84,7 +84,7 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
 
-      <div className="explain explain--chain">
+      <div className={`explain explain--chain${r.step === 'branch' ? ' explain--branch' : ''}`}>
         {!closed && <p className="name__count">{COPY.count(rounds.indexOf(state.round) + 1, rounds.length)}</p>}
         {closed ? (
           <div className="done" data-testid="done">
@@ -98,6 +98,8 @@ export function ChainActivity({ startStep, saved: savedProp, onSave = saveSaved 
           </div>
         ) : (
           <>
+            {/* The question stays on screen while the guide's line changes to feedback. */}
+            <p className="name__question">{COPY.ask(state.round)}</p>
             <div className="chain-picture-frame">
               <ChainPicture id={r.picture} label={PICTURE_LABEL[r.picture]} />
               {solved && (

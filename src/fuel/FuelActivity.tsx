@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'rea
 import type { CSSProperties } from 'react'
 import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, GuideRow, LensModelNote, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
 import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
@@ -181,6 +181,7 @@ function Lens({ state, dispatch }: StepProps) {
         >
           {food && <LensBlocks moment={state.moment} food={food} words={COPY.lens} />}
         </ParkScene>
+        {food && <LensModelNote />}
       </div>
       <div className="activity__bottom">
         <div className="controls controls--spread">
@@ -221,7 +222,11 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
             </div>
           </div>
         ) : state.part === 'chain' ? (
-          <ChainSpaces state={state} dispatch={dispatch} caption={caption} />
+          <>
+            {/* The question stays on screen while the guide's line changes to feedback. */}
+            <p className="name__question">{COPY.explain.chainAsk}</p>
+            <ChainSpaces state={state} dispatch={dispatch} caption={caption} />
+          </>
         ) : (
           <>
             {/* The question stays on screen while the guide's line changes to feedback. */}
@@ -229,7 +234,7 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
             <div role="group" aria-label={COPY.explain.answersLabel} className="fuel-answers">
               {AFTER_ORDER.map((a) => (
                 <div key={a} className="tray__slot">
-                  <button type="button" className="answer" disabled={state.afterRight} onClick={() => dispatch({ type: 'answerAfter', answer: a })}>
+                  <button type="button" className="answer" aria-pressed={state.afterRight && a === 'became'} disabled={state.afterRight} onClick={() => dispatch({ type: 'answerAfter', answer: a })}>
                     <span>{AFTER_LABEL[a]}</span>
                   </button>
                   {state.afterWrong === a && <span className="mark mark--wrong">{COPY.explain.notThis}</span>}
