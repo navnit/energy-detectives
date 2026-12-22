@@ -1773,6 +1773,70 @@ for (const reduce of [false, true]) {
   await h.close()
 }
 
+// 26. Between visits: a slip is remembered, and a closed case can be played again -------------------
+{
+  const h = await open()
+  const { page } = h
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('energy-detectives')))
+  const visit = async (hash, saved) => {
+    await page.goto(base + hash)
+    if (saved) await page.evaluate((s) => localStorage.setItem('energy-detectives', JSON.stringify({ v: 1, ...s })), saved)
+    await page.reload()
+    await h.settle()
+  }
+  const onGuide = () => page.evaluate(() => Boolean(document.activeElement?.closest('.activity__guide')))
+  const done = { completed: true, clean: false }
+  const finished = {
+    scan: { scanned: ['lamp', 'speaker', 'water', 'charger', 'apple', 'battery', 'car'], named: ['football', 'torch', 'bell', 'soup', 'circuit', 'sandwich'], solved: ['fan', 'tv'], ...done },
+    sort: { released: ['ball', 'band', 'battery', 'banana'], sorted: ['raised-ball', 'rolling-ball', 'battery', 'lamp', 'banana', 'warm-cup', 'band', 'bell', 'fan', 'cold-drink', 'hands'], ...done },
+    launcher: { tried: ['little', 'more', 'lot'], ...done },
+    windup: { tried: [1, 2, 3], ...done },
+    follow: { solved: ['marbles', 'kick', 'spoon', 'spoonBack', 'torch', 'bell', 'sun'], ...done },
+    shift: { done: ['machine:light', 'machine:move', 'machine:sound', 'machine:warm', 'machine:charge', 'main:fan', 'main:lamp', 'main:speaker', 'which:spoon', 'which:fall', 'which:kick', 'which:torch'], ...done },
+    chain: { done: ['lamp', 'fall', 'torch', 'drum', 'torchGap', 'drumGap', 'solarGap', 'torchFix', 'windFix', 'mixer'], ...done },
+    car: { found: ['wheels', 'floor', 'sound'], rolled: true, counted: true, floors: true, ...done },
+    tokens: { watched: ['swing', 'bell', 'ball'], fan: true, fans: true, ...done },
+    town: { fixed: ['sign:solar', 'torch:battery', 'bell:socket', 'pump:wind', 'cart:spring', 'cool:socket', 'village:tank'], ...done },
+    festival: { ready: ['lights', 'music', 'ride'], ...done },
+  }
+  for (const name of Object.keys(finished)) {
+    await visit(`#/${name}`, finished)
+    const again = h.button('Play again')
+    // Some open on the closed case; in the others it is on the last step.
+    if (!(await again.count())) await page.locator('.pills button').last().click()
+    await again.waitFor({ timeout: 3000 })
+    await h.fits(`${name}: closed case`)
+    await h.targets(`${name}: closed case`)
+    await h.shot(`p26-${name}`)
+    const before = JSON.stringify((await kept())[name])
+    await h.settle()
+    // From the keyboard, as well as by tapping: the button goes away, and focus must not go with it.
+    await again.focus()
+    await page.keyboard.press('Enter')
+    await h.settle()
+    check((await again.count()) === 0 && (await onGuide()), `${name}: Play again starts the case again, with focus on the guide's line`)
+    check(JSON.stringify((await kept())[name]) === before, `${name}: a replay left halfway loses nothing`)
+  }
+
+  await visit('#/chain', { chain: { ...finished.chain, done: finished.chain.done.slice(0, -1), completed: false } })
+  for (const t of [/^Light/, /^Thermal/, /^Kinetic/]) await h.tile(t)
+  await h.tap('Check')
+  await visit('#/chain')
+  for (const t of [/^Sound/, /^Thermal/, /^Kinetic/]) await h.tile(t)
+  // A double tap on the last answer must not start the case again.
+  await h.settle()
+  await h.button('Check').dblclick()
+  check(await h.sees('Case closed'), 'a double tap on the last answer stays on the closed case')
+  await h.link('Back to the library').click()
+  const card = page.getByRole('link', { name: /Chain Builder/ })
+  check((await card.textContent()).includes('Practising'), 'a mistake is still remembered after leaving and coming back')
+  check(!(await card.textContent()).includes('Try this next'), '"Try this next" moves on from a finished activity')
+  await visit('#/chain/fix')
+  check(await h.sees('This chain is in the wrong order. Tap two tiles to swap them, then check.'), 'a lesson link opens its step on a device that has finished the activity')
+  check(h.problems.length === 0, `between visits: no errors in the console${h.problems.length ? ' — ' + h.problems.join(' | ') : ''}`)
+  await h.close()
+}
+
 await browser.close()
 console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`)
 process.exit(failures === 0 ? 0 : 1)

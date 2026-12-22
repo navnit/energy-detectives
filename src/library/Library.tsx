@@ -48,8 +48,9 @@ export function Library({
   onReset = () => {},
   level: openOn,
 }: LibraryProps) {
-  // The one activity to try next: the first, in the recommended order, not yet done alone.
-  const next = BUILT.find((a) => activityStatus(saved, a.saved!) !== 'alone')
+  // The one activity to try next: the first, in the recommended order, not finished. A slip does not
+  // send a child back while there is something new; once all are finished, those still being practised.
+  const next = BUILT.find((a) => !saved[a.saved!].completed) ?? BUILT.find((a) => activityStatus(saved, a.saved!) !== 'alone')
   const [levelNumber, setLevelNumber] = useState(openOn ?? next?.level ?? BUILT_LEVELS[0])
   const level = LEVELS.find((l) => l.number === levelNumber)!
   const here = ACTIVITIES.filter((a) => a.level === levelNumber)

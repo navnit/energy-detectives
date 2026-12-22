@@ -14,6 +14,8 @@ export const SHARED = {
   doneOf: (done: number, total: number) => `${done} of ${total}`,
   /** Joins the tiles of a chain when it is read aloud: Chemical, then electrical. */
   then: ', then ',
+  /** On a closed case: a new go. Unlike starting again from the notebook, it clears nothing. */
+  playAgain: 'Play again',
   // Clearing just this activity, for a child who wants a fresh go or the next child at the device.
   restart: 'Start this activity again',
   restartConfirm: (activity: string) => `Clear the tries and the notebook for ${activity}? This cannot be undone.`,

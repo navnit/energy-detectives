@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { AgainIcon, NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -12,7 +13,7 @@ import { followCues } from './sounds'
 import { COPY, STEP_LABEL, THING_LABEL, followLine } from './copy'
 import './follow.css'
 import { CASES, CASE_ORDER, SOURCE, STEP_ORDER } from './model'
-import type { Side } from './model'
+import type { Side, Step } from './model'
 import { FollowScene, spotBox } from './Scene'
 import { caseOf, followReducer, initialFollowState } from './state'
 import type { FollowAction } from './state'
@@ -29,10 +30,8 @@ interface FollowActivityProps {
 
 /** Level 4: watch something happen, then draw the arrow from where the energy came from to where it went. */
 export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved }: FollowActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(followReducer, undefined, () => openOnStep(initialFollowState(opened.follow), followReducer, STEP_ORDER, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.follow.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('follow', savedProp, onSave, { step: startStep, steps: STEP_ORDER })
+  const [state, rawDispatch] = useReducer(followReducer, undefined, () => openOnStep(initialFollowState(start), followReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
 
@@ -52,31 +51,26 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      solved: state.solved,
-      completed: state.completed || before.follow.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.follow.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.follow)) return
-    latest.current = { ...before, follow: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.solved, state.completed, state.wrongChecks])
+    keep({ solved: state.solved }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.solved, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'follow')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step, or from the step tapped. What was finished stays saved.
+  const startAgain = (step?: Step) => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
+    if (step) rawDispatch({ type: 'goStep', step })
   }
 
   const line = followLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(`${state.step}|${state.index}`, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.index}`, screenKey, goNumber)
 
   const cases = CASES[state.step]
   const lastHere = state.index === cases.length - 1
@@ -92,7 +86,7 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
         steps={STEP_ORDER.map((id) => ({ id, label: STEP_LABEL[id] }))}
         current={state.step}
         done={doneSteps}
-        onGo={(next) => dispatch({ type: 'goStep', step: next })}
+        onGo={(next) => (closed && !isSettling() ? startAgain(next) : dispatch({ type: 'goStep', step: next }))}
         onNotebook={() => setNotebookOpen(true)}
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
@@ -147,9 +141,9 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
             <p className="follow-count">{COPY.caseCount(state.index + 1, cases.length)}</p>
           </div>
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.backToLibrary}
-            </ChunkyButton>
+            <div className="controls">
+              <ClosedButtons backLabel={COPY.backToLibrary} onPlayAgain={() => startAgain()} isSettling={isSettling} />
+            </div>
           ) : (
             <ChunkyButton size="big" className="follow-next" variant="primary" disabled={!solved || closed} onClick={() => dispatch({ type: 'nextCase' })}>
               {lastHere ? COPY.next : COPY.nextCase}
@@ -160,7 +154,7 @@ export function FollowActivity({ startStep, saved: savedProp, onSave = saveSaved
       </div>
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.solved.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.solved.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="arrows">{COPY.notebook.arrows}</h3>
           <ul aria-labelledby="arrows" className="tries__list">
             {CASE_ORDER.map((x) => (

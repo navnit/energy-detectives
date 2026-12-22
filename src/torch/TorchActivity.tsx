@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
 import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -33,10 +34,8 @@ interface TorchActivityProps {
 
 /** Level 3, Experiment D: make a torch shine, follow the energy from the battery to the bulb, and explain it. */
 export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved }: TorchActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(torchReducer, undefined, () => openOnStep(initialTorchState(opened.torch), torchReducer, STEPS, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.torch.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, goNumber, keep, clear } = useCaseRecord('torch', savedProp, onSave)
+  const [state, rawDispatch] = useReducer(torchReducer, undefined, () => openOnStep(initialTorchState(start), torchReducer, STEPS, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -54,31 +53,19 @@ export function TorchActivity({ startStep, saved: savedProp, onSave = saveSaved 
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      tried: state.tried,
-      completed: state.completed || before.torch.completed,
-      clean: cleanAfter({ cleanBefore: before.torch.clean, closedNow: state.completed, cleanNow: state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.torch)) return
-    latest.current = { ...before, torch: progress }
-    onSave(latest.current)
-  }, [onSave, state.tried, state.completed, state.wrongChecks])
+    keep({ tried: state.tried }, { closed: state.completed, slipped: state.wrongChecks > 0 })
+  }, [keep, state.tried, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'torch')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
   }
 
   const line = torchLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.inTorch ?? ''}|${state.chain.bulb.length}`, restarts)
+  const guideWords = useFocusOnGuide(state.step, `${screenKey}|${state.inTorch ?? ''}|${state.chain.bulb.length}`, goNumber)
 
   const doneSteps: Step[] = []
   if (experimentDone(state)) doneSteps.push('shine')

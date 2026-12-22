@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -32,10 +33,8 @@ interface WindupActivityProps {
 
 /** Level 3, Experiment C: wind a robot, let it go, and explain what it stored, what it did and where the winding came from. */
 export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved }: WindupActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(windupReducer, undefined, () => openOnStep(initialWindupState(opened.windup), windupReducer, STEPS, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.windup.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('windup', savedProp, onSave, { step: startStep, steps: STEPS, keeping: ({ tried }) => ({ tried }) })
+  const [state, rawDispatch] = useReducer(windupReducer, undefined, () => openOnStep(initialWindupState(start), windupReducer, STEPS, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -53,26 +52,20 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      tried: state.tried,
-      completed: state.completed || before.windup.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.windup.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.windup)) return
-    latest.current = { ...before, windup: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.tried, state.completed, state.wrongChecks])
+    keep({ tried: state.tried }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.tried, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'windup')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
   }
 
   const onEnd = useCallback(() => rawDispatch({ type: 'walkEnded' }), [])
@@ -80,7 +73,7 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
 
   const line = windupLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(`${state.step}|${state.question}`, screenKey, restarts)
+  const guideWords = useFocusOnGuide(`${state.step}|${state.question}`, screenKey, goNumber)
 
   const doneSteps: Step[] = []
   if (state.tried.length > 0) doneSteps.push('wind')
@@ -101,11 +94,11 @@ export function WindupActivity({ startStep, saved: savedProp, onSave = saveSaved
       {state.step === 'wind' && <Wind state={state} dispatch={dispatch} robotX={robotX} />}
       {state.step === 'lens' && <Lens state={state} dispatch={dispatch} />}
       {state.step === 'explain' && (
-        <Explain state={state} dispatch={dispatch} caption={caption} closed={completed && state.answered.length === QUESTION_ORDER.length} nearly={!completed && state.answered.length === QUESTION_ORDER.length} isSettling={isSettling} />
+        <Explain onPlayAgain={startAgain} state={state} dispatch={dispatch} caption={caption} closed={completed && state.answered.length === QUESTION_ORDER.length} nearly={!completed && state.answered.length === QUESTION_ORDER.length} isSettling={isSettling} />
       )}
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.tried.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.tried.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="goes">{COPY.notebook.tries}</h3>
           <ul aria-labelledby="goes" className="tries__list">
             {TURN_OPTIONS.map((n) => (
@@ -235,7 +228,7 @@ function Lens({ state, dispatch }: StepProps) {
   )
 }
 
-function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepProps & { caption: boolean; closed: boolean; nearly: boolean; isSettling: () => boolean }) {
+function Explain({ state, dispatch, caption, closed, nearly, onPlayAgain, isSettling }: StepProps & { caption: boolean; closed: boolean; nearly: boolean; onPlayAgain: () => void; isSettling: () => boolean }) {
   const q = QUESTION_ORDER[state.question]
   const answered = state.answered.includes(q)
   const last = state.question === QUESTION_ORDER.length - 1
@@ -302,9 +295,7 @@ function Explain({ state, dispatch, caption, closed, nearly, isSettling }: StepP
       <div ref={bottom} className="activity__bottom">
         <div className="controls controls--end">
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.explain.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.explain.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
           ) : nearly ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'wind' })}>
               {COPY.explain.goTry}

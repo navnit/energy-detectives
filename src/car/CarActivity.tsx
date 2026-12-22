@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
 import { NextIcon, PlayIcon, TickIcon } from '../ui/icons'
@@ -33,10 +34,8 @@ const TILE_ANSWERS = new Set<AnswerId>(['kinetic', 'thermal', 'sound', 'chemical
 
 /** Level 7: a toy car stops. Find the clues, count the tokens, compare two floors, and explain where its energy went. */
 export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }: CarActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(carReducer, undefined, () => openOnStep(initialCarState(opened.car), carReducer, STEP_ORDER, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.car.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('car', savedProp, onSave, { step: startStep, steps: STEP_ORDER })
+  const [state, rawDispatch] = useReducer(carReducer, undefined, () => openOnStep(initialCarState(start), carReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -54,29 +53,20 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      found: state.found,
-      rolled: state.rolled || before.car.rolled,
-      counted: state.answered.includes('total'),
-      floors: state.answered.includes('why'),
-      completed: state.completed || before.car.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.car.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.car)) return
-    latest.current = { ...before, car: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.found, state.rolled, state.answered, state.completed, state.wrongChecks])
+    keep({ found: state.found, rolled: state.rolled, counted: state.answered.includes('total'), floors: state.answered.includes('why') }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.found, state.rolled, state.answered, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'car')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
   }
 
   // The end of a roll is not a tap, so it is never held back.
@@ -86,7 +76,7 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
 
   const line = carLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, screenKey, goNumber)
 
   const doneSteps: Step[] = []
   if (CLUE_ORDER.every((c) => state.found.includes(c))) doneSteps.push('roll')
@@ -109,10 +99,10 @@ export function CarActivity({ startStep, saved: savedProp, onSave = saveSaved }:
       {state.step === 'roll' && <Roll state={state} dispatch={dispatch} t={t} />}
       {state.step === 'tokens' && <Tokens state={state} dispatch={dispatch} t={t} />}
       {state.step === 'floors' && <Floors state={state} dispatch={dispatch} t={t} />}
-      {state.step === 'explain' && <Explain state={state} dispatch={dispatch} caption={caption} isSettling={isSettling} />}
+      {state.step === 'explain' && <Explain onPlayAgain={startAgain} state={state} dispatch={dispatch} caption={caption} isSettling={isSettling} />}
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.rolled || state.answered.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.rolled || state.answered.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="clues">{COPY.notebook.clues}</h3>
           <ul aria-labelledby="clues" className="tries__list">
             {CLUE_ORDER.map((c) => (
@@ -306,7 +296,7 @@ function Floors({ state, dispatch, t }: StepProps & { t: number }) {
   )
 }
 
-function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption: boolean; isSettling: () => boolean }) {
+function Explain({ state, dispatch, caption, onPlayAgain, isSettling }: StepProps & { caption: boolean; onPlayAgain: () => void; isSettling: () => boolean }) {
   const q = QUESTIONS.explain[state.explainAt]
   const answered = state.answered.includes(q)
   const last = state.explainAt === QUESTIONS.explain.length - 1
@@ -359,9 +349,7 @@ function Explain({ state, dispatch, caption, isSettling }: StepProps & { caption
       <div ref={bottom} className="activity__bottom">
         <div className="controls controls--end">
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.explain.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.explain.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
           ) : nearly ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'tokens' })}>
               {COPY.explain.goTokens}

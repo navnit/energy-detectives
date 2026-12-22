@@ -1,8 +1,9 @@
 import { SHARED } from '../ui/shared-copy'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
-import { loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -13,7 +14,7 @@ import { tileInfo } from '../ui/tiles'
 import { shiftCues } from './sounds'
 import { COPY, KIND_LABEL, MACHINE_LABEL, SCENE_LABEL, STEP_LABEL, shiftLine } from './copy'
 import { ALL_ROUNDS, JOB, KIND_ORDER, MACHINE_IN, ROUNDS, SCENE_KIND, STEP_ORDER, USE } from './model'
-import type { JobId, MachineId, SceneId, UseId } from './model'
+import type { JobId, MachineId, SceneId, UseId, Step } from './model'
 import { MachinePicture, ScenePicture } from './Scenes'
 import './shift.css'
 import { initialShiftState, roundKey, shiftReducer } from './state'
@@ -28,10 +29,8 @@ interface ShiftActivityProps {
 
 /** Level 5: pick the machine that changes energy into what you need, then tell transfer from transformation. */
 export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved }: ShiftActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(shiftReducer, undefined, () => openOnStep(initialShiftState(opened.shift), shiftReducer, STEP_ORDER, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.shift.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('shift', savedProp, onSave, { step: startStep, steps: STEP_ORDER })
+  const [state, rawDispatch] = useReducer(shiftReducer, undefined, () => openOnStep(initialShiftState(start), shiftReducer, STEP_ORDER, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const completed = state.completed || completedBefore
   const caption = opened.support === 'full'
@@ -51,31 +50,26 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      done: state.done,
-      completed: state.completed || before.shift.completed,
-      clean: state.completed && !completedBefore ? state.wrongChecks === 0 : before.shift.clean,
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.shift)) return
-    latest.current = { ...before, shift: progress }
-    onSave(latest.current)
-  }, [onSave, completedBefore, state.done, state.completed, state.wrongChecks])
+    keep({ done: state.done }, { closed: state.completed && !completedBefore, slipped: state.wrongChecks > 0 })
+  }, [keep, completedBefore, state.done, state.completed, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'shift')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step, or from the step tapped. What was finished stays saved.
+  const startAgain = (step?: Step) => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
+    if (step) rawDispatch({ type: 'goStep', step })
   }
 
   const line = shiftLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(key, screenKey, restarts)
+  const guideWords = useFocusOnGuide(key, screenKey, goNumber)
   const bottom = useRef<HTMLDivElement>(null)
   useFocusStaysIn(bottom, screenKey)
 
@@ -90,7 +84,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
         steps={STEP_ORDER.map((id) => ({ id, label: STEP_LABEL[id] }))}
         current={state.step}
         done={doneSteps}
-        onGo={(next) => dispatch({ type: 'goStep', step: next })}
+        onGo={(next) => (closed && !isSettling() ? startAgain(next) : dispatch({ type: 'goStep', step: next }))}
         onNotebook={() => setNotebookOpen(true)}
       />
       <GuideRow line={line} strong={false} voice={voice} wordsRef={guideWords} />
@@ -119,9 +113,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
       <div ref={bottom} className="activity__bottom">
         <div className="controls controls--end">
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.backToLibrary} onPlayAgain={() => startAgain()} isSettling={isSettling} />
           ) : (
             <ChunkyButton size="big" variant="primary" className="shift-next" disabled={!answered || closed} onClick={() => dispatch({ type: 'next' })}>
               {COPY.next}
@@ -132,7 +124,7 @@ export function ShiftActivity({ startStep, saved: savedProp, onSave = saveSaved 
       </div>
 
       {notebookOpen && (
-        <NotebookFrame activity={COPY.title} somethingToClear={state.done.length > 0 || completed} onClose={() => setNotebookOpen(false)} onRestart={restart}>
+        <NotebookFrame activity={COPY.title} somethingToClear={state.done.length > 0 || completed || replaying} onClose={() => setNotebookOpen(false)} onRestart={restart}>
           <h3 id="workshop">{COPY.notebook.rounds}</h3>
           <ul aria-labelledby="workshop" className="tries__list">
             {STEP_ORDER.map((s) => (

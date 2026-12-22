@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { cleanAfter, loadSaved, saveSaved, withoutActivityProgress } from '../lib/storage'
+import { saveSaved } from '../lib/storage'
 import type { Saved } from '../lib/storage'
-import { ActivityHeader, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { ActivityHeader, ClosedButtons, GuideRow, NearlyNote, NotebookFrame, useFocusOnGuide, useFocusStaysIn, useGuideVoice } from '../ui/activity'
+import { useCaseRecord } from '../ui/useCaseRecord'
 import { openOnStep } from '../ui/openOnStep'
 import { ChunkyButton } from '../ui/ChunkyButton'
 import { EnergyTile } from '../ui/EnergyTile'
@@ -58,10 +59,8 @@ interface ScanActivityProps {
 
 /** Level 2: scan things with the lens to meet six forms, name them on new pictures, then find several in one thing. */
 export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }: ScanActivityProps) {
-  const [opened] = useState(() => savedProp ?? loadSaved())
-  const [state, rawDispatch] = useReducer(scanReducer, undefined, () => openOnStep(initialScanState(opened.scan), scanReducer, STEPS, startStep))
-  const [completedBefore, setCompletedBefore] = useState(opened.scan.completed)
-  const [restarts, setRestarts] = useState(0)
+  const { opened, start, completedBefore, replaying, goNumber, keep, clear, playAgain } = useCaseRecord('scan', savedProp, onSave, { step: startStep, steps: STEPS })
+  const [state, rawDispatch] = useReducer(scanReducer, undefined, () => openOnStep(initialScanState(start), scanReducer, STEPS, startStep))
   const [notebookOpen, setNotebookOpen] = useState(false)
   const [jiggleRun, setJiggleRun] = useState(0)
   const completed = state.completed || completedBefore
@@ -81,33 +80,25 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
     [isSettling, cue],
   )
 
-  const latest = useRef(opened)
   useEffect(() => {
-    const before = latest.current
-    const progress = {
-      scanned: state.scanned,
-      named: state.named,
-      solved: state.solved,
-      completed: state.completed || before.scan.completed,
-      clean: cleanAfter({ cleanBefore: before.scan.clean, closedNow: state.completed, cleanNow: !state.usedClue && state.wrongChecks === 0 }),
-    }
-    if (JSON.stringify(progress) === JSON.stringify(before.scan)) return
-    latest.current = { ...before, scan: progress }
-    onSave(latest.current)
-  }, [onSave, state.scanned, state.named, state.solved, state.completed, state.usedClue, state.wrongChecks])
+    keep({ scanned: state.scanned, named: state.named, solved: state.solved }, { closed: state.completed, slipped: state.usedClue || state.wrongChecks > 0 })
+  }, [keep, state.scanned, state.named, state.solved, state.completed, state.usedClue, state.wrongChecks])
 
   const restart = () => {
-    latest.current = withoutActivityProgress(latest.current, 'scan')
-    onSave(latest.current)
-    setCompletedBefore(false)
+    clear()
     rawDispatch({ type: 'reset' })
     setNotebookOpen(false)
-    setRestarts((n) => n + 1)
+  }
+
+  // A closed case again from its first step. What was finished stays saved.
+  const startAgain = () => {
+    playAgain()
+    rawDispatch({ type: 'reset' })
   }
 
   const line = scanLine(state)
   const voice = useGuideVoice(line, opened.readAloud)
-  const guideWords = useFocusOnGuide(state.step, screenKey, restarts)
+  const guideWords = useFocusOnGuide(state.step, screenKey, goNumber)
 
   const { step, active, scanned } = state
   const met = formsMet(scanned)
@@ -187,13 +178,13 @@ export function ScanActivity({ startStep, saved: savedProp, onSave = saveSaved }
       {step === 'name' && <NameIt state={state} dispatch={dispatch} caption={caption} />}
 
       {step === 'all' && (
-        <FindAll state={state} dispatch={dispatch} caption={caption} support={opened.support} isSettling={isSettling} />
+        <FindAll onPlayAgain={startAgain} state={state} dispatch={dispatch} caption={caption} support={opened.support} isSettling={isSettling} />
       )}
 
       {notebookOpen && (
         <NotebookFrame
           activity={COPY.title}
-          somethingToClear={scanned.length + state.named.length + state.solved.length > 0 || completed}
+          somethingToClear={scanned.length + state.named.length + state.solved.length > 0 || completed || replaying}
           onClose={() => setNotebookOpen(false)}
           onRestart={restart}
         >
@@ -297,8 +288,9 @@ function FindAll({
   dispatch,
   caption,
   support,
+  onPlayAgain,
   isSettling,
-}: StepProps & { support: 'full' | 'reduced'; isSettling: () => boolean }) {
+}: StepProps & { support: 'full' | 'reduced'; onPlayAgain: () => void; isSettling: () => boolean }) {
   const { appliance, placed, marked } = state
   const solvedHere = state.solved.includes(appliance)
   const allSolved = state.solved.length === APPLIANCE_ORDER.length
@@ -439,9 +431,7 @@ function FindAll({
             </ChunkyButton>
           )}
           {closed ? (
-            <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
-              {COPY.all.backToLibrary}
-            </ChunkyButton>
+            <ClosedButtons backLabel={COPY.all.backToLibrary} onPlayAgain={onPlayAgain} isSettling={isSettling} />
           ) : allSolved ? (
             <ChunkyButton size="big" variant="primary" onClick={() => dispatch({ type: 'goStep', step: 'name' })}>
               {COPY.all.goName}

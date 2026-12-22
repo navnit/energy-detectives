@@ -1,7 +1,7 @@
 import {
   DEFAULT_SAVED,
   activityStatus,
-  cleanAfter,
+  caseAfter,
   loadSaved,
   rampStatus,
   saveSaved,
@@ -366,13 +366,43 @@ test('Spark Town keeps only pairs that work, one per job', () => {
 
 // "Can do alone" tells a teacher the child has shown they can do it without help. Once shown, a
 // later replay with a slip does not take it away; a replay done cleanly after a helped first go earns it.
-test('can do alone, once earned, is kept', () => {
-  expect(cleanAfter({ cleanBefore: true, closedNow: true, cleanNow: false })).toBe(true)
-  expect(cleanAfter({ cleanBefore: false, closedNow: true, cleanNow: true })).toBe(true)
-  expect(cleanAfter({ cleanBefore: false, closedNow: true, cleanNow: false })).toBe(false)
-  // Not finished this time: nothing changes.
-  expect(cleanAfter({ cleanBefore: false, closedNow: false, cleanNow: true })).toBe(false)
-  expect(cleanAfter({ cleanBefore: true, closedNow: false, cleanNow: false })).toBe(true)
+const go = { closed: false, slipped: false, replaying: false }
+const open = { done: ['lamp'], completed: false, clean: false }
+const helped = { done: ['lamp', 'fall'], completed: true, clean: false }
+const alone = { ...helped, clean: true }
+
+test('can do alone, once earned, is kept, and a clean replay earns it', () => {
+  expect(caseAfter(alone, { done: ['lamp', 'fall'] }, { ...go, closed: true, slipped: true }).clean).toBe(true)
+  expect(caseAfter(helped, { done: ['lamp', 'fall'] }, { ...go, closed: true }).clean).toBe(true)
+  expect(caseAfter(open, { done: ['lamp', 'fall'] }, { ...go, closed: true, slipped: true })).toEqual(helped)
+  // Not finished this time: nothing is earned.
+  expect(caseAfter(open, { done: ['lamp'] }, go)).toEqual(open)
+})
+
+// Without this, a mistake was forgotten by leaving and coming back, and the child read as "Can do alone".
+test('a slip in an unfinished go is saved, and forgotten once the case is closed', () => {
+  expect(caseAfter(open, { done: ['lamp'] }, { ...go, slipped: true })).toEqual({ ...open, slipped: true })
+  expect(caseAfter({ ...open, slipped: true }, { done: ['lamp'] }, go)).toEqual({ ...open, slipped: true })
+  expect(caseAfter({ ...open, slipped: true }, { done: ['lamp', 'fall'] }, { ...go, closed: true, slipped: true })).toEqual(helped)
+})
+
+// Otherwise one child's slip on a finished case would count against the next child's clean go.
+test('a slip on a case that is already finished is not saved', () => {
+  expect(caseAfter(helped, { done: ['lamp', 'fall'] }, { ...go, slipped: true })).toEqual(helped)
+})
+
+// A child who starts a replay and wanders off must not lose the case they closed.
+test('a replay leaves the finished record alone until it closes, and then can only earn "Can do alone"', () => {
+  const replay = { ...go, replaying: true }
+  expect(caseAfter(helped, { done: [] }, { ...replay, slipped: true })).toBe(helped)
+  expect(caseAfter(helped, { done: ['fall'] }, { ...replay, closed: true })).toEqual(alone)
+  expect(caseAfter(alone, { done: ['fall'] }, { ...replay, closed: true, slipped: true })).toEqual(alone)
+})
+
+test('a saved slip is read back, and anything else there is ignored', () => {
+  const load = (slipped: unknown) => loadSaved(holding(JSON.stringify({ v: 1, chain: { done: ['lamp'], slipped } }))).chain
+  expect(load(true)).toEqual({ ...open, slipped: true })
+  expect(load('yes')).toEqual(open)
 })
 
 // The festival keeps only the stations it knows, once each.

@@ -6,7 +6,7 @@ import '../styles/activity.css'
 import { ChunkyButton } from './ChunkyButton'
 import { Dialog } from './Dialog'
 import { Guide } from './Guide'
-import { BackIcon, NotebookIcon } from './icons'
+import { AgainIcon, BackIcon, NotebookIcon } from './icons'
 import { SHARED } from './shared-copy'
 import { StepPills } from './StepPills'
 
@@ -179,4 +179,26 @@ export function NotebookFrame({ activity, somethingToClear, onClose, onRestart, 
  */
 export function NearlyNote({ text }: { text: string }) {
   return <p className="nearly">{text}</p>
+}
+
+interface ClosedButtonsProps {
+  backLabel: string
+  onPlayAgain: () => void
+  /** True just after the screen changed: a double tap on the last answer must not press these. */
+  isSettling: () => boolean
+}
+
+/** What a closed case offers: the same case again, or back to the library, which stays the main one. */
+export function ClosedButtons({ backLabel, onPlayAgain, isSettling }: ClosedButtonsProps) {
+  return (
+    <>
+      <ChunkyButton size="big" onClick={() => !isSettling() && onPlayAgain()}>
+        <AgainIcon />
+        {SHARED.playAgain}
+      </ChunkyButton>
+      <ChunkyButton size="big" variant="primary" href="#/" onClick={(e) => isSettling() && e.preventDefault()}>
+        {backLabel}
+      </ChunkyButton>
+    </>
+  )
 }
